@@ -94,10 +94,11 @@ export const evidenceApi = {
   },
 
   // 4. Cap nhat trang thai (Duyet hoac Tu choi)
-  updateStatus: async (evidenceId, status) => {
+  updateStatus: async (evidenceId, status, rejectionReason) => {
     const response = await apiClient.put(`${EVIDENCE_API_URL}/status`, {
       evidence_id: evidenceId,
       status: status,
+      rejection_reason: rejectionReason,
     });
     return response.data;
   },

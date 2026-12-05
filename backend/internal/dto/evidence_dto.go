@@ -33,10 +33,16 @@ type EvidenceStats struct {
 
 // UpdateStatusReq cấu trúc body cho API đổi trạng thái
 type UpdateStatusReq struct {
-	EvidenceID int64 `json:"evidence_id" binding:"required,gt=0"`
-	Status     int   `json:"status"` // 1: Duyệt, 2: Từ chối
+	EvidenceID      int64  `json:"evidence_id" binding:"required,gt=0"`
+	Status          int    `json:"status"` // 1: Duyệt, 2: Từ chối
+	RejectionReason string `json:"rejection_reason"`
 }
 
 type ApproveEvidencesReq struct {
 	EvidenceIDs []int64 `json:"evidence_ids" binding:"required,min=1,dive,gt=0"`
+}
+
+type EvidenceReviewResult struct {
+	UpdatedCount int64 `json:"updated_count"`
+	SkippedCount int64 `json:"skipped_count"`
 }

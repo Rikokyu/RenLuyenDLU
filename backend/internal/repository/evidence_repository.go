@@ -21,8 +21,7 @@ type EvidenceRepository interface {
 	GetEvidenceFilterOptions(ctx context.Context) ([]model.Faculty, []model.Major, []model.Class, error)
 	GetEvidenceStats(ctx context.Context) (map[string]int64, error)
 	GetEvidenceDetail(ctx context.Context, evidenceID int64) (*model.Evidence, error)
-	UpdateEvidenceStatus(ctx context.Context, evidenceID int64, status int) error
-	ApproveEvidenceList(ctx context.Context, evidenceIDs []int64) (int64, error)
+	ReviewPendingEvidences(ctx context.Context, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (int64, error)
 	SubmitEvidence(ctx context.Context, userID, activityID int64, data string) error
 	GetStudentEvidence(ctx context.Context, userID, activityID int64) (*model.Evidence, error)
 }
@@ -137,28 +136,21 @@ func (r *evidenceRepository) GetEvidenceDetail(ctx context.Context, evidenceID i
 	return &evidence, nil
 }
 
-func (r *evidenceRepository) UpdateEvidenceStatus(ctx context.Context, evidenceID int64, status int) error {
-	result := r.db.WithContext(ctx).Model(&model.Evidence{}).Where("id = ?", evidenceID).Update("status", status)
-	if result.Error != nil {
-		return result.Error
-	}
-	if result.RowsAffected == 0 {
-		return gorm.ErrRecordNotFound
-	}
-	return nil
-}
-
-func (r *evidenceRepository) ApproveEvidenceList(ctx context.Context, evidenceIDs []int64) (int64, error) {
+func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (int64, error) {
 	var updatedCount int64
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var existingCount int64
-		if err := tx.Model(&model.Evidence{}).Where("id IN ?", evidenceIDs).Count(&existingCount).Error; err != nil {
+		var existingIDs []int64
+		if err := tx.Model(&model.Evidence{}).
+			Clauses(clause.Locking{Strength: "UPDATE"}).
+			Where("id IN ?", evidenceIDs).Order("id").Pluck("id", &existingIDs).Error; err != nil {
 			return err
 		}
-		if existingCount != int64(len(evidenceIDs)) {
+		if len(existingIDs) != len(evidenceIDs) {
 			return gorm.ErrRecordNotFound
 		}
-		result := tx.Model(&model.Evidence{}).Where("id IN ?", evidenceIDs).Update("status", int(model.EvidenceStatusApproved))
+		result := tx.Model(&model.Evidence{}).
+			Where("id IN ? AND status = ?", evidenceIDs, model.EvidenceStatusPending).
+			Updates(map[string]any{"status": status, "rejection_reason": rejectionReason})
 		if result.Error != nil {
 			return result.Error
 		}

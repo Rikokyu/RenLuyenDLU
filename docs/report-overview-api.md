@@ -51,7 +51,7 @@ Không thay đổi migration, seed, API hoạt động hay API minh chứng. Cá
 cd backend
 go test ./...
 # Chỉ dùng DSN database thử nghiệm hoặc local được cho phép:
-$env:TEST_DATABASE_URL = 'host=localhost port=5433 user=postgres password=postgres dbname=renluyen_dlu sslmode=disable'
+$env:TEST_DATABASE_URL = 'host=localhost port=5434 user=postgres password=postgres dbname=renluyen_dlu sslmode=disable'
 go test ./internal/repository -run TestReportOverviewPostgres -v -count=1
 ```
 

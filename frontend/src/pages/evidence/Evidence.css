@@ -496,11 +496,39 @@ select.input-custom:focus {
   background-color: #ffffff;
 }
 
-.row-item:hover {
+.row-item:hover,
+.row-item.row-selected {
   background-color: #d1f2d9;
 }
 
+.evidence-detail-link {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 /* DetailForLec Modal */
+.evidence-review-form {
+  display: grid;
+  gap: 8px;
+}
+
+.evidence-review-form textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.evidence-review-reason {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
 .modal-backdrop {
   position: fixed;
   top: 0;
