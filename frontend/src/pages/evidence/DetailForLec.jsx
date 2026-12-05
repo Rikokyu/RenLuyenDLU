@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { evidenceApi } from '../../services/evidenceService';
 import './Evidence.css';
 
-export default function DetailForLec({ proof, onClose, onApprove, onReject }) {
+export default function DetailForLec({ proof, onClose, onApprove, onReject, canReview, reviewError, isSaving }) {
+  const [rejectionReason, setRejectionReason] = useState('');
   const [imageUrl, setImageUrl] = useState(null);
   const [imageError, setImageError] = useState('');
   const [imageLoading, setImageLoading] = useState(false);
@@ -82,6 +83,7 @@ export default function DetailForLec({ proof, onClose, onApprove, onReject }) {
           <div className="uploaded-box text-small">
             {proof.status} · Ngày nộp: {proof.submittedAt}
           </div>
+          {proof.rejectionReason && <p className="evidence-review-reason"><strong>Lý do từ chối</strong><br />{proof.rejectionReason}</p>}
           <div className="manager-evidence-image">
             {imageLoading && <p role="status">Đang tải ảnh minh chứng...</p>}
             {imageError && <p role="alert">{imageError}</p>}
@@ -104,28 +106,39 @@ export default function DetailForLec({ proof, onClose, onApprove, onReject }) {
           </h2>
 
           {/* Các nút hành động bên trong Khung 2 */}
-          <div className="inner-btn-group">
-            <button
-              className="btn-custom btn-orange btn-white-text"
-              onClick={() => onReject(proof.id)}
-            >
-              Hủy minh chứng
-            </button>
-            <button
-              className="btn-custom btn-green btn-white-text"
-              onClick={() => onApprove(proof.id)}
-            >
-              Duyệt
-            </button>
-          </div>
+          {reviewError && <p role="alert">{reviewError}</p>}
+          {isSaving && <p role="status">Đang lưu kết quả xử lý...</p>}
+          {proof.isPending && (
+            <form className="evidence-review-form" onSubmit={(event) => {
+              event.preventDefault();
+              const reason = rejectionReason.trim();
+              if (canReview && reason) onReject(proof.id, reason);
+            }}>
+              <label htmlFor="evidence-rejection-reason">Lý do từ chối (bắt buộc khi từ chối)</label>
+              <textarea
+                id="evidence-rejection-reason"
+                rows={3}
+                required
+                maxLength={1000}
+                placeholder="Nêu rõ vấn đề và nội dung sinh viên cần bổ sung."
+                value={rejectionReason}
+                disabled={!canReview}
+                onChange={(event) => setRejectionReason(event.target.value)}
+              />
+              <div className="inner-btn-group">
+                <button type="submit" className="btn-custom btn-orange btn-white-text" disabled={!canReview || !rejectionReason.trim()}>
+                  Từ chối minh chứng
+                </button>
+                <button type="button" className="btn-custom btn-green btn-white-text" onClick={() => onApprove(proof.id)} disabled={!canReview}>
+                  Duyệt
+                </button>
+              </div>
+            </form>
+          )}
         </div>
 
-        {/* Các nút Thoát / Xong góc dưới bên phải */}
         <div className="outer-btn-group">
-          <button className="btn-custom btn-orange btn-white-text" onClick={onClose}>
-            Thoát
-          </button>
-          <button className="btn-custom btn-green btn-white-text" onClick={onClose}>
+          <button className="btn-custom btn-green btn-white-text" onClick={onClose} disabled={isSaving}>
             Xong
           </button>
         </div>

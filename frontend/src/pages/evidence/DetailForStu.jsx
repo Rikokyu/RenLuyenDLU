@@ -171,6 +171,17 @@ export default function DetailForStu({ data, onClose, onCancelled }) {
                 </div>
               </div>
 
+              {statusCode === 2 && (
+                <section>
+                  <p className="detail-section-title">Lý do từ chối</p>
+                  <p style={{ whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>
+                    {item.rejectionReason || "Hồ sơ này chưa có lý do từ chối được lưu."}
+                  </p>
+                  <p className="detail-section-title">Hướng dẫn bổ sung</p>
+                  <p>Kiểm tra yêu cầu của hoạt động và bổ sung theo lý do trên. Nếu hoạt động còn mở nhận minh chứng, vào mục Nộp minh chứng và gửi lại ảnh đã bổ sung. Nếu đã hết hạn hoặc cần làm rõ lý do, hãy liên hệ người phụ trách hoạt động.</p>
+                </section>
+              )}
+
               {/* Hien thi anh */}
               <div className="evidence-image-box">
                 {imgLoading && (

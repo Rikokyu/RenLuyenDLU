@@ -9,6 +9,7 @@ func MigrateEvidenceUploads(db *gorm.DB) error {
 		statements := []string{
 			`SELECT pg_advisory_xact_lock(710202601)`,
 			`CREATE TABLE IF NOT EXISTS app_migrations (name TEXT PRIMARY KEY, applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW())`,
+			`ALTER TABLE evidence ADD COLUMN IF NOT EXISTS rejection_reason TEXT NOT NULL DEFAULT ''`,
 		}
 		for _, statement := range statements {
 			if err := tx.Exec(statement).Error; err != nil {
