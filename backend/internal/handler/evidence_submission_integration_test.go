@@ -14,6 +14,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"renluyen-dlu-backend/internal/dto"
 	"renluyen-dlu-backend/internal/repository"
 	"renluyen-dlu-backend/internal/service"
 )
@@ -74,15 +75,25 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 		t.Fatalf("retry duplicated submission: %d %v %v", retryID, replayed, err)
 	}
 	repo := repository.NewEvidenceRepository(tx)
+	if err := tx.Exec("INSERT INTO evidence (idacregis, submitat, data, status) VALUES (?, LOCALTIMESTAMP, 'older.png', 2)", registration.ID).Error; err != nil {
+		t.Fatal(err)
+	}
 	day := time.Date(row.Submitat.Year(), row.Submitat.Month(), row.Submitat.Day(), 0, 0, 0, 0, row.Submitat.Location())
-	evidences, err := repo.GetEvidences(context.Background(), "", nil, nil, nil, nil, &day, &day)
+	pendingStatus := 0
+	evidences, pagination, err := repo.GetEvidences(context.Background(), dto.EvidenceQueryReq{Status: &pendingStatus, FromDate: &day, ToDate: &day, PageSize: 1, SortDirection: "desc"})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(evidences) != 1 || pagination.Total < 1 || pagination.PageSize != 1 {
+		t.Fatalf("incorrect evidence pagination: %+v", pagination)
 	}
 	found := false
 	for _, evidence := range evidences {
 		if evidence.ID == id {
 			found = evidence.SubmitAt != nil && evidence.Registration.ID == registration.ID
+			if evidence.RegistrationEvidenceCount < 2 {
+				t.Fatal("duplicate count omitted rejected evidence hidden by the status filter")
+			}
 		}
 	}
 	if !found {

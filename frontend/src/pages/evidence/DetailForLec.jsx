@@ -2,12 +2,25 @@ import React, { useEffect, useState } from 'react';
 import { evidenceApi } from '../../services/evidenceService';
 import './Evidence.css';
 
+const REVIEW_STATUSES = ['Chờ phê duyệt', 'Đã phê duyệt', 'Đã từ chối'];
+
 export default function DetailForLec({ proof, onClose, onApprove, onReject, canReview, reviewError, isSaving }) {
   const [rejectionReason, setRejectionReason] = useState('');
+  const [history, setHistory] = useState(null);
+  const [historyError, setHistoryError] = useState(false);
   const [imageUrl, setImageUrl] = useState(null);
   const [imageError, setImageError] = useState('');
   const [imageLoading, setImageLoading] = useState(false);
   const evidenceId = proof?.id;
+
+  useEffect(() => {
+    if (!evidenceId) return;
+    let active = true;
+    evidenceApi.getDetail(evidenceId)
+      .then((detail) => { if (active) setHistory(detail.review_history ?? []); })
+      .catch(() => { if (active) setHistoryError(true); });
+    return () => { active = false; };
+  }, [evidenceId]);
 
   useEffect(() => {
     if (!evidenceId) return;
@@ -75,6 +88,12 @@ export default function DetailForLec({ proof, onClose, onApprove, onReject, canR
           <h2 className="text-large font-bold title-margin">
             Tên sự kiện: {proof.event}
           </h2>
+          <p>Mã hoạt động: {displayValue(proof.activityCode)} · Lượt đăng ký: {displayValue(proof.registrationId)}</p>
+          {proof.registrationEvidenceCount > 1 && (
+            <p className="evidence-duplicate-warning">
+              Có {proof.registrationEvidenceCount} hồ sơ cùng lượt đăng ký. Khi ghi nhận điểm, chỉ tính điểm hoạt động một lần cho lượt này.
+            </p>
+          )}
 
           <h2 className="text-large font-bold title-margin">
             Tình trạng của minh chứng
@@ -98,7 +117,7 @@ export default function DetailForLec({ proof, onClose, onApprove, onReject, canR
           </div>
 
           <h2 className="text-large font-bold title-margin">
-            Điểm rèn luyện: {proof.score}
+            Điểm của hoạt động: {proof.score}
           </h2>
 
           <h2 className="text-large font-bold title-margin">
@@ -136,6 +155,28 @@ export default function DetailForLec({ proof, onClose, onApprove, onReject, canR
             </form>
           )}
         </div>
+
+        <section className="detail-card-box">
+          <h2 className="text-large font-bold title-margin">Lịch sử xử lý</h2>
+          {historyError && <p role="alert">Không thể tải lịch sử xử lý.</p>}
+          {!historyError && history === null && <p role="status">Đang tải lịch sử…</p>}
+          {history?.length === 0 && <p>Chưa có lịch sử xử lý được ghi nhận.</p>}
+          {history?.length > 0 && (
+            <ul className="evidence-review-history">
+              {history.map((entry) => (
+                <li key={entry.id}>
+                  <strong>{entry.reviewer_name || `Người dùng #${entry.reviewer_id}`}</strong>
+                  {' · '}
+                  <time dateTime={entry.reviewed_at}>
+                    {new Date(entry.reviewed_at).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                  </time>
+                  <div>{REVIEW_STATUSES[entry.previous_status] ?? entry.previous_status} → {REVIEW_STATUSES[entry.new_status] ?? entry.new_status}</div>
+                  {entry.reason && <div className="evidence-review-reason">Lý do: {entry.reason}</div>}
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
 
         <div className="outer-btn-group">
           <button className="btn-custom btn-green btn-white-text" onClick={onClose} disabled={isSaving}>

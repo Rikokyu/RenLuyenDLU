@@ -3,8 +3,8 @@ package repository
 import (
 	"context"
 	"errors"
-	"time"
 
+	"renluyen-dlu-backend/internal/dto"
 	"renluyen-dlu-backend/internal/model"
 
 	"gorm.io/gorm"
@@ -17,11 +17,11 @@ var (
 )
 
 type EvidenceRepository interface {
-	GetEvidences(ctx context.Context, search string, status *int, facultyID, majorID, classID *int64, fromDate, toDate *time.Time) ([]model.Evidence, error)
-	GetEvidenceFilterOptions(ctx context.Context) ([]model.Faculty, []model.Major, []model.Class, error)
+	GetEvidences(ctx context.Context, req dto.EvidenceQueryReq) ([]model.Evidence, dto.EvidencePagination, error)
+	GetEvidenceFilterOptions(ctx context.Context) (*dto.EvidenceFilterOptions, error)
 	GetEvidenceStats(ctx context.Context) (map[string]int64, error)
 	GetEvidenceDetail(ctx context.Context, evidenceID int64) (*model.Evidence, error)
-	ReviewPendingEvidences(ctx context.Context, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (int64, error)
+	ReviewPendingEvidences(ctx context.Context, reviewerID int64, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (int64, error)
 	SubmitEvidence(ctx context.Context, userID, activityID int64, data string) error
 	GetStudentEvidence(ctx context.Context, userID, activityID int64) (*model.Evidence, error)
 }
@@ -32,9 +32,95 @@ func NewEvidenceRepository(db *gorm.DB) EvidenceRepository {
 	return &evidenceRepository{db: db}
 }
 
-func (r *evidenceRepository) GetEvidences(ctx context.Context, search string, status *int, facultyID, majorID, classID *int64, fromDate, toDate *time.Time) ([]model.Evidence, error) {
-	var evidences []model.Evidence
+func (r *evidenceRepository) GetEvidences(ctx context.Context, req dto.EvidenceQueryReq) ([]model.Evidence, dto.EvidencePagination, error) {
+	evidences := []model.Evidence{}
 	query := r.db.WithContext(ctx).Model(&model.Evidence{}).
+		Joins("JOIN activity_registration ar ON ar.id = evidence.idacregis").
+		Joins("JOIN student s ON s.id = ar.idstudent").
+		Joins(`JOIN "User" u ON u.id = s.iduser`).
+		Joins("JOIN activity a ON a.id = ar.idactivity")
+
+	if req.Search != "" {
+		pattern := "%" + req.Search + "%"
+		query = query.Where(`(a.title ILIKE ? OR a.activity_code ILIKE ? OR s.student_code ILIKE ? OR u.firstname ILIKE ? OR u.lastname ILIKE ? OR CONCAT(u.lastname, ' ', u.firstname) ILIKE ? OR CONCAT(u.firstname, ' ', u.lastname) ILIKE ?)`, pattern, pattern, pattern, pattern, pattern, pattern, pattern)
+	}
+	if req.FromDate != nil {
+		query = query.Where("evidence.submitat >= ?", req.FromDate)
+	}
+	if toDate := req.ToDate; toDate != nil {
+		endExclusive := toDate.AddDate(0, 0, 1)
+		query = query.Where("evidence.submitat < ?", endExclusive)
+	}
+	if req.Status != nil {
+		query = query.Where("evidence.status = ?", *req.Status)
+	}
+	if req.SchoolYear != "" || req.Semester != nil {
+		// The evidence calendar treats July as the summer semester.
+		query = query.Joins(`CROSS JOIN LATERAL (
+			SELECT EXTRACT(YEAR FROM a.timebegin)::int -
+				CASE WHEN EXTRACT(MONTH FROM a.timebegin) < 8 THEN 1 ELSE 0 END AS start_year,
+				CASE
+					WHEN EXTRACT(MONTH FROM a.timebegin) = 7 THEN 3
+					WHEN EXTRACT(MONTH FROM a.timebegin) BETWEEN 2 AND 6 THEN 2
+					ELSE 1
+				END AS semester
+		) evidence_period`).Where("a.timebegin IS NOT NULL")
+		if req.SchoolYear != "" {
+			query = query.Where("CONCAT(evidence_period.start_year, '-', evidence_period.start_year + 1) = ?", req.SchoolYear)
+		}
+		if req.Semester != nil {
+			query = query.Where("evidence_period.semester = ?", *req.Semester)
+		}
+	}
+	if req.SchoolYearID != nil {
+		// Match the academic calendar used by reports, based on the activity start date.
+		query = query.Where(`EXISTS (
+			SELECT 1 FROM school_year sy
+			CROSS JOIN LATERAL (
+				SELECT EXTRACT(YEAR FROM a.timebegin)::int -
+					CASE WHEN EXTRACT(MONTH FROM a.timebegin) < 8 THEN 1 ELSE 0 END AS start_year
+			) academic
+			WHERE sy.id = ?
+			  AND sy.year = CONCAT(academic.start_year, '-', academic.start_year + 1)
+			  AND sy.semester = CASE WHEN EXTRACT(MONTH FROM a.timebegin) BETWEEN 2 AND 7 THEN 2 ELSE 1 END
+		)`, *req.SchoolYearID)
+	}
+	if req.ClassID != nil {
+		query = query.Where("s.idclass = ?", *req.ClassID)
+	}
+	if req.FacultyID != nil || req.MajorID != nil {
+		query = query.Joins("JOIN class c ON c.id = s.idclass").
+			Joins("JOIN major m ON m.id = c.idmajor")
+		if req.MajorID != nil {
+			query = query.Where("c.idmajor = ?", *req.MajorID)
+		}
+		if req.FacultyID != nil {
+			query = query.Where("m.idfaculty = ?", *req.FacultyID)
+		}
+	}
+	pagination := dto.EvidencePagination{Page: max(1, req.Page), PageSize: req.PageSize}
+	if pagination.PageSize < 1 || pagination.PageSize > 100 {
+		pagination.PageSize = 20
+	}
+	if err := query.Session(&gorm.Session{}).Count(&pagination.Total).Error; err != nil {
+		return nil, pagination, err
+	}
+	lastPage := max(1, int((pagination.Total+int64(pagination.PageSize)-1)/int64(pagination.PageSize)))
+	pagination.Page = min(pagination.Page, lastPage)
+	sortColumn := "evidence.submitat"
+	switch req.SortBy {
+	case "name":
+		sortColumn = "LOWER(CONCAT_WS(' ', u.lastname, u.firstname))"
+	case "score":
+		sortColumn = "a.score"
+	}
+	direction := " ASC"
+	if req.SortDirection == "desc" {
+		direction = " DESC"
+	}
+	err := query.Select(`evidence.*, (
+			SELECT COUNT(*) FROM evidence related WHERE related.idacregis = evidence.idacregis
+		) AS registration_evidence_count`).
 		Preload("Registration.Student.User").
 		Preload("Registration.Student.Class.Major.Faculty").
 		Preload("Registration.Student.Class.ClassYears", func(db *gorm.DB) *gorm.DB {
@@ -42,55 +128,27 @@ func (r *evidenceRepository) GetEvidences(ctx context.Context, search string, st
 		}).
 		Preload("Registration.Student.Class.ClassYears.Year").
 		Preload("Registration.Activity").
-		Joins("JOIN activity_registration ar ON ar.id = evidence.idacregis").
-		Joins("JOIN student s ON s.id = ar.idstudent").
-		Joins(`JOIN "User" u ON u.id = s.iduser`).
-		Joins("JOIN activity a ON a.id = ar.idactivity")
-
-	if search != "" {
-		pattern := "%" + search + "%"
-		query = query.Where(`(a.title ILIKE ? OR a.activity_code ILIKE ? OR s.student_code ILIKE ? OR u.firstname ILIKE ? OR u.lastname ILIKE ? OR CONCAT(u.lastname, ' ', u.firstname) ILIKE ?)`, pattern, pattern, pattern, pattern, pattern, pattern)
-	}
-	if fromDate != nil {
-		query = query.Where("evidence.submitat >= ?", fromDate)
-	}
-	if toDate != nil {
-		endExclusive := time.Date(toDate.Year(), toDate.Month(), toDate.Day()+1, 0, 0, 0, 0, toDate.Location())
-		query = query.Where("evidence.submitat < ?", endExclusive)
-	}
-	if status != nil {
-		query = query.Where("evidence.status = ?", *status)
-	}
-	if classID != nil {
-		query = query.Where("s.idclass = ?", *classID)
-	} else if facultyID != nil || majorID != nil {
-		query = query.Joins("JOIN class c ON c.id = s.idclass").
-			Joins("JOIN major m ON m.id = c.idmajor")
-		if majorID != nil {
-			query = query.Where("c.idmajor = ?", *majorID)
-		}
-		if facultyID != nil {
-			query = query.Where("m.idfaculty = ?", *facultyID)
-		}
-	}
-	err := query.Order("evidence.id DESC").Find(&evidences).Error
-	return evidences, err
+		Order(sortColumn + direction + " NULLS LAST, evidence.id" + direction).
+		Limit(pagination.PageSize).Offset((pagination.Page - 1) * pagination.PageSize).
+		Find(&evidences).Error
+	return evidences, pagination, err
 }
 
-func (r *evidenceRepository) GetEvidenceFilterOptions(ctx context.Context) ([]model.Faculty, []model.Major, []model.Class, error) {
-	var faculties []model.Faculty
-	var majors []model.Major
-	var classes []model.Class
-	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&faculties).Error; err != nil {
-		return nil, nil, nil, err
+func (r *evidenceRepository) GetEvidenceFilterOptions(ctx context.Context) (*dto.EvidenceFilterOptions, error) {
+	var options dto.EvidenceFilterOptions
+	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&options.Faculties).Error; err != nil {
+		return nil, err
 	}
-	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&majors).Error; err != nil {
-		return nil, nil, nil, err
+	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&options.Majors).Error; err != nil {
+		return nil, err
 	}
-	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&classes).Error; err != nil {
-		return nil, nil, nil, err
+	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&options.Classes).Error; err != nil {
+		return nil, err
 	}
-	return faculties, majors, classes, nil
+	if err := r.db.WithContext(ctx).Order("year DESC, semester DESC, id DESC").Find(&options.SchoolYears).Error; err != nil {
+		return nil, err
+	}
+	return &options, nil
 }
 
 func (r *evidenceRepository) GetEvidenceStats(ctx context.Context) (map[string]int64, error) {
@@ -122,6 +180,11 @@ func (r *evidenceRepository) GetEvidenceStats(ctx context.Context) (map[string]i
 func (r *evidenceRepository) GetEvidenceDetail(ctx context.Context, evidenceID int64) (*model.Evidence, error) {
 	var evidence model.Evidence
 	err := r.db.WithContext(ctx).
+		Preload("ReviewHistory", func(db *gorm.DB) *gorm.DB {
+			return db.Select(`evidence_review.*, CONCAT_WS(' ', reviewer.firstname, reviewer.lastname) AS reviewer_name`).
+				Joins(`JOIN "User" reviewer ON reviewer.id = evidence_review.reviewer_id`).
+				Order("evidence_review.id DESC")
+		}).
 		Preload("Registration.Student.User").
 		Preload("Registration.Student.Class.Major.Faculty").
 		Preload("Registration.Student.Class.ClassYears", func(db *gorm.DB) *gorm.DB {
@@ -136,16 +199,16 @@ func (r *evidenceRepository) GetEvidenceDetail(ctx context.Context, evidenceID i
 	return &evidence, nil
 }
 
-func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (int64, error) {
+func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, reviewerID int64, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (int64, error) {
 	var updatedCount int64
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		var existingIDs []int64
-		if err := tx.Model(&model.Evidence{}).
+		var existing []model.Evidence
+		if err := tx.Select("id", "status").
 			Clauses(clause.Locking{Strength: "UPDATE"}).
-			Where("id IN ?", evidenceIDs).Order("id").Pluck("id", &existingIDs).Error; err != nil {
+			Where("id IN ?", evidenceIDs).Order("id").Find(&existing).Error; err != nil {
 			return err
 		}
-		if len(existingIDs) != len(evidenceIDs) {
+		if len(existing) != len(evidenceIDs) {
 			return gorm.ErrRecordNotFound
 		}
 		result := tx.Model(&model.Evidence{}).
@@ -155,7 +218,19 @@ func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, evidenc
 			return result.Error
 		}
 		updatedCount = result.RowsAffected
-		return nil
+		if updatedCount == 0 {
+			return nil
+		}
+		history := make([]model.EvidenceReview, 0, updatedCount)
+		for _, evidence := range existing {
+			if evidence.Status == int(model.EvidenceStatusPending) {
+				history = append(history, model.EvidenceReview{
+					EvidenceID: evidence.ID, ReviewerID: reviewerID, PreviousStatus: model.EvidenceStatus(evidence.Status),
+					NewStatus: status, Reason: rejectionReason,
+				})
+			}
+		}
+		return tx.CreateInBatches(&history, 100).Error
 	})
 	return updatedCount, err
 }
