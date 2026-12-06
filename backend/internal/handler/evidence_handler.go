@@ -35,7 +35,7 @@ func (h *EvidenceHandler) GetEvidences(c *gin.Context) {
 		return
 	}
 
-	evidences, err := h.service.GetEvidences(c.Request.Context(), req)
+	evidences, pagination, err := h.service.GetEvidences(c.Request.Context(), req)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{
 			"status":  "error",
@@ -45,9 +45,10 @@ func (h *EvidenceHandler) GetEvidences(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"status":  "success",
-		"message": "Lấy danh sách minh chứng thành công",
-		"data":    evidences,
+		"status":     "success",
+		"message":    "Lấy danh sách minh chứng thành công",
+		"data":       evidences,
+		"pagination": pagination,
 	})
 }
 
@@ -134,7 +135,12 @@ func (h *EvidenceHandler) UpdateEvidenceStatus(c *gin.Context) {
 		return
 	}
 
-	result, err := h.service.UpdateEvidenceStatus(c.Request.Context(), body)
+	reviewerID := c.GetInt64("userID")
+	if reviewerID <= 0 {
+		c.JSON(http.StatusUnauthorized, gin.H{"status": "error", "message": "Vui lòng đăng nhập lại."})
+		return
+	}
+	result, err := h.service.UpdateEvidenceStatus(c.Request.Context(), reviewerID, body)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"status":  "error",
@@ -163,7 +169,12 @@ func (h *EvidenceHandler) ApproveEvidenceList(c *gin.Context) {
 		})
 		return
 	}
-	result, err := h.service.ApproveEvidenceList(c.Request.Context(), body.EvidenceIDs)
+	reviewerID := c.GetInt64("userID")
+	if reviewerID <= 0 {
+		c.JSON(http.StatusUnauthorized, gin.H{"status": "error", "message": "Vui lòng đăng nhập lại."})
+		return
+	}
+	result, err := h.service.ApproveEvidenceList(c.Request.Context(), reviewerID, body.EvidenceIDs)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{
 			"status":  "error",

@@ -6,6 +6,16 @@ import DetailForLec from './DetailForLec';
 import './Evidence.css';
 
 const EVIDENCE_API_URL = `${API_BASE_URL}/evidences`;
+const DEFAULT_FILTERS = { status: 0, sortBy: 'date', sortDirection: 'asc' };
+const FIRST_PAGE = { page: 1, page_size: 20, total: 0 };
+
+const getRecentSchoolYears = () => {
+  const [year, month] = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit',
+  }).format(new Date()).split('-').map(Number);
+  const startYear = month >= 8 ? year : year - 1;
+  return [startYear, startYear - 1, startYear - 2].map((start) => `${start}-${start + 1}`);
+};
 
 const formatDate = (value) => {
   if (!value) return '—';
@@ -32,7 +42,12 @@ const toDisplayDate = (value) => {
 export default function Evidence() {
   const [data, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState('');
+  const [selectedStatus, setSelectedStatus] = useState('0');
+  const [selectedSchoolYear, setSelectedSchoolYear] = useState('');
+  const [selectedSemester, setSelectedSemester] = useState('');
+  const [schoolYears] = useState(getRecentSchoolYears);
+  const [pagination, setPagination] = useState(FIRST_PAGE);
+  const [listError, setListError] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const fromDatePickerRef = useRef(null);
@@ -45,17 +60,16 @@ export default function Evidence() {
   const [classes, setClasses] = useState([]);
   const [selectedProof, setSelectedProof] = useState(null);
   const [selectedIds, setSelectedIds] = useState([]);
-  const latestFilters = useRef({});
-  const [appliedStatus, setAppliedStatus] = useState(null);
+  const latestFilters = useRef(DEFAULT_FILTERS);
+  const [appliedStatus, setAppliedStatus] = useState(0);
   const listRequest = useRef(0);
   const [isLoadingList, setIsLoadingList] = useState(false);
   const [isApproving, setIsApproving] = useState(false);
   const [updatingEvidenceId, setUpdatingEvidenceId] = useState(null);
   const [actionMessage, setActionMessage] = useState('');
   const [reviewError, setReviewError] = useState('');
-  const [sortBy, setSortBy] = useState('name');
+  const [sortBy, setSortBy] = useState('date');
   const [sortDirection, setSortDirection] = useState('asc');
-  const [appliedSort, setAppliedSort] = useState({ by: 'name', direction: 'asc' });
 
   // State thống kê từ API Backend
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
@@ -99,16 +113,17 @@ const mapBackendToFrontend = (item) => {
   return {
     id: item.id,
     name: fullName,
-    lastName: lastName || student.last_name || student.LastName || '',
     studentId: studentCode,
     facultyClass: facultyClass,
     major: majorObj.name || majorObj.Name || '',
     academicYear: schoolYear.year || schoolYear.Year || '',
     semester: schoolYear.semester ?? schoolYear.Semester,
     event: activity.title || activity.Title || 'Không có tên',
+    activityCode: activity.activity_code,
+    registrationId: item.id_ac_regis ?? registration.id,
+    registrationEvidenceCount: item.registration_evidence_count ?? 0,
     proof: item.data ? 'Minh chứng đã tải lên' : 'Chưa nộp',
     submittedAt: formatDate(item.submitted_at),
-    submittedAtValue: String(item.submitted_at || '').slice(0, 10),
     score: activity.score ?? activity.Score ?? 0,
     status: statusText,
     isPending: item.status === 0,
@@ -142,14 +157,15 @@ const mapBackendToFrontend = (item) => {
   };
 
   // 3. Gọi API lấy Danh sách Minh chứng
-  const fetchEvidences = async (filters = latestFilters.current) => {
+  const fetchEvidences = async (filters = latestFilters.current, page = 1) => {
     latestFilters.current = filters;
     setAppliedStatus(filters.status ?? null);
     const request = ++listRequest.current;
     setSelectedIds([]);
     setIsLoadingList(true);
+    setListError('');
     try {
-      const params = {};
+      const params = { page, page_size: FIRST_PAGE.page_size, sort_by: filters.sortBy, sort_direction: filters.sortDirection };
       if (filters.search) params.search = filters.search;
       if (filters.fromDate) params.from_date = filters.fromDate;
       if (filters.toDate) params.to_date = filters.toDate;
@@ -157,17 +173,20 @@ const mapBackendToFrontend = (item) => {
       if (filters.facultyId) params.faculty_id = filters.facultyId;
       if (filters.majorId) params.major_id = filters.majorId;
       if (filters.classId) params.class_id = filters.classId;
+      if (filters.schoolYear) params.school_year = filters.schoolYear;
+      if (filters.semester) params.semester = filters.semester;
 
       const res = await apiClient.get(EVIDENCE_API_URL, { params });
       if (request !== listRequest.current) return;
 
       const rawList = Array.isArray(res.data?.data) ? res.data.data : [];
       setData(rawList.map(mapBackendToFrontend).filter(Boolean));
+      setPagination(res.data?.pagination || { ...FIRST_PAGE, total: rawList.length });
     } catch (err) {
       if (request !== listRequest.current) return;
       console.error('Lỗi khi tải danh sách minh chứng:', err);
       setData([]);
-      setActionMessage('Không thể tải danh sách minh chứng. Vui lòng thử lại.');
+      setListError('Không thể tải danh sách minh chứng. Vui lòng thử lại.');
     } finally {
       if (request === listRequest.current) setIsLoadingList(false);
     }
@@ -191,6 +210,10 @@ const mapBackendToFrontend = (item) => {
       facultyId: selectedFacultyId,
       majorId: selectedMajorId,
       classId: selectedClassId,
+      schoolYear: selectedSchoolYear,
+      semester: selectedSemester,
+      sortBy: latestFilters.current.sortBy,
+      sortDirection: latestFilters.current.sortDirection,
     };
     if (selectedStatus !== '') filters.status = Number(selectedStatus);
     fetchEvidences(filters);
@@ -209,13 +232,17 @@ const mapBackendToFrontend = (item) => {
 
   const handleResetFilters = () => {
     setSearchQuery('');
-    setSelectedStatus('');
+    setSelectedStatus('0');
+    setSelectedSchoolYear('');
+    setSelectedSemester('');
+    setSortBy('date');
+    setSortDirection('asc');
     setFromDate('');
     setToDate('');
     setSelectedFacultyId('');
     setSelectedMajorId('');
     setSelectedClassId('');
-    fetchEvidences({});
+    fetchEvidences(DEFAULT_FILTERS);
   };
 
   const handleStatsClick = (status) => {
@@ -232,12 +259,14 @@ const mapBackendToFrontend = (item) => {
     setSelectedFacultyId(filters.facultyId || '');
     setSelectedMajorId(filters.majorId || '');
     setSelectedClassId(filters.classId || '');
+    setSelectedSchoolYear(filters.schoolYear || '');
+    setSelectedSemester(filters.semester || '');
     fetchEvidences(filters);
   };
 
   useEffect(() => {
     fetchStats();
-    fetchEvidences({});
+    fetchEvidences(DEFAULT_FILTERS);
     fetchFilterOptions();
   }, []);
 
@@ -261,16 +290,7 @@ const mapBackendToFrontend = (item) => {
   const rejectedCount = stats.rejected;
 
   // Lọc dữ liệu hiển thị
-  const filteredData = [...data].sort((a, b) => {
-    let comparison = 0;
-    if (appliedSort.by === 'name') {
-      comparison = (a.lastName || a.name).localeCompare(b.lastName || b.name, 'vi', { sensitivity: 'base' });
-      if (comparison === 0) comparison = a.name.localeCompare(b.name, 'vi', { sensitivity: 'base' });
-    }
-    if (appliedSort.by === 'date') comparison = a.submittedAtValue.localeCompare(b.submittedAtValue);
-    if (appliedSort.by === 'score') comparison = Number(a.score) - Number(b.score);
-    return appliedSort.direction === 'asc' ? comparison : -comparison;
-  });
+  const pageCount = Math.max(1, Math.ceil(pagination.total / pagination.page_size));
 
   // Hàm gọi API cập nhật trạng thái
   const updateStatusApi = async (evidenceId, newStatus, rejectionReason) => {
@@ -282,7 +302,7 @@ const mapBackendToFrontend = (item) => {
     try {
       const response = await evidenceApi.updateStatus(evidenceId, newStatus, rejectionReason);
       setSelectedProof(null);
-      await Promise.all([fetchStats(), fetchEvidences()]);
+      await Promise.all([fetchStats(), fetchEvidences(undefined, pagination.page)]);
       setActionMessage(response.message || (newStatus === 1
         ? 'Đã duyệt minh chứng và lưu trạng thái.'
         : 'Đã từ chối minh chứng và lưu lý do.'));
@@ -295,6 +315,8 @@ const mapBackendToFrontend = (item) => {
   };
 
   const canReview = !isApproving && updatingEvidenceId === null && !isLoadingList;
+  const pendingIds = data.filter((item) => item.isPending).map((item) => item.id);
+  const allPendingSelected = pendingIds.length > 0 && pendingIds.every((id) => selectedIds.includes(id));
 
   const toggleSelection = (id) => {
     if (!canReview) return;
@@ -319,7 +341,7 @@ const mapBackendToFrontend = (item) => {
         evidence_ids: selectedIds,
       });
       const { updated_count, skipped_count } = response.data.data;
-      await Promise.all([fetchStats(), fetchEvidences()]);
+      await Promise.all([fetchStats(), fetchEvidences(undefined, pagination.page)]);
       setActionMessage(`Đã duyệt ${updated_count} hồ sơ. ${skipped_count} hồ sơ đã được xử lý trước đó.`);
     } catch (err) {
       console.error('Lỗi duyệt danh sách minh chứng:', err);
@@ -352,7 +374,7 @@ const mapBackendToFrontend = (item) => {
           NỘP MINH CHỨNG VÀ PHÊ DUYỆT MINH CHỨNG ĐÃ THAM GIA
         </h1>
         <p className="text-small text-white subtitle">
-          Ghi nhận minh chứng hình ảnh và phê duyệt điểm rèn luyện
+          Thống kê toàn bộ minh chứng
         </p>
 
         {/* Thống kê 4 ô */}
@@ -401,7 +423,7 @@ const mapBackendToFrontend = (item) => {
             <input
               type="text"
               className="input-custom flex-grow"
-              placeholder="Tìm kiếm theo tên hoặc mã hoạt động"
+              placeholder="Tên, MSSV, tên hoặc mã hoạt động"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
             />
@@ -498,6 +520,28 @@ const mapBackendToFrontend = (item) => {
                 <option key={classItem.id} value={classItem.id}>{classItem.name}</option>
               ))}
             </select>
+            <select
+              className="input-custom select-major"
+              aria-label="Năm học"
+              value={selectedSchoolYear}
+              onChange={(event) => setSelectedSchoolYear(event.target.value)}
+            >
+              <option value="">Tất cả năm học</option>
+              {schoolYears.map((year) => (
+                <option key={year} value={year}>{year}</option>
+              ))}
+            </select>
+            <select
+              className="input-custom select-major"
+              aria-label="Học kỳ"
+              value={selectedSemester}
+              onChange={(event) => setSelectedSemester(event.target.value)}
+            >
+              <option value="">Tất cả học kỳ</option>
+              {[1, 2, 3].map((semester) => (
+                <option key={semester} value={semester}>Học kỳ {semester}</option>
+              ))}
+            </select>
           </div>
         </div>
       </div>
@@ -513,8 +557,19 @@ const mapBackendToFrontend = (item) => {
             ? `Duyệt ${selectedIds.length} hồ sơ đã chọn`
             : 'Duyệt hồ sơ đã chọn'}
         </button>
+        <button
+          type="button"
+          className="btn-custom btn-white-bg text-black"
+          disabled={!canReview || pendingIds.length === 0}
+          title="Hồ sơ chờ phê duyệt trên trang hiện tại"
+          onClick={() => setSelectedIds(allPendingSelected ? [] : pendingIds)}
+        >
+          {allPendingSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+        </button>
         <div className="sort-controls" role="group" aria-label="Sắp xếp danh sách minh chứng">
-          <button type="button" className="sort-apply-button" onClick={() => setAppliedSort({ by: sortBy, direction: sortDirection })}>Sắp xếp</button>
+          <button type="button" className="sort-apply-button" onClick={() => fetchEvidences({
+            ...latestFilters.current, sortBy, sortDirection,
+          })}>Sắp xếp</button>
           <div className="sort-direction" role="group" aria-label="Thứ tự sắp xếp">
             <button type="button" className={`sort-direction-button ${sortDirection === 'asc' ? 'active' : ''}`} aria-pressed={sortDirection === 'asc'} onClick={() => setSortDirection('asc')}>Tăng</button>
             <button type="button" className={`sort-direction-button ${sortDirection === 'desc' ? 'active' : ''}`} aria-pressed={sortDirection === 'desc'} onClick={() => setSortDirection('desc')}>Giảm</button>
@@ -530,21 +585,26 @@ const mapBackendToFrontend = (item) => {
         {actionMessage && <span className="action-message" role="status">{actionMessage}</span>}
       </div>
 
+      <p className="evidence-results" role="status">
+        {isLoadingList ? 'Đang tải danh sách…' : !listError && `Kết quả theo bộ lọc: ${pagination.total} hồ sơ`}
+      </p>
+      {listError && <p role="alert">{listError}</p>}
       {/* Bảng Danh Sách Minh Chứng */}
       <div className="table-wrapper">
         <table className="evidence-table">
           <thead>
             <tr>
+              <th className="text-large" scope="col">MSSV</th>
               <th className="text-large">Sinh viên</th>
               <th className="text-large">Hoạt động</th>
               <th className="text-large">Minh chứng</th>
               <th className="text-large">Ngày nộp</th>
-              <th className="text-large">Điểm</th>
+              <th className="text-large" scope="col" title="Điểm của hoạt động">Điểm HĐ</th>
               <th className="text-large">Trạng thái</th>
             </tr>
           </thead>
           <tbody>
-            {filteredData.map((item, index) => (
+            {data.map((item, index) => (
               <tr
                 key={item.id}
                 className={`row-item ${index % 2 === 0 ? 'bg-gray' : 'bg-white'} ${selectedIds.includes(item.id) ? 'row-selected' : ''}`}
@@ -558,8 +618,12 @@ const mapBackendToFrontend = (item) => {
                   }
                 }}
               >
-                <td className="text-small">{item.name}</td>
-                <td className="text-small">{item.event}</td>
+                <td className="text-small" title={item.studentId}>{item.studentId}</td>
+                <td className="text-small" title={item.name}>{item.name}</td>
+                <td className="text-small">
+                  <span title={item.event}>{item.event}</span>
+                  <span className="evidence-row-meta">Mã HĐ: {item.activityCode || '—'} · Lượt: {item.registrationId ?? '—'}</span>
+                </td>
                 <td className="text-small">
                   <button
                     type="button"
@@ -572,6 +636,11 @@ const mapBackendToFrontend = (item) => {
                   >
                     Xem chi tiết
                   </button>
+                  {item.registrationEvidenceCount > 1 && (
+                    <span className="evidence-row-meta evidence-duplicate-warning">
+                      {item.registrationEvidenceCount} hồ sơ cùng lượt
+                    </span>
+                  )}
                 </td>
                 <td className="text-small">{item.submittedAt}</td>
                 <td className="text-small">{item.score}</td>
@@ -593,6 +662,15 @@ const mapBackendToFrontend = (item) => {
           </tbody>
         </table>
       </div>
+      {pageCount > 1 && !listError && (
+        <nav className="evidence-pagination" aria-label="Phân trang minh chứng">
+          <button type="button" className="btn-custom" disabled={!canReview || pagination.page === 1}
+            onClick={() => fetchEvidences(undefined, pagination.page - 1)}>Trang trước</button>
+          <span>Trang {pagination.page} / {pageCount}</span>
+          <button type="button" className="btn-custom" disabled={!canReview || pagination.page === pageCount}
+            onClick={() => fetchEvidences(undefined, pagination.page + 1)}>Trang sau</button>
+        </nav>
+      )}
 
       {/* DetailForLec */}
       {selectedProof && (
