@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"net/http"
 	"strings"
+	"unicode/utf8"
 
 	"renluyen-dlu-backend/internal/dto"
 	"renluyen-dlu-backend/internal/model"
@@ -13,12 +14,12 @@ import (
 )
 
 type EvidenceService interface {
-	GetEvidences(ctx context.Context, req dto.EvidenceQueryReq) ([]model.Evidence, error)
+	GetEvidences(ctx context.Context, req dto.EvidenceQueryReq) ([]model.Evidence, dto.EvidencePagination, error)
 	GetEvidenceFilterOptions(ctx context.Context) (*dto.EvidenceFilterOptions, error)
 	GetEvidenceStats(ctx context.Context) (*dto.EvidenceStats, error)
 	GetEvidenceDetail(ctx context.Context, evidenceID int64) (*model.Evidence, error)
-	UpdateEvidenceStatus(ctx context.Context, evidenceID int64, status int) error
-	ApproveEvidenceList(ctx context.Context, evidenceIDs []int64) (int64, error)
+	UpdateEvidenceStatus(ctx context.Context, reviewerID int64, req dto.UpdateStatusReq) (dto.EvidenceReviewResult, error)
+	ApproveEvidenceList(ctx context.Context, reviewerID int64, evidenceIDs []int64) (dto.EvidenceReviewResult, error)
 	SubmitEvidence(ctx context.Context, userID, activityID int64, data string) error
 	GetStudentEvidence(ctx context.Context, userID, activityID int64) (*model.Evidence, error)
 }
@@ -32,17 +33,13 @@ func NewEvidenceService(repo repository.EvidenceRepository) EvidenceService {
 }
 
 // 1. Lấy danh sách minh chứng
-func (s *evidenceService) GetEvidences(ctx context.Context, req dto.EvidenceQueryReq) ([]model.Evidence, error) {
-	// Bóc tách các tham số từ DTO để truyền vào Repository (Trả về 2 giá trị: []model.Evidence, error)
-	return s.repo.GetEvidences(ctx, req.Search, req.Status, req.FacultyID, req.MajorID, req.ClassID, req.FromDate, req.ToDate)
+func (s *evidenceService) GetEvidences(ctx context.Context, req dto.EvidenceQueryReq) ([]model.Evidence, dto.EvidencePagination, error) {
+	req.Search = strings.TrimSpace(req.Search)
+	return s.repo.GetEvidences(ctx, req)
 }
 
 func (s *evidenceService) GetEvidenceFilterOptions(ctx context.Context) (*dto.EvidenceFilterOptions, error) {
-	faculties, majors, classes, err := s.repo.GetEvidenceFilterOptions(ctx)
-	if err != nil {
-		return nil, err
-	}
-	return &dto.EvidenceFilterOptions{Faculties: faculties, Majors: majors, Classes: classes}, nil
+	return s.repo.GetEvidenceFilterOptions(ctx)
 }
 
 // 2. Thống kê 4 ô
@@ -67,28 +64,33 @@ func (s *evidenceService) GetEvidenceDetail(ctx context.Context, evidenceID int6
 }
 
 // 4. Cập nhật trạng thái duyệt/từ chối
-func (s *evidenceService) UpdateEvidenceStatus(ctx context.Context, evidenceID int64, status int) error {
-	// Kiểm tra sự tồn tại của minh chứng trước khi cập nhật
-	if status < 0 || status > 2 {
-		return fmt.Errorf("trạng thái minh chứng phải là 0, 1 hoặc 2")
+func (s *evidenceService) UpdateEvidenceStatus(ctx context.Context, reviewerID int64, req dto.UpdateStatusReq) (dto.EvidenceReviewResult, error) {
+	reviewStatus := model.EvidenceStatus(req.Status)
+	if reviewStatus != model.EvidenceStatusApproved && reviewStatus != model.EvidenceStatusRejected {
+		return dto.EvidenceReviewResult{}, fmt.Errorf("trạng thái minh chứng phải là 1 (duyệt) hoặc 2 (từ chối)")
 	}
-	_, err := s.repo.GetEvidenceDetail(ctx, evidenceID)
-	if err != nil {
-		return err
+	var reason string
+	if reviewStatus == model.EvidenceStatusRejected {
+		reason = strings.TrimSpace(req.RejectionReason)
+		if reason == "" {
+			return dto.EvidenceReviewResult{}, fmt.Errorf("vui lòng nhập lý do từ chối minh chứng")
+		}
+		if utf8.RuneCountInString(reason) > 1000 {
+			return dto.EvidenceReviewResult{}, fmt.Errorf("lý do từ chối tối đa 1000 ký tự")
+		}
 	}
-
-	return s.repo.UpdateEvidenceStatus(ctx, evidenceID, status)
+	return s.reviewPendingEvidences(ctx, reviewerID, []int64{req.EvidenceID}, reviewStatus, reason)
 }
 
-func (s *evidenceService) ApproveEvidenceList(ctx context.Context, evidenceIDs []int64) (int64, error) {
+func (s *evidenceService) ApproveEvidenceList(ctx context.Context, reviewerID int64, evidenceIDs []int64) (dto.EvidenceReviewResult, error) {
 	if len(evidenceIDs) == 0 {
-		return 0, fmt.Errorf("chưa có minh chứng nào trong danh sách để duyệt")
+		return dto.EvidenceReviewResult{}, fmt.Errorf("chưa có minh chứng nào trong danh sách để duyệt")
 	}
 	seen := make(map[int64]struct{}, len(evidenceIDs))
 	uniqueIDs := make([]int64, 0, len(evidenceIDs))
 	for _, evidenceID := range evidenceIDs {
 		if evidenceID <= 0 {
-			return 0, fmt.Errorf("mã minh chứng không hợp lệ")
+			return dto.EvidenceReviewResult{}, fmt.Errorf("mã minh chứng không hợp lệ")
 		}
 		if _, exists := seen[evidenceID]; exists {
 			continue
@@ -96,7 +98,21 @@ func (s *evidenceService) ApproveEvidenceList(ctx context.Context, evidenceIDs [
 		seen[evidenceID] = struct{}{}
 		uniqueIDs = append(uniqueIDs, evidenceID)
 	}
-	return s.repo.ApproveEvidenceList(ctx, uniqueIDs)
+	return s.reviewPendingEvidences(ctx, reviewerID, uniqueIDs, model.EvidenceStatusApproved, "")
+}
+
+func (s *evidenceService) reviewPendingEvidences(ctx context.Context, reviewerID int64, evidenceIDs []int64, status model.EvidenceStatus, rejectionReason string) (dto.EvidenceReviewResult, error) {
+	if reviewerID <= 0 {
+		return dto.EvidenceReviewResult{}, fmt.Errorf("không xác định được người xử lý minh chứng")
+	}
+	updatedCount, err := s.repo.ReviewPendingEvidences(ctx, reviewerID, evidenceIDs, status, rejectionReason)
+	if err != nil {
+		return dto.EvidenceReviewResult{}, err
+	}
+	return dto.EvidenceReviewResult{
+		UpdatedCount: updatedCount,
+		SkippedCount: int64(len(evidenceIDs)) - updatedCount,
+	}, nil
 }
 
 func (s *evidenceService) SubmitEvidence(

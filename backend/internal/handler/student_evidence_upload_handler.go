@@ -233,21 +233,22 @@ func StudentEvidenceDetail(db *gorm.DB) gin.HandlerFunc {
 		}
 		var row struct {
 			StudentEvidenceRow
-			HasFile     bool   `json:"hasFile"`
-			FileSize    int64  `json:"fileSize"`
-			MIME        string `json:"mime"`
-			SubmittedAt string `json:"submittedAt"`
-			RawData     string `json:"-"`
-			ObjectKey   string `json:"-"`
-			StoredName  string `json:"-"`
-			StoredMIME  string `json:"-"`
+			HasFile         bool   `json:"hasFile"`
+			FileSize        int64  `json:"fileSize"`
+			MIME            string `json:"mime"`
+			SubmittedAt     string `json:"submittedAt"`
+			RejectionReason string `json:"rejectionReason,omitempty"`
+			RawData         string `json:"-"`
+			ObjectKey       string `json:"-"`
+			StoredName      string `json:"-"`
+			StoredMIME      string `json:"-"`
 		}
 		result := query.
 			Joins(`JOIN "User" u ON u.id=s.iduser`).
 			Joins("JOIN activity a ON a.id=ar.idactivity").
 			Joins("LEFT JOIN class cl ON cl.id=s.idclass").
 			Joins("LEFT JOIN evidence_upload eu ON eu.evidence_id=e.id").
-			Select(`e.id, concat_ws(' ', u.firstname, u.lastname) AS student_name, s.student_code AS student_id, COALESCE(cl.name,'') AS faculty_class, a.title AS event, a.activity_code, COALESCE(to_char(e.submitat, 'YYYY-MM-DD'),'') AS submit_date, e.data AS raw_data, a.score, e.status AS status_code, a.detail AS description, COALESCE(to_char(e.submitat,'YYYY-MM-DD HH24:MI:SS'),'') AS submitted_at, COALESCE(eu.object_key,'') AS object_key, COALESCE(eu.filename,'') AS stored_name, COALESCE(eu.mime_type,'') AS stored_mime`).
+			Select(`e.id, concat_ws(' ', u.firstname, u.lastname) AS student_name, s.student_code AS student_id, COALESCE(cl.name,'') AS faculty_class, a.title AS event, a.activity_code, COALESCE(to_char(e.submitat, 'YYYY-MM-DD'),'') AS submit_date, e.data AS raw_data, a.score, e.status AS status_code, e.rejection_reason, a.detail AS description, COALESCE(to_char(e.submitat,'YYYY-MM-DD HH24:MI:SS'),'') AS submitted_at, COALESCE(eu.object_key,'') AS object_key, COALESCE(eu.filename,'') AS stored_name, COALESCE(eu.mime_type,'') AS stored_mime`).
 			Scan(&row)
 		if result.Error != nil {
 			c.JSON(500, gin.H{"message": "Không thể tải chi tiết minh chứng."})

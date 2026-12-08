@@ -61,7 +61,7 @@ docker compose ps
 Invoke-RestMethod http://localhost:8080/ping
 ```
 
-Compose dùng PostgreSQL 15 để tương thích volume dữ liệu hiện có và chờ database sẵn sàng trước khi khởi động backend. Kết quả `/ping` phải có `database_status` là `Connected (Đã kết nối)`. Kết nối từ máy host dùng `localhost:5433`; backend trong Docker dùng `postgres:5432`. Không đổi phiên bản PostgreSQL chính trên volume cũ nếu chưa thực hiện chuyển đổi dữ liệu; không dùng `docker compose down -v` khi cần giữ dữ liệu.
+Compose dùng PostgreSQL 15 để tương thích volume dữ liệu hiện có và chờ database sẵn sàng trước khi khởi động backend. Kết quả `/ping` phải có `database_status` là `Connected (Đã kết nối)`. Kết nối từ máy host dùng `localhost:5434`; backend trong Docker dùng `postgres:5432`. Không đổi phiên bản PostgreSQL chính trên volume cũ nếu chưa thực hiện chuyển đổi dữ liệu; không dùng `docker compose down -v` khi cần giữ dữ liệu.
 
 - Sao chép `.env.example` thành `.env` và đặt `JWT_SECRET` thành một chuỗi ngẫu nhiên dài tối thiểu 32 ký tự.
 - Khởi động lại backend với `docker compose up --build -d backend` để áp dụng cấu hình kết nối nội bộ `postgres:5432` và migration database.
