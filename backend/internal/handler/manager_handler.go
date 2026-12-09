@@ -65,6 +65,15 @@ func (h *ManagerHandler) GetClasses(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"status": "success", "data": classes})
 }
 
+func (h *ManagerHandler) GetFaculties(c *gin.Context) {
+	faculties, err := h.service.GetFaculties(c.Request.Context())
+	if err != nil {
+		writeManagerError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"status": "success", "data": faculties})
+}
+
 func (h *ManagerHandler) GetAccounts(c *gin.Context) {
 	accounts, err := h.service.GetAccounts(c.Request.Context())
 	if err != nil {

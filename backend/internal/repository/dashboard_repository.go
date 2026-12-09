@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"renluyen-dlu-backend/internal/dto"
 
@@ -221,25 +220,6 @@ func (r *dashboardRepository) resolveDashboardScope(
 			return dashboardScope{}, err
 		}
 		if assignment.FacultyID == 0 {
-			var email string
-			if err := r.db.WithContext(ctx).Table(`"User"`).
-				Select(`email`).
-				Where(`id = ?`, userID).
-				Scan(&email).Error; err != nil {
-				return dashboardScope{}, err
-			}
-			if facultyCode := seededAssistantFacultyCode(email); facultyCode != "" {
-				err = r.db.WithContext(ctx).Table(`faculty`).
-					Select(`name, id AS faculty_id`).
-					Where(`upper(faculty_code) = ?`, facultyCode).
-					Limit(1).
-					Scan(&assignment).Error
-				if err != nil {
-					return dashboardScope{}, err
-				}
-			}
-		}
-		if assignment.FacultyID == 0 {
 			return dashboardScope{}, fmt.Errorf("không tìm thấy khoa được phân công cho tài khoản trợ lý")
 		}
 		return dashboardScope{
@@ -318,22 +298,6 @@ func (r *dashboardRepository) resolveDashboardScope(
 	default:
 		return dashboardScope{}, fmt.Errorf("vai trò %s không có dashboard tổng quan", role)
 	}
-}
-
-func seededAssistantFacultyCode(email string) string {
-	username := strings.ToLower(strings.TrimSpace(strings.SplitN(email, "@", 2)[0]))
-	return map[string]string{
-		"hieunt":  "CT",
-		"phattv":  "KT",
-		"chault":  "AV",
-		"baopq":   "QT",
-		"maivt":   "DL",
-		"annv":    "KC",
-		"hanhtt":  "LU",
-		"quanglm": "SP",
-		"longdh":  "TC",
-		"tungbt":  "XH",
-	}[username]
 }
 
 func (s dashboardScope) studentPredicateOrTrue() string {

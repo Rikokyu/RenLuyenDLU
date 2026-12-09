@@ -29,6 +29,7 @@ func TestAssistantCannotAccessAccountManagementRoutes(t *testing.T) {
 		{http.MethodDelete, "/manager/accounts/1"},
 		{http.MethodPost, "/manager/accounts/1/reset-password"},
 		{http.MethodGet, "/manager/roles"},
+		{http.MethodGet, "/manager/faculties"},
 	}
 
 	for _, request := range requests {

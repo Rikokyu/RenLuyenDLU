@@ -14,6 +14,7 @@ import (
 type ManagerRepository interface {
 	GetStudents(ctx context.Context, req dto.ManagerStudentQuery) ([]dto.ManagerStudent, error)
 	GetClasses(ctx context.Context) ([]dto.ManagerClass, error)
+	GetFaculties(ctx context.Context) ([]dto.ManagerFaculty, error)
 	GetAccounts(ctx context.Context) ([]dto.ManagerAccount, error)
 	GetRoles(ctx context.Context) ([]dto.ManagerRole, error)
 	GetAccountResetSeed(ctx context.Context, id int64) (string, error)
@@ -161,6 +162,17 @@ func (r *managerRepository) GetClasses(ctx context.Context) ([]dto.ManagerClass,
 		Order(`c.class_code ASC`).
 		Scan(&classes).Error
 	return classes, err
+}
+
+func (r *managerRepository) GetFaculties(ctx context.Context) ([]dto.ManagerFaculty, error) {
+	var faculties []dto.ManagerFaculty
+	err := r.db.WithContext(ctx).
+		Table(`faculty`).
+		Select(`faculty_code AS code, name`).
+		Where(`COALESCE(status, 1) <> 0`).
+		Order(`name ASC`).
+		Scan(&faculties).Error
+	return faculties, err
 }
 
 func (r *managerRepository) GetAccounts(ctx context.Context) ([]dto.ManagerAccount, error) {

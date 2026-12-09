@@ -8,6 +8,7 @@ import {
   deleteManagerStudent,
   getManagerAccounts,
   getManagerClasses,
+  getManagerFaculties,
   getManagerRoles,
   getManagerStudents,
   resetManagerAccountPassword,
@@ -91,9 +92,18 @@ function ModalShell({
   );
 }
 
-function AccountModal({ initialData, roles, classes, onClose, onSave }) {
+function AccountModal({
+  initialData,
+  roles,
+  classes,
+  faculties,
+  onClose,
+  onSave,
+}) {
   const [assignmentError, setAssignmentError] = useState("");
-  const faculties = [...new Set(classes.map((item) => item.faculty).filter(Boolean))];
+  const classFaculties = [
+    ...new Set(classes.map((item) => item.faculty).filter(Boolean)),
+  ];
   const initialClass = classes.find(
     (item) => item.code === initialData?.classCode,
   );
@@ -322,9 +332,12 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
             >
               <option value="">Chọn khoa phụ trách</option>
               {faculties.map((faculty) => (
-                <option key={faculty} value={faculty}>{faculty}</option>
+                <option key={faculty.code} value={faculty.name}>
+                  {faculty.name}
+                </option>
               ))}
             </select>
+            <small>Khoa phụ trách được lưu trong hồ sơ tài khoản trợ lý.</small>
             {assignmentError && (
               <small className="manager-form-error" role="alert">
                 {assignmentError}
@@ -344,7 +357,7 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
               required
             >
               <option value="">Chọn khoa</option>
-              {faculties.map((faculty) => (
+              {classFaculties.map((faculty) => (
                 <option key={faculty} value={faculty}>{faculty}</option>
               ))}
             </select>
@@ -1044,6 +1057,7 @@ export default function Manager() {
   const [activeMainTab, setActiveMainTab] = useState("students");
   const [accounts, setAccounts] = useState([]);
   const [roles, setRoles] = useState([]);
+  const [faculties, setFaculties] = useState([]);
 
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -1069,11 +1083,18 @@ export default function Manager() {
 
   async function reloadManagerData() {
     setDataError("");
-    const [studentResult, classRows, accountRows, roleRows] = await Promise.all([
+    const [
+      studentResult,
+      classRows,
+      accountRows,
+      roleRows,
+      facultyRows,
+    ] = await Promise.all([
       getManagerStudents(),
       getManagerClasses(),
       isAdmin ? getManagerAccounts() : Promise.resolve([]),
       isAdmin ? getManagerRoles() : Promise.resolve([]),
+      isAdmin ? getManagerFaculties() : Promise.resolve([]),
     ]);
     const studentsFromDatabase = Array.isArray(studentResult.data)
       ? studentResult.data
@@ -1082,6 +1103,7 @@ export default function Manager() {
     setClasses(Array.isArray(classRows) ? classRows : []);
     setAccounts(Array.isArray(accountRows) ? accountRows : []);
     setRoles(Array.isArray(roleRows) ? roleRows : []);
+    setFaculties(Array.isArray(facultyRows) ? facultyRows : []);
   }
 
   function notify(message) {
@@ -1507,6 +1529,7 @@ export default function Manager() {
           initialData={modal.data}
           roles={roles}
           classes={classes}
+          faculties={faculties}
           onClose={closeModal}
           onSave={saveAccount}
         />

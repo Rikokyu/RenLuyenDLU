@@ -198,6 +198,14 @@ const openAPIDocument = `{
         "responses": {"200": {"description": "Danh sách vai trò"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
       }
     },
+    "/manager/faculties": {
+      "get": {
+        "tags": ["Quản lý"],
+        "summary": "Admin: lấy danh sách khoa để phân công trợ lý công tác sinh viên",
+        "security": [{"BearerAuth": []}],
+        "responses": {"200": {"description": "Danh sách khoa đang hoạt động"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
+      }
+    },
     "/student-evidences": {
       "post": {
         "tags": ["Minh chứng"],

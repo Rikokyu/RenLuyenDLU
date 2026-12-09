@@ -43,6 +43,11 @@ export async function getManagerRoles() {
   return response.data.data;
 }
 
+export async function getManagerFaculties() {
+  const response = await apiClient.get(`${API_BASE_URL}/manager/faculties`);
+  return response.data.data;
+}
+
 export async function saveManagerAccount(account) {
   const { id, ...payload } = account;
   const response = id

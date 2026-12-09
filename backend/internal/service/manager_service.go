@@ -25,6 +25,7 @@ type ManagerService interface {
 		req dto.ManagerStudentQuery,
 	) ([]dto.ManagerStudent, error)
 	GetClasses(ctx context.Context) ([]dto.ManagerClass, error)
+	GetFaculties(ctx context.Context) ([]dto.ManagerFaculty, error)
 	GetAccounts(ctx context.Context) ([]dto.ManagerAccount, error)
 	GetRoles(ctx context.Context) ([]dto.ManagerRole, error)
 	ResetAccountPassword(ctx context.Context, id int64) error
@@ -62,6 +63,10 @@ func (s *managerService) GetStudents(
 
 func (s *managerService) GetClasses(ctx context.Context) ([]dto.ManagerClass, error) {
 	return s.repo.GetClasses(ctx)
+}
+
+func (s *managerService) GetFaculties(ctx context.Context) ([]dto.ManagerFaculty, error) {
+	return s.repo.GetFaculties(ctx)
 }
 
 func (s *managerService) GetAccounts(ctx context.Context) ([]dto.ManagerAccount, error) {

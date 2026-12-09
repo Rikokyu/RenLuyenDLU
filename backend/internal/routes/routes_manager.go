@@ -45,5 +45,6 @@ func MapManagerRoutes(
 		admin.DELETE("/accounts/:id", managerHandler.DeleteAccount)
 		admin.POST("/accounts/:id/reset-password", managerHandler.ResetAccountPassword)
 		admin.GET("/roles", managerHandler.GetRoles)
+		admin.GET("/faculties", managerHandler.GetFaculties)
 	}
 }

@@ -57,6 +57,11 @@ type ManagerClass struct {
 	StudentCount int64  `json:"studentCount"`
 }
 
+type ManagerFaculty struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
 type ManagerClassMutation struct {
 	Code         string `json:"code"`
 	Faculty      string `json:"faculty"`
