@@ -8,8 +8,8 @@ export const evidenceApi = {
   // === STUDENT EVIDENCE APIs ===
 
   // Lay danh sach minh chung cua sinh vien
-  getStudentEvidences: async (filters) => {
-    const response = await apiClient.get(STUDENT_EVIDENCE_URL, { params: filters });
+  getStudentEvidences: async (filters, signal) => {
+    const response = await apiClient.get(STUDENT_EVIDENCE_URL, { params: filters, signal });
     return response.data;
   },
   submit: async (activityId, data) => {

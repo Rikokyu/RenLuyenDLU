@@ -16,7 +16,7 @@ function change(value, unit) {
   };
 }
 
-export default function ReportOverview({ onPeriodChange }) {
+export default function ReportOverview({ onPeriodChange, onOverviewChange }) {
   const [dates, setDates] = useState({ fromDate: "", toDate: "" });
   const [query, setQuery] = useState({});
   const [data, setData] = useState(null);
@@ -28,11 +28,13 @@ export default function ReportOverview({ onPeriodChange }) {
     setLoading(true);
     setError("");
     setData(null);
+    onOverviewChange(null);
     getReportOverview({ ...query, signal: controller.signal })
       .then((result) => {
         if (controller.signal.aborted) return;
         setData(result);
-        if (onPeriodChange) onPeriodChange(query);
+        onPeriodChange(query);
+        onOverviewChange(result);
         setDates({ fromDate: result.period.fromDate, toDate: result.period.toDate });
       })
       .catch((err) => {
@@ -42,7 +44,7 @@ export default function ReportOverview({ onPeriodChange }) {
       })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [query, onPeriodChange]);
+  }, [query, onPeriodChange, onOverviewChange]);
 
   const current = data?.current;
   const changes = data?.changes;

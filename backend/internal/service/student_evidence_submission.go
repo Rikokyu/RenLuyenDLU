@@ -20,6 +20,8 @@ import (
 var ErrRegistrationUnavailable = errors.New("Hoạt động không thuộc danh sách đăng ký của sinh viên.")
 var ErrEvidenceRequestConflict = errors.New("Yêu cầu đã được sử dụng cho minh chứng khác. Vui lòng mở lại biểu mẫu.")
 
+var ErrEvidenceAlreadySubmitted = errors.New("Hoạt động này đã có minh chứng.")
+
 type EvidenceSubmission struct {
 	UserID, ActorID, RegistrationID int64
 	RequestKey, Filename, MIME      string
@@ -57,15 +59,23 @@ func SaveEvidenceSubmission(
 			return err
 		}
 
-		var registrationCount int64
-		if err := tx.Table("activity_registration ar").
+		var registration struct{ StudentID, ActivityID int64 }
+		err := tx.Table("activity_registration ar").
+			Select("ar.idstudent AS student_id, ar.idactivity AS activity_id").
 			Joins("JOIN student s ON s.id=ar.idstudent").
 			Where("ar.id=? AND s.iduser=? AND ar.status=1", input.RegistrationID, input.UserID).
-			Count(&registrationCount).Error; err != nil {
+			Take(&registration).Error
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return ErrRegistrationUnavailable
+		}
+		if err != nil {
 			return err
 		}
-		if registrationCount == 0 {
-			return ErrRegistrationUnavailable
+
+		// Serialize submissions for the activity even when multiple registrations exist.
+		activityLock := fmt.Sprintf("evidence-activity:%d:%d", registration.StudentID, registration.ActivityID)
+		if err := tx.Exec(`SELECT pg_advisory_xact_lock(hashtextextended(?, 0))`, activityLock).Error; err != nil {
+			return err
 		}
 
 		var existing struct {
@@ -114,6 +124,18 @@ func SaveEvidenceSubmission(
 				id, replayed = row.ID, true
 				return nil
 			}
+		}
+
+		var alreadySubmitted bool
+		if err := tx.Raw(`SELECT EXISTS (
+			SELECT 1 FROM evidence e
+			JOIN activity_registration ar ON ar.id=e.idacregis
+			WHERE ar.idstudent=? AND ar.idactivity=?
+		)`, registration.StudentID, registration.ActivityID).Scan(&alreadySubmitted).Error; err != nil {
+			return err
+		}
+		if alreadySubmitted {
+			return ErrEvidenceAlreadySubmitted
 		}
 
 		if err := objectStorage.Put(ctx, objectKey, input.MIME, input.Content); err != nil {
