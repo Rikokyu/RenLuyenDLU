@@ -1,21 +1,43 @@
 import { useState } from "react";
+import { changePassword } from "../../services/authService";
 
 export default function PasswordModal({ open, onClose }) {
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
+  const [loading, setLoading] = useState(false);
 
   if (!open) return null;
 
-  function submit(e) {
+  async function submit(e) {
     e.preventDefault();
-    // Chỉ kiểm tra frontend ở giai đoạn này.
-    if (!oldPassword || !newPassword || !confirmPassword) return;
-    if (newPassword !== confirmPassword) return;
-    onClose();
-    setOldPassword("");
-    setNewPassword("");
-    setConfirmPassword("");
+    setError("");
+    setSuccess("");
+    if (newPassword.length < 8) {
+      setError("Mật khẩu mới phải có ít nhất 8 ký tự.");
+      return;
+    }
+    if (newPassword !== confirmPassword) {
+      setError("Mật khẩu xác nhận không khớp.");
+      return;
+    }
+    setLoading(true);
+    try {
+      const result = await changePassword(oldPassword, newPassword);
+      setSuccess(result.message);
+      setOldPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message || "Không thể đổi mật khẩu.",
+      );
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -29,7 +51,11 @@ export default function PasswordModal({ open, onClose }) {
       >
         <div className="password-dialog__header">
           <h2 id="passwordHeading">ĐỔI MẬT KHẨU</h2>
-          <button className="password-dialog__close" type="button" onClick={onClose}>
+          <button
+            className="password-dialog__close"
+            type="button"
+            onClick={onClose}
+          >
             <img src="/icons/close.svg" alt="Đóng" />
           </button>
         </div>
@@ -37,7 +63,7 @@ export default function PasswordModal({ open, onClose }) {
         <form className="password-form" onSubmit={submit}>
           <div className="password-field">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder=" "
               value={oldPassword}
               onChange={(e) => setOldPassword(e.target.value)}
@@ -49,10 +75,11 @@ export default function PasswordModal({ open, onClose }) {
 
           <div className="password-field">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder=" "
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
+              minLength={8}
               required
             />
             <label>Mật khẩu mới</label>
@@ -61,18 +88,43 @@ export default function PasswordModal({ open, onClose }) {
 
           <div className="password-field">
             <input
-              type="password"
+              type={showPassword ? "text" : "password"}
               placeholder=" "
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
             <label>Nhập lại mật khẩu mới</label>
-            <p className="password-field__error">Vui lòng nhập lại mật khẩu mới</p>
+            <p className="password-field__error">
+              Vui lòng nhập lại mật khẩu mới
+            </p>
           </div>
+          <label className="show-password">
+            <input
+              type="checkbox"
+              checked={showPassword}
+              onChange={(event) => setShowPassword(event.target.checked)}
+            />
+            <span>Hiện mật khẩu</span>
+          </label>
 
-          <button className="password-submit" type="submit">
-            Đổi mật khẩu
+          {error && (
+            <p className="password-form__message is-error" role="alert">
+              {error}
+            </p>
+          )}
+          {success && (
+            <p className="password-form__message is-success" role="status">
+              {success}
+            </p>
+          )}
+
+          <button className="password-submit" type="submit" disabled={loading}>
+            {loading
+              ? "Đang cập nhật..."
+              : success
+                ? "Đã đổi mật khẩu"
+                : "Đổi mật khẩu"}
           </button>
         </form>
       </section>

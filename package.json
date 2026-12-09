@@ -1,5 +1,6 @@
 {
-  "devDependencies": {
-    "vite": "^8.2.2"
+  "dependencies": {
+    "axios": "^1.20.0",
+    "swagger": "^0.7.5"
   }
 }
