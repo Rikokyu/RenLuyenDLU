@@ -649,10 +649,10 @@ const mapBackendToFrontend = (item) => {
                   style={{
                     color:
                       item.status === 'Đã phê duyệt'
-                        ? '#00a859'
+                        ? 'light-dark(#00a859, #75e2af)'
                         : item.status === 'Đã từ chối'
-                        ? '#ff0000'
-                        : '#f26522',
+                        ? 'light-dark(#ff0000, #ff9898)'
+                        : 'light-dark(#f26522, #ffad83)',
                   }}
                 >
                   {item.status}

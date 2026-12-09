@@ -4,6 +4,7 @@
 
 /* Khung chứa toàn bộ trang Report - Giãn 100% không gian */
 .reports-dashboard {
+  color-scheme: light;
   width: 100%;
   min-height: 100%;
   box-sizing: border-box;
@@ -27,11 +28,11 @@
   font-size: 24px;
   font-weight: 700;
   margin: 0 0 4px 0;
-  color: #0f172a;
+  color: light-dark(#0f172a, var(--text));
 }
 
 .dashboard-header p {
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   margin: 0;
   font-size: 16px;
 }
@@ -64,12 +65,12 @@
 }
 
 .btn-outline {
-  border-color: #e2e8f0;
-  background-color: white;
-  color: #0f172a;
+  border-color: light-dark(#e2e8f0, #455365);
+  background-color: light-dark(white, var(--light-dark));
+  color: light-dark(#0f172a, var(--text));
 }
 .btn-outline:hover {
-  background-color: #f1f5f9;
+  background-color: light-dark(#f1f5f9, #25303e);
 }
 
 .btn-success {
@@ -87,9 +88,9 @@
 
 /* CARDS COMMON */
 .card {
-  background: #ffffff;
+  background: light-dark(#ffffff, var(--light-dark));
   border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, #455365);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
@@ -104,17 +105,17 @@
   font-size: 16px;
   font-weight: 600;
   margin: 0 0 4px 0;
-  color: #0f172a;
+  color: light-dark(#0f172a, var(--text));
 }
 
 .card-header p {
   font-size: 13px;
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   margin: 0;
 }
 
 .card-header.border-bottom {
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid light-dark(#e2e8f0, #455365);
 }
 
 .card-body {
@@ -131,10 +132,10 @@
 }
 
 .kpi-card {
-  background: white;
+  background: light-dark(white, var(--light-dark));
   border-radius: 12px;
   padding: 20px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, #455365);
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -165,7 +166,7 @@
 .kpi-title {
   font-size: 12px;
   font-weight: 700;
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   letter-spacing: 0.5px;
 }
 
@@ -177,12 +178,12 @@
   font-size: 28px;
   font-weight: 700;
   margin: 0 0 4px 0;
-  color: #0f172a;
+  color: light-dark(#0f172a, var(--text));
 }
 
 .kpi-subtext {
   font-size: 12px;
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   margin: 0;
 }
 
@@ -192,7 +193,7 @@
 }
 
 .kpi-trend.positive {
-  color: #10b981;
+  color: light-dark(#10b981, #75e2af);
 }
 
 /* ================= TẦNG 2: ANALYTICS SECTION ================= */
@@ -229,17 +230,17 @@
 
 .cat-name {
   font-weight: 500;
-  color: #334155;
+  color: light-dark(#334155, var(--text));
 }
 
 .cat-count {
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   font-size: 12px;
 }
 
 .progress-bar-bg {
   height: 6px;
-  background-color: #f1f5f9;
+  background-color: light-dark(#f1f5f9, #25303e);
   border-radius: 3px;
   overflow: hidden;
   width: 100%;
@@ -266,19 +267,19 @@
 .mini-table th, .mini-table td {
   padding: 8px 10px;
   text-align: left;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid light-dark(#e2e8f0, #455365);
 }
 
 .mini-table th {
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
 }
 
 .rate-tag {
-  background: #eff6ff;
-  color: #2563eb;
+  background: light-dark(#eff6ff, #223855);
+  color: light-dark(#2563eb, #9abfff);
   padding: 2px 6px;
   border-radius: 4px;
   font-weight: 700;
@@ -300,7 +301,7 @@
   align-items: center;
   gap: 10px;
   padding: 6px 0;
-  border-bottom: 1px dashed #e2e8f0;
+  border-bottom: 1px dashed light-dark(#e2e8f0, #455365);
 }
 
 .top-item:last-child {
@@ -311,7 +312,7 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: #cbd5e1;
+  background: light-dark(#cbd5e1, #455365);
   color: white;
   display: flex;
   align-items: center;
@@ -340,7 +341,7 @@
 }
 
 .top-user small {
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   font-size: 11px;
 }
 
@@ -353,7 +354,7 @@
 }
 
 .top-stats .highlight {
-  color: #2563eb;
+  color: light-dark(#2563eb, #9abfff);
   font-weight: 600;
 }
 
@@ -371,8 +372,8 @@
 
 .filter-bar {
   padding: 16px 20px;
-  background-color: #f8fafc;
-  border-bottom: 1px solid #e2e8f0;
+  background-color: light-dark(#f8fafc, #1b222c);
+  border-bottom: 1px solid light-dark(#e2e8f0, #455365);
   display: flex;
   justify-content: space-between;
   gap: 16px;
@@ -392,13 +393,13 @@
   left: 12px;
   top: 50%;
   transform: translateY(-50%);
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
 }
 
 .search-box input {
   width: 100%;
   padding: 8px 12px 8px 36px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, #455365);
   border-radius: 6px;
   font-size: 16px;
   box-sizing: border-box;
@@ -411,9 +412,9 @@
 
 .filter-group select {
   padding: 8px 12px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid light-dark(#e2e8f0, #455365);
   border-radius: 6px;
-  background: white;
+  background: light-dark(white, var(--light-dark));
   font-size: 16px;
 }
 
@@ -455,17 +456,17 @@
 }
 
 .main-table th {
-  background: #f8fafc;
+  background: light-dark(#f8fafc, #1b222c);
   padding: 12px 16px;
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   font-weight: 600;
   font-size: 13px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid light-dark(#e2e8f0, #455365);
 }
 
 .main-table td {
   padding: 14px 16px;
-  border-bottom: 1px solid #e2e8f0;
+  border-bottom: 1px solid light-dark(#e2e8f0, #455365);
 }
 
 .student-info {
@@ -474,16 +475,16 @@
 }
 
 .student-info small {
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
 }
 
 .tag-category {
   display: inline-block;
   padding: 2px 8px;
-  background-color: #f1f5f9;
+  background-color: light-dark(#f1f5f9, #25303e);
   border-radius: 4px;
   font-size: 12px;
-  color: #64748b;
+  color: light-dark(#64748b, var(--text-muted));
   margin-top: 4px;
 }
 
@@ -496,18 +497,18 @@
 }
 
 .badge-success {
-  background-color: #d1fae5;
-  color: #065f46;
+  background-color: light-dark(#d1fae5, #20372e);
+  color: light-dark(#065f46, #9cf0c8);
 }
 
 .badge-warning {
-  background-color: #fef3c7;
-  color: #92400e;
+  background-color: light-dark(#fef3c7, #43311e);
+  color: light-dark(#92400e, #ffcf91);
 }
 
 .badge-danger {
-  background-color: #fee2e2;
-  color: #991b1b;
+  background-color: light-dark(#fee2e2, #46262b);
+  color: light-dark(#991b1b, #ffb4b4);
 }
 
 /* TABLE FOOTER */
@@ -526,8 +527,8 @@
 
 .btn-page {
   padding: 6px 12px;
-  border: 1px solid #e2e8f0;
-  background: white;
+  border: 1px solid light-dark(#e2e8f0, #455365);
+  background: light-dark(white, var(--light-dark));
   border-radius: 6px;
   cursor: pointer;
   font-size: 13px;
@@ -558,4 +559,8 @@
   .kpi-grid {
     grid-template-columns: 1fr;
   }
+}
+
+[data-theme="dark"] .reports-dashboard {
+  color-scheme: dark;
 }

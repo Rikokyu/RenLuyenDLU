@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { getReportAnalytics } from "../../services/reportService";
 import "./Reports.css";
 import ReportOverview from "./ReportOverview";
 import ReportAnalytics from "./ReportAnalytics";
@@ -7,6 +8,37 @@ import "./ReportsTypography.css";
 
 function Reports() {
   const [reportQuery, setReportQuery] = useState({});
+
+  const [overview, setOverview] = useState(null);
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState("");
+  const exportRequest = useRef(null);
+
+  useEffect(() => () => exportRequest.current?.abort(), []);
+
+  async function exportSummary() {
+    if (!overview || exportRequest.current) return;
+    const request = new AbortController();
+    exportRequest.current = request;
+    setExporting(true);
+    setExportError("");
+
+    try {
+      const [analytics, { downloadSummaryReport }] = await Promise.all([
+        getReportAnalytics({ ...overview.period, signal: request.signal }),
+        import("./reportPdfExports"),
+      ]);
+      if (!request.signal.aborted) downloadSummaryReport(overview, analytics);
+    } catch (err) {
+      if (!request.signal.aborted) {
+        setExportError(err.response?.data?.message || "Không thể xuất báo cáo tổng hợp. Vui lòng thử lại.");
+      }
+    } finally {
+      exportRequest.current = null;
+      if (!request.signal.aborted) setExporting(false);
+      request.abort();
+    }
+  }
 
   return (
     <main className="reports-dashboard">
@@ -19,14 +51,15 @@ function Reports() {
           </p>
         </div>
         <div className="header-actions">
-          <button className="btn btn-primary">
-            <span className="icon">📥</span> Xuất báo cáo tổng hợp
+          <button type="button" className="btn btn-primary" onClick={exportSummary} disabled={!overview || exporting}>
+            {exporting ? "Đang chuẩn bị báo cáo…" : "Xuất báo cáo tổng hợp (PDF)"}
           </button>
         </div>
       </header>
 
       {/* ================= TẦNG 1: OVERVIEW & KPIS ================= */}
-      <ReportOverview onPeriodChange={setReportQuery} />
+      {exportError && <p role="alert">{exportError}</p>}
+      <ReportOverview onPeriodChange={setReportQuery} onOverviewChange={setOverview} />
 
       {/* ================= TẦNG 2: PHÂN TÍCH & PHÂN KHÚC ================= */}
       <ReportAnalytics key={JSON.stringify(reportQuery)} periodQuery={reportQuery} />
