@@ -67,7 +67,12 @@ func StudentEvidenceActivities(db *gorm.DB) gin.HandlerFunc {
 			Title          string `json:"title"`
 			Score          int    `json:"score"`
 		}{}
-		err := db.WithContext(c.Request.Context()).Table("activity_registration ar").Select("ar.id AS registration_id, a.activity_code, a.title, a.score").Joins("JOIN student s ON s.id=ar.idstudent").Joins("JOIN activity a ON a.id=ar.idactivity").Where("s.iduser=? AND ar.status=1", userID).Order("a.timebegin DESC, ar.id DESC").Scan(&rows).Error
+		err := db.WithContext(c.Request.Context()).Table("activity_registration ar").Select("ar.id AS registration_id, a.activity_code, a.title, a.score").Joins("JOIN student s ON s.id=ar.idstudent").Joins("JOIN activity a ON a.id=ar.idactivity").Where("s.iduser=? AND ar.status=1", userID).
+			Where(`NOT EXISTS (
+				SELECT 1 FROM evidence e
+				JOIN activity_registration submitted ON submitted.id=e.idacregis
+				WHERE submitted.idstudent=ar.idstudent AND submitted.idactivity=ar.idactivity
+			)`).Order("a.timebegin DESC, ar.id DESC").Scan(&rows).Error
 		if err != nil {
 			c.JSON(500, gin.H{"message": "Không thể tải hoạt động đã đăng ký."})
 			return
@@ -159,6 +164,8 @@ func StudentEvidenceCreate(db *gorm.DB, objectStorage storage.Storage) gin.Handl
 		switch {
 		case errors.Is(err, service.ErrRegistrationUnavailable):
 			c.JSON(404, gin.H{"message": err.Error()})
+		case errors.Is(err, service.ErrEvidenceAlreadySubmitted):
+			c.JSON(http.StatusConflict, gin.H{"code": "evidence_already_submitted", "message": err.Error()})
 		case errors.Is(err, service.ErrEvidenceRequestConflict):
 			c.JSON(409, gin.H{"message": err.Error()})
 		case err != nil:

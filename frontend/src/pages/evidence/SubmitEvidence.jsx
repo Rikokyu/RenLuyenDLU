@@ -51,7 +51,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
       .catch((err) => {
         if (!cancelled)
           setActivitiesError(
-            err.response?.data?.message || "Khong the tai danh sach hoat dong."
+            err.response?.data?.message || "Không thể tải danh sách hoạt động."
           );
       })
       .finally(() => {
@@ -76,11 +76,11 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
   );
 
   const validateFile = useCallback((f) => {
-    if (!f) return "Vui long chon mot anh.";
-    if (!ACCEPTED_TYPES.includes(f.type)) return "Chi chap nhan anh JPG hoac PNG.";
+    if (!f) return "Vui lòng chọn một ảnh.";
+    if (!ACCEPTED_TYPES.includes(f.type)) return "Chỉ chấp nhận ảnh JPG hoặc PNG.";
     const ext = f.name.slice(f.name.lastIndexOf(".")).toLowerCase();
-    if (!ACCEPTED_EXT.includes(ext)) return "Ten tep khong hop le.";
-    if (f.size > MAX_SIZE_MB * 1024 * 1024) return "Anh khong duoc vuot qua 5 MB.";
+    if (!ACCEPTED_EXT.includes(ext)) return "Tên tệp không hợp lệ.";
+    if (f.size > MAX_SIZE_MB * 1024 * 1024) return "Ảnh không được vượt quá 5 MB.";
     return null;
   }, []);
 
@@ -108,7 +108,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
 
   const handleSubmit = async () => {
     if (submittingRef.current) return;
-    if (!selectedActivity) { setUploadError("Vui long chon hoat dong muon nop minh chung."); return; }
+    if (!selectedActivity) { setUploadError("Vui lòng chọn hoạt động muốn nộp minh chứng."); return; }
     const fileErr = validateFile(file);
     if (fileErr) { setUploadError(fileErr); return; }
     submittingRef.current = true;
@@ -119,7 +119,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
     } catch {
       submittingRef.current = false;
       setUploading(false);
-      setUploadError("Khong doc duoc noi dung anh. Tep co the khong phai JPG/PNG hop le hoac da bi hong.");
+      setUploadError("Không đọc được ảnh. Tệp có thể sai định dạng JPG/PNG hoặc đã bị hỏng.");
       return;
     }
     const { width, height } = imageBitmap;
@@ -127,7 +127,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
     if (width * height > MAX_IMAGE_PIXELS) {
       submittingRef.current = false;
       setUploading(false);
-      setUploadError(`Anh co kich thuoc ${width} x ${height}, vuot gioi han 20 trieu diem anh.`);
+      setUploadError(`Ảnh có kích thước ${width} × ${height}, vượt giới hạn 20 triệu điểm ảnh.`);
       return;
     }
 
@@ -150,9 +150,13 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
       onClose();
     } catch (err) {
       setUploadProgress(0);
+      if (err.response?.data?.code === "evidence_already_submitted") {
+        setActivities((current) => current.filter((activity) => activity.activityCode !== selectedActivity.activityCode));
+        setSelectedActivity(null);
+      }
       const msg =
         err.response?.data?.message ||
-        "Khong the luu minh chung. Ban co the thu gui lai.";
+        "Không thể lưu minh chứng. Bạn có thể thử gửi lại.";
       setUploadError(msg);
     } finally {
       submittingRef.current = false;
@@ -165,26 +169,26 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
       <div className="modal-content-stu submit-modal">
         {/* Tieu de */}
         <h2 className="text-large font-bold modal-title-bar">
-          <span>+ Nop Minh Chung</span>
-          <button className="btn-modal-close" onClick={onClose} disabled={uploading} title="Dong">&#x2715;</button>
+          <span>Nộp minh chứng</span>
+          <button className="btn-modal-close" onClick={onClose} disabled={uploading} title="Đóng" aria-label="Đóng hộp nộp minh chứng">&#x2715;</button>
         </h2>
 
         {/* Buoc 1: Chon hoat dong */}
         <div className="submit-section">
-          <p className="submit-section-label">Buoc 1: Chon hoat dong da dang ky</p>
+          <p className="submit-section-label">Bước 1: Chọn hoạt động đã đăng ký</p>
           <input
             type="text"
             className="input-stu"
-            placeholder="Tim kiem theo ten hoac ma hoat dong..."
+            placeholder="Tìm kiếm theo tên hoặc mã hoạt động..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             disabled={uploading}
           />
           <div className="activity-list-box">
-            {loadingActivities && <p className="activity-hint">Dang tai danh sach...</p>}
+            {loadingActivities && <p className="activity-hint">Đang tải danh sách...</p>}
             {activitiesError && <p className="activity-hint error-hint">{activitiesError}</p>}
             {!loadingActivities && !activitiesError && filteredActivities.length === 0 && (
-              <p className="activity-hint">Khong co hoat dong phu hop hoac ban chua dang ky hoat dong nao.</p>
+              <p className="activity-hint">Không có hoạt động phù hợp để nộp minh chứng.</p>
             )}
             {filteredActivities.map((a) => (
               <div
@@ -199,54 +203,43 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
                 aria-selected={selectedActivity?.registrationId === a.registrationId}
               >
                 <span className="activity-option-title">{a.title}</span>
-                <span className="activity-option-meta">{a.activityCode} &bull; {a.score} diem</span>
+                <span className="activity-option-meta">{a.activityCode} &bull; {a.score} điểm</span>
               </div>
             ))}
           </div>
           {selectedActivity && (
             <div className="selected-activity-badge">
-              Da chon: <strong>{selectedActivity.title}</strong> ({selectedActivity.activityCode})
+              Đã chọn: <strong>{selectedActivity.title}</strong> ({selectedActivity.activityCode})
             </div>
           )}
         </div>
 
         {/* Buoc 2: Tai anh minh chung */}
         <div className="submit-section">
-          <p className="submit-section-label">Buoc 2: Tai len anh minh chung (JPG, PNG, toi da 5 MB)</p>
+          <p className="submit-section-label">Bước 2: Tải ảnh minh chứng</p>
 
-          <div
+          <button
+            type="button"
             className={`dropzone-box ${dragOver ? "dragover" : ""} ${file ? "has-file" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
             onClick={() => !uploading && fileInputRef.current?.click()}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && !uploading && fileInputRef.current?.click()}
-            aria-label="Vung keo tha hoac click de chon anh"
+            disabled={uploading}
+            aria-label="Chọn hoặc kéo thả ảnh minh chứng"
           >
             {preview ? (
-              <img src={preview} alt="Xem truoc" className="dropzone-preview-img" />
+              <img src={preview} alt="Ảnh minh chứng xem trước" className="dropzone-preview-img" />
             ) : (
-              <div className="dropzone-placeholder">
+              <span className="dropzone-placeholder">
                 <span className="dropzone-icon">&#128247;</span>
                 <span className="dropzone-text">
-                  {dragOver ? "Thu anh vao day" : "Keo & tha hoac click de chon anh"}
+                  {dragOver ? "Thả ảnh vào đây" : "Kéo thả hoặc bấm để chọn ảnh"}
                 </span>
-                <span className="dropzone-hint">JPG / PNG, toi da 5 MB</span>
-              </div>
+                <span className="dropzone-hint">JPG hoặc PNG, tối đa 5 MB</span>
+              </span>
             )}
-            {file && !uploading && (
-              <button
-                type="button"
-                className="btn-stu btn-orange btn-delete-file"
-                onClick={(e) => { e.stopPropagation(); setFile(null); setUploadError(""); }}
-                title="Xoa anh"
-              >
-                Xoa
-              </button>
-            )}
-          </div>
+          </button>
           <input
             ref={fileInputRef}
             type="file"
@@ -255,9 +248,19 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
             onChange={handleInputChange}
           />
           {file && (
-            <p className="file-name-hint">
-              <strong>Da chon:</strong> {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
-            </p>
+            <div className="selected-evidence-file">
+              <p className="file-name-hint">
+                <strong>Đã chọn:</strong> {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
+              </p>
+              <button
+                type="button"
+                className="btn-stu btn-orange"
+                disabled={uploading}
+                onClick={() => { setFile(null); setUploadError(""); }}
+              >
+                Xóa ảnh
+              </button>
+            </div>
           )}
         </div>
 
@@ -277,14 +280,14 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
         {/* Nut hanh dong */}
         <div className="modal-actions-right">
           <button className="btn-stu btn-orange" onClick={onClose} disabled={uploading}>
-            Thoat
+            Thoát
           </button>
           <button
             className="btn-stu btn-green"
             onClick={handleSubmit}
             disabled={uploading || !selectedActivity || !file}
           >
-            {uploading ? "Dang gui..." : "Nop minh chung"}
+            {uploading ? "Đang gửi…" : "Nộp minh chứng"}
           </button>
         </div>
       </div>

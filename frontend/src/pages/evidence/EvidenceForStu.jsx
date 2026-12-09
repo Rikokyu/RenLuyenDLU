@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { evidenceApi } from '../../services/evidenceService';
 import { useCurrentUser } from '../../hooks/useAuth';
 import DetailForStu from './DetailForStu';
@@ -7,6 +7,10 @@ import './EvidenceStu.css';
 import { parseFilterDate } from '../../utils/parseFilterDate';
 import StudentDateInput from './StudentDateInput';
 import { formatDate } from '../../utils/formatDate';
+
+const REFRESH_INTERVAL_MS = 15_000;
+const DEFAULT_SORT = { by: 'score', order: 'asc' };
+const STATUS_LABELS = ['Chờ phê duyệt', 'Đã phê duyệt', 'Đã từ chối', 'Cần bổ sung'];
 
 export default function EvidenceForStu() {
   const [selectedEvidence, setSelectedEvidence] = useState(null);
@@ -24,34 +28,66 @@ export default function EvidenceForStu() {
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0, needMore: 0 });
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
-  const [appliedSort, setAppliedSort] = useState({ by: 'score', order: 'asc' });
+  const [loadError, setLoadError] = useState('');
+  const [appliedSort, setAppliedSort] = useState(DEFAULT_SORT);
   const [appliedFilters, setAppliedFilters] = useState({});
-  const requestVersion = useRef(0);
-  const statuses = ['Chờ phê duyệt', 'Đã phê duyệt', 'Đã từ chối', 'Cần bổ sung'];
+  const activeRequest = useRef(null);
 
-  async function loadEvidence(filters, sort) {
-    const version = ++requestVersion.current;
-    setLoading(true);
-    setEvidenceList([]);
-    setError('');
-    try {
-      const result = await evidenceApi.getStudentEvidences({ user_id: userId, ...filters, sort_by: sort.by, sort_order: sort.order });
-      if (version !== requestVersion.current) return;
-      setEvidenceList(result.data.map(item => ({ ...item, status: statuses[item.statusCode] || 'Không xác định' })));
-      setStats(result.stats);
-    } catch (err) {
-      if (version === requestVersion.current) setError(err.response?.data?.message || 'Không thể tải minh chứng. Vui lòng thử lại.');
-    } finally {
-      if (version === requestVersion.current) setLoading(false);
+  const loadEvidence = useCallback(async (filters, sort, background = false) => {
+    if (!userId || (background && activeRequest.current)) return;
+    activeRequest.current?.abort();
+    const controller = new AbortController();
+    activeRequest.current = controller;
+    if (!background) {
+      setLoading(true);
+      setEvidenceList([]);
+      setError('');
+      setLoadError('');
     }
-  }
+    try {
+      const result = await evidenceApi.getStudentEvidences(
+        { user_id: userId, ...filters, sort_by: sort.by, sort_order: sort.order },
+        controller.signal,
+      );
+      if (controller.signal.aborted) return;
+      setEvidenceList(result.data.map(item => ({ ...item, status: STATUS_LABELS[item.statusCode] || 'Không xác định' })));
+      setStats(result.stats);
+      setLoadError('');
+    } catch (err) {
+      if (!controller.signal.aborted && !background) {
+        setLoadError(err.response?.data?.message || 'Không thể tải minh chứng. Vui lòng thử lại.');
+      }
+    } finally {
+      if (activeRequest.current === controller) {
+        activeRequest.current = null;
+        if (!background) setLoading(false);
+      }
+    }
+  }, [userId]);
 
   useEffect(() => {
-    loadEvidence({}, { by: 'score', order: 'asc' });
-    setAppliedSort({ by: 'score', order: 'asc' });
+    setAppliedSort(DEFAULT_SORT);
     setAppliedFilters({});
-    return () => { requestVersion.current += 1; };
-  }, [userId]);
+    loadEvidence({}, DEFAULT_SORT);
+    return () => {
+      activeRequest.current?.abort();
+      activeRequest.current = null;
+    };
+  }, [loadEvidence]);
+
+  useEffect(() => {
+    const refresh = () => {
+      if (document.visibilityState === 'visible') loadEvidence(appliedFilters, appliedSort, true);
+    };
+    const timer = window.setInterval(refresh, REFRESH_INTERVAL_MS);
+    document.addEventListener('visibilitychange', refresh);
+    window.addEventListener('focus', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+      window.removeEventListener('focus', refresh);
+    };
+  }, [loadEvidence, appliedFilters, appliedSort]);
 
   function handleSearch(applySort = false, status = appliedFilters.status ?? '') {
     const from = parseFilterDate(fromDate);
@@ -89,6 +125,7 @@ export default function EvidenceForStu() {
     loadEvidence({}, sort);
   }
 
+  const selectedRow = evidenceList.find((item) => item.id === selectedEvidence?.id);
   const totalCount = stats.total;
   const pendingCount = stats.pending;
   const approvedCount = stats.approved;
@@ -189,7 +226,7 @@ export default function EvidenceForStu() {
         </button>
       </div>
 
-      {error && <p role="alert" className="student-evidence-error">{error}</p>}
+      {(error || loadError) && <p role="alert" className="student-evidence-error">{error || loadError}</p>}
       {loading && <p role="status">Đang tải minh chứng...</p>}
 
       {/* Bang Danh sach minh chung */}
@@ -257,7 +294,9 @@ export default function EvidenceForStu() {
       {/* Modal Chi Tiet Minh Chung */}
       {selectedEvidence && (
         <DetailForStu
-          data={selectedEvidence}
+          data={selectedRow || selectedEvidence}
+          statusFromList={selectedRow?.statusCode}
+          refreshKey={selectedRow?.statusCode ?? evidenceList}
           onCancelled={() => {
             setSelectedEvidence(null);
             loadEvidence(appliedFilters, appliedSort);

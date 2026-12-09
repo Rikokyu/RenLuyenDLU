@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"errors"
 	"fmt"
 	"io"
 	"net/http/httptest"
@@ -45,7 +46,10 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	}
 	defer tx.Rollback()
 	var registration struct{ ID, UserID int64 }
-	if err := tx.Table("activity_registration ar").Select("ar.id, s.iduser AS user_id").Joins("JOIN student s ON s.id=ar.idstudent").Where("ar.status=1").Take(&registration).Error; err != nil {
+	if err := tx.Table("activity_registration ar").Select("ar.id, s.iduser AS user_id").Joins("JOIN student s ON s.id=ar.idstudent").Where(`ar.status=1 AND NOT EXISTS (
+		SELECT 1 FROM evidence e JOIN activity_registration submitted ON submitted.id=e.idacregis
+		WHERE submitted.idstudent=ar.idstudent AND submitted.idactivity=ar.idactivity
+	)`).Take(&registration).Error; err != nil {
 		t.Fatal(err)
 	}
 	// Keep the registration date different from the actual submission date.
@@ -73,6 +77,11 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	retryID, replayed, err := service.SaveEvidenceSubmission(context.Background(), tx, store, input)
 	if err != nil || !replayed || retryID != id || len(store) != 1 {
 		t.Fatalf("retry duplicated submission: %d %v %v", retryID, replayed, err)
+	}
+	duplicate := input
+	duplicate.RequestKey += "-new"
+	if _, _, err := service.SaveEvidenceSubmission(context.Background(), tx, store, duplicate); !errors.Is(err, service.ErrEvidenceAlreadySubmitted) || len(store) != 1 {
+		t.Fatalf("new request for the same activity should be blocked: %v", err)
 	}
 	repo := repository.NewEvidenceRepository(tx)
 	if err := tx.Exec("INSERT INTO evidence (idacregis, submitat, data, status) VALUES (?, LOCALTIMESTAMP, 'older.png', 2)", registration.ID).Error; err != nil {

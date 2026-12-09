@@ -15,10 +15,38 @@ export default function ReportDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [exporting, setExporting] = useState(false);
+  const [printing, setPrinting] = useState(false);
   const [exportMessage, setExportMessage] = useState("");
   const [exportError, setExportError] = useState("");
   const exportController = useRef(null);
   useEffect(() => () => exportController.current?.abort(), []);
+
+  async function exportDetailsPdf() {
+    if (exportController.current || loading || !data?.total) return;
+    const controller = new AbortController();
+    exportController.current = controller;
+    const appliedFilters = { ...query };
+    setPrinting(true);
+    setExportError("");
+    setExportMessage("");
+    try {
+      const [result, { downloadEvidenceReport }] = await Promise.all([
+        getReportExport({ ...appliedFilters, signal: controller.signal }),
+        import("./reportPdfExports"),
+      ]);
+      if (controller.signal.aborted) return;
+      downloadEvidenceReport(result, appliedFilters);
+      setExportMessage(`Đã tạo PDF gồm ${result.total} bản ghi.`);
+    } catch (err) {
+      if (!controller.signal.aborted) {
+        setExportError(err.response?.data?.message || err.message || "Không thể tải PDF minh chứng. Vui lòng thử lại.");
+      }
+    } finally {
+      exportController.current = null;
+      if (!controller.signal.aborted) setPrinting(false);
+      controller.abort();
+    }
+  }
 
   async function exportExcel() {
     if (exportController.current || loading || !data) return;
@@ -65,8 +93,11 @@ export default function ReportDetails() {
       <h3>Danh Sách Chi Tiết Minh Chứng Hoạt Động</h3>
       <p>Thông tin sinh viên, hoạt động và minh chứng mới nhất{data ? ` · ${data.scopeName}` : ""}. Danh sách toàn bộ thời gian, lọc riêng bên dưới.</p>
     </div><div className="export-hub-btns">
-      <button type="button" className="btn btn-sm btn-outline" disabled title="Chức năng xuất PDF chưa được triển khai">📄 In PDF (A4)</button>
-      <button type="button" className="btn btn-sm btn-success" disabled={loading || !data || exporting} onClick={exportExcel} title="Xuất toàn bộ kết quả theo bộ lọc đã áp dụng, không chỉ trang hiện tại">
+      <button type="button" className="btn btn-sm btn-outline" disabled={loading || !data?.total || printing || exporting}
+        onClick={exportDetailsPdf} title="Tải PDF A4 của toàn bộ danh sách theo bộ lọc đã áp dụng">
+        {printing ? "Đang tạo PDF…" : "Tải PDF (A4)"}
+      </button>
+      <button type="button" className="btn btn-sm btn-success" disabled={loading || !data || exporting || printing} onClick={exportExcel} title="Xuất toàn bộ kết quả theo bộ lọc đã áp dụng, không chỉ trang hiện tại">
         {exporting ? "Đang tạo Excel…" : `📊 Xuất Excel ${hasReportFilters(query) ? "đã lọc" : "tất cả"}`}
       </button>
     </div></div>
