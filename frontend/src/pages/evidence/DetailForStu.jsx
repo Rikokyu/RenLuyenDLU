@@ -9,10 +9,10 @@ const STATUS_LABELS = {
   3: "Cần bổ sung",
 };
 const STATUS_COLORS = {
-  0: "#ff6a38",
-  1: "#00a859",
-  2: "#ff0000",
-  3: "#a855f7",
+  0: "light-dark(#ff6a38, #ffad83)",
+  1: "light-dark(#00a859, #75e2af)",
+  2: "light-dark(#ff0000, #ff9898)",
+  3: "light-dark(#a855f7, #d8b4fe)",
 };
 
 export default function DetailForStu({ data, onClose, onCancelled }) {
@@ -81,7 +81,7 @@ export default function DetailForStu({ data, onClose, onCancelled }) {
   const item = detail || data || {};
   const statusCode = item.statusCode ?? item.status ?? 0;
   const statusLabel = STATUS_LABELS[statusCode] || "Khong xac dinh";
-  const statusColor = STATUS_COLORS[statusCode] || "#888";
+  const statusColor = STATUS_COLORS[statusCode] || "light-dark(#888, var(--text-muted))";
   const canCancel = !loading && !!detail && [0, 3].includes(detail.statusCode);
 
   async function handleCancel() {
@@ -137,7 +137,7 @@ export default function DetailForStu({ data, onClose, onCancelled }) {
               <p className="detail-section-title">Hoat dong</p>
               <h3 className="text-large font-bold">{item.event || item.title || "—"}</h3>
               {item.activityCode && (
-                <p style={{ color: "#555", fontSize: "14px" }}>Ma: {item.activityCode}</p>
+                <p style={{ color: "light-dark(#555, var(--text-muted))", fontSize: "14px" }}>Ma: {item.activityCode}</p>
               )}
               <div className="info-row-stu">
                 <span className="info-label-stu">Diem RL:</span>
