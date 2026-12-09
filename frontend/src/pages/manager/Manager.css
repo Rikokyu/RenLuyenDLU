@@ -241,7 +241,6 @@
 .manager-table tbody tr:hover .manager-person strong,
 .manager-table tbody tr:hover td > strong,
 .manager-table tbody tr:hover td > small,
-.manager-table tbody tr:hover .manager-last-login,
 .manager-table tbody tr:hover .manager-note {
   color: #000000;
 }
@@ -260,7 +259,6 @@
 [data-theme="dark"] .manager-table tbody tr:hover .manager-person strong,
 [data-theme="dark"] .manager-table tbody tr:hover td > strong,
 [data-theme="dark"] .manager-table tbody tr:hover td > small,
-[data-theme="dark"] .manager-table tbody tr:hover .manager-last-login,
 [data-theme="dark"] .manager-table tbody tr:hover .manager-note {
   color: #ffffff;
 }
@@ -338,9 +336,6 @@
   color: #456078;
   border-color: var(--manager-border);
   background: var(--manager-surface-soft);
-}
-.manager-last-login {
-  white-space: nowrap;
 }
 .manager-class-tag {
   display: inline-block;

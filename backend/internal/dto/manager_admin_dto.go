@@ -17,7 +17,6 @@ type ManagerAccount struct {
 	StudentID        string `json:"studentId"`
 	Status           string `json:"status"`
 	Active           bool   `json:"active"`
-	LastLogin        string `json:"lastLogin"`
 	BirthPlace       string `json:"birthPlace"`
 	HometownCountry  string `json:"hometownCountry"`
 	HometownProvince string `json:"hometownProvince"`

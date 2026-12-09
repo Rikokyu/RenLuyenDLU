@@ -16,6 +16,7 @@ import {
   saveManagerStudent,
   updateManagerStudentStatus,
 } from "../../services/managerService";
+import { useCurrentUser } from "../../hooks/useAuth";
 import { exportManagerWorkbook } from "../../utils/managerExport";
 import {
   downloadManagerImportTemplate,
@@ -1038,6 +1039,8 @@ function ScoreModal({ classCode, students, onClose }) {
 }
 
 export default function Manager() {
+  const currentUser = useCurrentUser();
+  const isAdmin = currentUser?.role === "ADMIN";
   const [activeMainTab, setActiveMainTab] = useState("students");
   const [accounts, setAccounts] = useState([]);
   const [roles, setRoles] = useState([]);
@@ -1066,14 +1069,12 @@ export default function Manager() {
 
   async function reloadManagerData() {
     setDataError("");
-    const [studentResult, classRows, accountRows, roleRows] = await Promise.all(
-      [
-        getManagerStudents(),
-        getManagerClasses(),
-        getManagerAccounts(),
-        getManagerRoles(),
-      ],
-    );
+    const [studentResult, classRows, accountRows, roleRows] = await Promise.all([
+      getManagerStudents(),
+      getManagerClasses(),
+      isAdmin ? getManagerAccounts() : Promise.resolve([]),
+      isAdmin ? getManagerRoles() : Promise.resolve([]),
+    ]);
     const studentsFromDatabase = Array.isArray(studentResult.data)
       ? studentResult.data
       : [];
@@ -1433,17 +1434,19 @@ export default function Manager() {
   return (
     <main className="manager-page">
       <nav className="manager-main-tabs" aria-label="Khu vực quản lý">
-        <button
-          type="button"
-          className={activeMainTab === "accounts" ? "is-active" : ""}
-          onClick={() => setActiveMainTab("accounts")}
-        >
-          <Icon name="key" />
-          <span className="manager-tab-label">
-            Phân Quyền Người Dùng &amp; Quản Lý Tài Khoản
-          </span>
-          <b>{managerTitleCount.accountCount} người dùng</b>
-        </button>
+        {isAdmin && (
+          <button
+            type="button"
+            className={activeMainTab === "accounts" ? "is-active" : ""}
+            onClick={() => setActiveMainTab("accounts")}
+          >
+            <Icon name="key" />
+            <span className="manager-tab-label">
+              Phân Quyền Người Dùng &amp; Quản Lý Tài Khoản
+            </span>
+            <b>{managerTitleCount.accountCount} người dùng</b>
+          </button>
+        )}
 
         <button
           type="button"
@@ -1461,7 +1464,7 @@ export default function Manager() {
         </button>
       </nav>
 
-      {activeMainTab === "accounts" ? (
+      {isAdmin && activeMainTab === "accounts" ? (
         <ManagerAccounts
           accounts={accountRows}
           onToggleStatus={toggleAccountStatus}

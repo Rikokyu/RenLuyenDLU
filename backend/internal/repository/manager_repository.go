@@ -229,8 +229,7 @@ func (r *managerRepository) GetAccounts(ctx context.Context) ([]dto.ManagerAccou
 			COALESCE(u.home_address, '') AS hometown_address,
 			COALESCE(s.academic_status, 'STUDYING') AS academic_status,
 			CASE WHEN u.status <> 0 THEN 'Đang hoạt động' ELSE 'Đã khóa' END AS status,
-			(u.status <> 0) AS active,
-			'Chưa đăng nhập' AS last_login
+			(u.status <> 0) AS active
 		`).
 		Joins(`JOIN role r ON r.id = u.idrole`).
 		Joins(`LEFT JOIN student s ON s.iduser = u.id`).

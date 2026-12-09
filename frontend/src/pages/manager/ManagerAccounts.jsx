@@ -147,9 +147,6 @@ export default function ManagerAccounts({
                   <span className="manager-role manager-role--orange">
                     {getPermissionRole(item.roleCode)}
                   </span>
-                  <small className="manager-last-login">
-                    Lần đăng nhập: {item.lastLogin}
-                  </small>
                 </td>
                 <td>
                   <strong>

@@ -25,6 +25,9 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	if err := migrateAuthentication(db); err != nil {
 		log.Fatalf("❌ Không thể cập nhật schema xác thực: %v", err)
 	}
+	if err := migrateAssistantFacultyAssignments(db); err != nil {
+		log.Fatalf("❌ Không thể phân công khoa cho trợ lý công tác sinh viên: %v", err)
+	}
 	if err := MigrateEvidenceUploads(db); err != nil {
 		log.Fatalf("Không thể cập nhật lưu trữ minh chứng: %v", err)
 	}
@@ -33,6 +36,42 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	fmt.Println("========================================")
 
 	return db
+}
+
+func migrateAssistantFacultyAssignments(db *gorm.DB) error {
+	return db.Transaction(func(tx *gorm.DB) error {
+		result := tx.Exec(`
+			INSERT INTO app_migrations (name)
+			VALUES ('20261209_assistant_faculty_assignments')
+			ON CONFLICT (name) DO NOTHING
+		`)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return nil
+		}
+		return tx.Exec(`
+			UPDATE "User" AS u
+			SET responsiblefaculty = f.name
+			FROM (
+				VALUES
+					('hieunt', 'CT'),
+					('phattv', 'KT'),
+					('chault', 'AV'),
+					('baopq', 'QT'),
+					('maivt', 'DL'),
+					('annv', 'KC'),
+					('hanhtt', 'LU'),
+					('quanglm', 'SP'),
+					('longdh', 'TC'),
+					('tungbt', 'XH')
+			) AS assignment(username, faculty_code)
+			JOIN faculty AS f ON f.faculty_code = assignment.faculty_code
+			WHERE lower(split_part(u.email, '@', 1)) = assignment.username
+				AND u.idrole = 2
+		`).Error
+	})
 }
 
 func migrateManagerStudentProfile(db *gorm.DB) error {

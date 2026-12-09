@@ -104,7 +104,6 @@ export async function exportManagerWorkbook({ students, classes, accounts }) {
       { header: "Lớp", key: "className", width: 18 },
       { header: "MSSV", key: "studentId", width: 18 },
       { header: "Trạng thái", key: "status", width: 20 },
-      { header: "Lần đăng nhập", key: "lastLogin", width: 22 },
     ],
     accounts.map((account) => ({
       name: account.name,
@@ -114,7 +113,6 @@ export async function exportManagerWorkbook({ students, classes, accounts }) {
       className: account.className,
       studentId: account.studentId,
       status: account.status,
-      lastLogin: account.lastLogin,
     })),
   );
 

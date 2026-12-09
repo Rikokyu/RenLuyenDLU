@@ -153,13 +153,13 @@ const openAPIDocument = `{
     "/manager/accounts": {
       "get": {
         "tags": ["Quản lý"],
-        "summary": "Lấy danh sách tài khoản hiển thị trong trang quản lý",
+        "summary": "Admin: lấy danh sách tài khoản hiển thị trong trang quản lý",
         "security": [{"BearerAuth": []}],
         "responses": {"200": {"description": "Danh sách tài khoản"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
       },
       "post": {
         "tags": ["Quản lý"],
-        "summary": "Tạo tài khoản trong cơ sở dữ liệu (không phải đăng ký công khai)",
+        "summary": "Admin: tạo tài khoản trong cơ sở dữ liệu (không phải đăng ký công khai)",
         "security": [{"BearerAuth": []}],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AccountMutation"}}}},
         "responses": {"200": {"description": "Đã lưu tài khoản"}, "400": {"description": "Dữ liệu không hợp lệ"}, "403": {"description": "Không đủ quyền"}}
@@ -169,14 +169,14 @@ const openAPIDocument = `{
       "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}],
       "put": {
         "tags": ["Quản lý"],
-        "summary": "Cập nhật tài khoản trong cơ sở dữ liệu",
+        "summary": "Admin: cập nhật tài khoản trong cơ sở dữ liệu",
         "security": [{"BearerAuth": []}],
         "requestBody": {"required": true, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/AccountMutation"}}}},
         "responses": {"200": {"description": "Đã lưu tài khoản"}, "400": {"description": "Dữ liệu không hợp lệ"}, "403": {"description": "Không đủ quyền"}}
       },
       "delete": {
         "tags": ["Quản lý"],
-        "summary": "Xóa tài khoản",
+        "summary": "Admin: xóa tài khoản",
         "security": [{"BearerAuth": []}],
         "responses": {"204": {"description": "Đã xóa"}, "400": {"description": "Mã tài khoản không hợp lệ"}, "403": {"description": "Không đủ quyền"}}
       }
@@ -184,7 +184,7 @@ const openAPIDocument = `{
     "/manager/accounts/{id}/reset-password": {
       "post": {
         "tags": ["Quản lý"],
-        "summary": "Đặt lại mật khẩu về mặc định DLU@2026",
+        "summary": "Admin: đặt lại mật khẩu về mặc định DLU@2026",
         "security": [{"BearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64"}}],
         "responses": {"200": {"description": "Đã đặt lại mật khẩu mặc định"}, "400": {"description": "Mã tài khoản không hợp lệ"}, "403": {"description": "Không đủ quyền"}}
@@ -193,7 +193,7 @@ const openAPIDocument = `{
     "/manager/roles": {
       "get": {
         "tags": ["Quản lý"],
-        "summary": "Lấy danh sách vai trò dùng trong biểu mẫu quản lý",
+        "summary": "Admin: lấy danh sách vai trò dùng trong biểu mẫu quản lý",
         "security": [{"BearerAuth": []}],
         "responses": {"200": {"description": "Danh sách vai trò"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
       }

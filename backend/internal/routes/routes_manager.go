@@ -2,6 +2,7 @@ package routes
 
 import (
 	"renluyen-dlu-backend/internal/handler"
+	"renluyen-dlu-backend/internal/middleware"
 	"renluyen-dlu-backend/internal/repository"
 	"renluyen-dlu-backend/internal/service"
 
@@ -35,11 +36,14 @@ func MapManagerRoutes(
 		manager.POST("/classes", managerHandler.SaveClass)
 		manager.PUT("/classes/:code", managerHandler.SaveClass)
 		manager.DELETE("/classes/:code", managerHandler.DeleteClass)
-		manager.GET("/accounts", managerHandler.GetAccounts)
-		manager.POST("/accounts", managerHandler.SaveAccount)
-		manager.PUT("/accounts/:id", managerHandler.SaveAccount)
-		manager.DELETE("/accounts/:id", managerHandler.DeleteAccount)
-		manager.POST("/accounts/:id/reset-password", managerHandler.ResetAccountPassword)
-		manager.GET("/roles", managerHandler.GetRoles)
+
+		admin := manager.Group("")
+		admin.Use(middleware.AllowRoles("ADMIN"))
+		admin.GET("/accounts", managerHandler.GetAccounts)
+		admin.POST("/accounts", managerHandler.SaveAccount)
+		admin.PUT("/accounts/:id", managerHandler.SaveAccount)
+		admin.DELETE("/accounts/:id", managerHandler.DeleteAccount)
+		admin.POST("/accounts/:id/reset-password", managerHandler.ResetAccountPassword)
+		admin.GET("/roles", managerHandler.GetRoles)
 	}
 }
