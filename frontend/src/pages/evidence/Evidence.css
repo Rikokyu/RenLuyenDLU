@@ -15,10 +15,11 @@
 
 /* Container chính co giãn linh hoạt */
 .evidence-container {
+  color-scheme: light;
   width: 100%;
   max-width: 1650px;
   min-height: 100vh;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--content-bg));
   padding: 20px;
   position: relative;
   margin: 0 auto;
@@ -39,16 +40,16 @@
   color: #ffffff;
 }
 .text-black {
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 .text-orange {
-  color: #d9534f;
+  color: light-dark(#d9534f, #ffad83);
 }
 .text-green {
-  color: var(--primary-green);
+  color: light-dark(var(--primary-green), #75e2af);
 }
 .text-red {
-  color: #ff0000;
+  color: light-dark(#ff0000, #ff9898);
 }
 
 /* Nút bấm & Input radius 20px */
@@ -74,10 +75,10 @@
 }
 
 .btn-green {
-  background-color: var(--primary-green);
+  background-color: light-dark(var(--primary-green), #137046);
 }
 .btn-orange {
-  background-color: var(--primary-orange);
+  background-color: light-dark(var(--primary-orange), #a64725);
 }
 .btn-white-text {
   color: #ffffff;
@@ -85,18 +86,18 @@
 
 /* Nút Tìm nền màu trắng */
 .btn-white-bg {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: light-dark(#ffffff, var(--light-dark));
+  color: light-dark(#000000, var(--text));
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
 .input-custom {
   border-radius: var(--border-radius-custom);
-  border: 1px solid #ccc;
+  border: 1px solid light-dark(#ccc, #536173);
   padding: 10px 16px;
   font-size: var(--text-small-size);
   outline: none;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
 }
 
 /* Tùy chỉnh Icon Combobox (Select Dropdown) */
@@ -116,14 +117,14 @@ select.input-custom {
 }
 
 select.input-custom:focus {
-  border-color: var(--primary-green);
+  border-color: light-dark(var(--primary-green), #75e2af);
   box-shadow: 0 0 0 3px rgba(0, 168, 89, 0.2);
 }
 
 /* Width riêng cho Combobox Trạng thái */
 .select-status {
   width: 170px;
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 
 .select-faculty,
@@ -137,7 +138,7 @@ select.input-custom:focus {
 
 /* Header & Filter */
 .evidence-header-card {
-  background-color: var(--primary-green);
+  background-color: light-dark(var(--primary-green), #137046);
   border-radius: var(--border-radius-custom);
   padding: 24px;
   margin-bottom: 16px;
@@ -158,7 +159,7 @@ select.input-custom:focus {
 .stat-box {
   width: 100%;
   border: 0;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   border-radius: var(--border-radius-custom);
   padding: 16px;
   display: flex;
@@ -180,11 +181,11 @@ select.input-custom:focus {
   box-shadow: 0 5px 14px rgba(0, 0, 0, 0.14);
 }
 .stat-box:focus-visible {
-  outline: 3px solid #145c3e;
+  outline: 3px solid light-dark(#145c3e, #b5f5d5);
   outline-offset: 2px;
 }
 .stat-box-selected {
-  outline: 3px solid #145c3e;
+  outline: 3px solid light-dark(#145c3e, #b5f5d5);
   outline-offset: 2px;
 }
 
@@ -227,15 +228,15 @@ select.input-custom:focus {
   height: 36px;
   border: 1px solid rgba(255, 255, 255, 0.65);
   border-radius: 8px;
-  background: #ffffff;
-  color: var(--primary-green);
+  background: light-dark(#ffffff, var(--light-dark));
+  color: light-dark(var(--primary-green), #75e2af);
   cursor: pointer;
   font-size: 21px;
   line-height: 1;
 }
 
 .date-picker-button:hover {
-  background: #e7f0ec;
+  background: light-dark(#e7f0ec, #224636);
 }
 
 .date-picker-native {
@@ -253,8 +254,8 @@ select.input-custom:focus {
 }
 
 .btn-reset-filter {
-  background-color: #e7f0ec;
-  color: #205a43;
+  background-color: light-dark(#e7f0ec, #224636);
+  color: light-dark(#205a43, #b5e7cf);
 }
 
 .action-row {
@@ -266,7 +267,7 @@ select.input-custom:focus {
 }
 
 .action-message {
-  color: #205a43;
+  color: light-dark(#205a43, #b5e7cf);
   font-size: 14px;
 }
 
@@ -283,7 +284,7 @@ select.input-custom:focus {
   padding: 8px 18px;
   border: 0;
   border-radius: 16px;
-  background: var(--primary-green);
+  background: light-dark(var(--primary-green), #137046);
   color: #fff;
   font-size: var(--text-small-size);
   font-weight: 700;
@@ -299,7 +300,7 @@ select.input-custom:focus {
   padding: 8px 18px;
   border: 0;
   border-radius: 0;
-  background: var(--primary-green);
+  background: light-dark(var(--primary-green), #137046);
   color: #fff;
   font-size: var(--text-small-size);
   font-weight: 700;
@@ -313,14 +314,14 @@ select.input-custom:focus {
   overflow: hidden;
   border: 1px solid var(--primary-green);
   border-radius: 16px;
-  background: #fff;
+  background: light-dark(#fff, var(--light-dark));
 }
 
 .sort-direction-button {
   min-width: 72px;
   border: 0;
-  background: #fff;
-  color: #111;
+  background: light-dark(#fff, var(--light-dark));
+  color: light-dark(#111, var(--text));
   cursor: pointer;
 }
 
@@ -328,7 +329,7 @@ select.input-custom:focus {
   border-left: 1px solid var(--primary-green);
 }
 .sort-direction-button.active {
-  background: var(--primary-green);
+  background: light-dark(var(--primary-green), #137046);
   color: #fff;
 }
 
@@ -345,7 +346,7 @@ select.input-custom:focus {
   gap: 6px;
   border: 0;
   background: transparent;
-  color: #111;
+  color: light-dark(#111, var(--text));
   font-size: var(--text-small-size);
   font-weight: 700;
   cursor: pointer;
@@ -355,13 +356,13 @@ select.input-custom:focus {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #d9d9d9;
+  background: light-dark(#d9d9d9, #455365);
   display: inline-block;
 }
 
 .sort-field.selected .sort-radio {
-  background: var(--primary-green);
-  box-shadow: inset 0 0 0 6px #d9d9d9;
+  background: light-dark(var(--primary-green), #137046);
+  box-shadow: inset 0 0 0 6px light-dark(#d9d9d9, #455365);
 }
 
 @media (max-width: 700px) {
@@ -377,7 +378,7 @@ select.input-custom:focus {
 /* Bảng dữ liệu chuẩn 100% không lệch hàng/cột */
 .table-wrapper {
   border-radius: var(--border-radius-custom);
-  border: 1px solid #d0d0d0;
+  border: 1px solid light-dark(#d0d0d0, #536173);
   overflow-x: auto;
   overflow-y: hidden;
   min-height: 300px;
@@ -406,7 +407,7 @@ select.input-custom:focus {
   overflow-x: hidden;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary-green) #e7f5ee;
+  scrollbar-color: var(--primary-green) light-dark(#e7f5ee, var(--deep-dark));
 }
 
 .evidence-table tbody::-webkit-scrollbar {
@@ -414,13 +415,13 @@ select.input-custom:focus {
 }
 
 .evidence-table tbody::-webkit-scrollbar-track {
-  background: #e7f5ee;
+  background: light-dark(#e7f5ee, var(--deep-dark));
   border-radius: 8px;
 }
 
 .evidence-table tbody::-webkit-scrollbar-thumb {
-  background: var(--primary-green);
-  border: 2px solid #e7f5ee;
+  background: light-dark(var(--primary-green), #137046);
+  border: 2px solid light-dark(#e7f5ee, #536173);
   border-radius: 8px;
 }
 
@@ -470,7 +471,7 @@ select.input-custom:focus {
 }
 
 .evidence-table th {
-  background-color: var(--primary-green);
+  background-color: light-dark(var(--primary-green), #137046);
   color: #ffffff;
   font-size: var(--text-large-size);
   font-weight: 700;
@@ -482,7 +483,7 @@ select.input-custom:focus {
 .evidence-table td {
   padding: 18px 16px;
   text-align: center;
-  border-bottom: 1px solid #e5e5e5;
+  border-bottom: 1px solid light-dark(#e5e5e5, #536173);
   box-sizing: border-box;
   white-space: nowrap;
   overflow: hidden;
@@ -495,15 +496,15 @@ select.input-custom:focus {
 }
 
 .row-item.bg-gray {
-  background-color: #f5f5f5;
+  background-color: light-dark(#f5f5f5, #1b222c);
 }
 .row-item.bg-white {
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
 }
 
 .row-item:hover,
 .row-item.row-selected {
-  background-color: #d1f2d9;
+  background-color: light-dark(#d1f2d9, #224636);
 }
 
 .evidence-detail-link {
@@ -524,7 +525,7 @@ select.input-custom:focus {
 }
 
 .evidence-duplicate-warning {
-  color: #8b4300;
+  color: light-dark(#8b4300, #ffbf80);
   font-weight: 600;
 }
 
@@ -585,7 +586,7 @@ select.input-custom:focus {
   max-width: 1200px;
   max-height: 90vh;
   overflow-y: auto;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   border-radius: var(--border-radius-custom);
   padding: 24px;
   display: flex;
@@ -606,10 +607,10 @@ select.input-custom:focus {
 }
 
 .detail-card-box {
-  border: 2px solid #000000;
+  border: 2px solid light-dark(#000000, #536173);
   border-radius: var(--border-radius-custom);
   padding: 24px;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -624,7 +625,7 @@ select.input-custom:focus {
 
 .detail-modal-container .detail-row .label-width {
   width: 180px;
-  color: #000000;
+  color: light-dark(#000000, var(--text));
   font-size: 15px;
 }
 
@@ -643,7 +644,7 @@ select.input-custom:focus {
   min-height: 76px;
   padding: 14px 16px;
   border-radius: 14px;
-  background: #f1f1f1;
+  background: light-dark(#f1f1f1, var(--deep-dark));
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -652,12 +653,12 @@ select.input-custom:focus {
 }
 
 .academic-info-item span {
-  color: #666666;
+  color: light-dark(#666666, var(--text-muted));
   font-size: 13px;
 }
 
 .academic-info-item strong {
-  color: #222222;
+  color: light-dark(#222222, var(--text));
   font-size: 15px;
   font-weight: 600;
 }
@@ -666,28 +667,28 @@ select.input-custom:focus {
   flex: 1;
   min-width: 200px;
   height: 42px;
-  background-color: #e0e0e0;
+  background-color: light-dark(#e0e0e0, var(--deep-dark));
   border-radius: var(--border-radius-custom);
   display: flex;
   align-items: center;
   padding: 0 20px;
-  color: #333333;
+  color: light-dark(#333333, var(--text));
   font-size: 15px;
 }
 
 .title-margin {
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 
 .uploaded-box {
   width: 100%;
   height: 48px;
-  background-color: #e0e0e0;
+  background-color: light-dark(#e0e0e0, var(--deep-dark));
   border-radius: var(--border-radius-custom);
   display: flex;
   align-items: center;
   padding: 0 20px;
-  color: #888888;
+  color: light-dark(#888888, var(--text-muted));
   font-size: 15px;
 }
 
@@ -719,4 +720,8 @@ select.input-custom:focus {
   max-height: 360px;
   object-fit: contain;
   margin: 12px auto;
+}
+
+[data-theme="dark"] .evidence-container {
+  color-scheme: dark;
 }

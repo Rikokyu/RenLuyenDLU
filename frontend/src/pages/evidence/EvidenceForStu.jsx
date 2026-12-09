@@ -110,11 +110,11 @@ export default function EvidenceForStu() {
         {/* 5 o thong ke */}
         <div className="stats-grid-stu">
           {[
-            { status: '', title: 'Tất cả minh chứng', count: totalCount, color: '#000000' },
-            { status: 0, title: 'Chờ phê duyệt', count: pendingCount, color: '#ff6a38' },
-            { status: 1, title: 'Đã phê duyệt', count: approvedCount, color: '#00a859' },
-            { status: 2, title: 'Đã từ chối', count: rejectedCount, color: '#ff0000' },
-            { status: 3, title: 'Cần bổ sung', count: needMoreCount, color: '#a855f7' },
+            { status: '', title: 'Tất cả minh chứng', count: totalCount, color: 'light-dark(#000000, var(--text))' },
+            { status: 0, title: 'Chờ phê duyệt', count: pendingCount, color: 'light-dark(#ff6a38, #ffad83)' },
+            { status: 1, title: 'Đã phê duyệt', count: approvedCount, color: 'light-dark(#00a859, #75e2af)' },
+            { status: 2, title: 'Đã từ chối', count: rejectedCount, color: 'light-dark(#ff0000, #ff9898)' },
+            { status: 3, title: 'Cần bổ sung', count: needMoreCount, color: 'light-dark(#a855f7, #d8b4fe)' },
           ].map(({ status, title, count, color }) => (
             <button
               key={status}
@@ -238,10 +238,10 @@ export default function EvidenceForStu() {
                     <td
                       style={{
                         color:
-                          item.statusCode === 1 ? '#00a859'
-                          : item.statusCode === 2 ? '#ff0000'
-                          : item.statusCode === 3 ? '#a855f7'
-                          : '#ff6a38',
+                          item.statusCode === 1 ? 'light-dark(#00a859, #75e2af)'
+                          : item.statusCode === 2 ? 'light-dark(#ff0000, #ff9898)'
+                          : item.statusCode === 3 ? 'light-dark(#a855f7, #d8b4fe)'
+                          : 'light-dark(#ff6a38, #ffad83)',
                         fontWeight: 'bold',
                       }}
                     >

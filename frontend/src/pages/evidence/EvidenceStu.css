@@ -4,8 +4,8 @@
   --text-large: 24px;
   --text-small: 16px;
   --radius-20: 20px;
-  --bg-gray: #e0e0e0;
-  --border-dark: #000000;
+  --bg-gray: light-dark(#e0e0e0, var(--deep-dark));
+  --border-dark: light-dark(#000000, #536173);
 }
 
 * {
@@ -17,12 +17,13 @@
 
 /* Khung màn hình chính */
 .evidence-stu-container {
+  color-scheme: light;
   width: 100%;
   max-width: 1650px;
   min-height: 1000px;
   margin: 0 auto;
   padding: 20px;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--content-bg));
   position: relative;
 }
 
@@ -60,33 +61,33 @@
 }
 
 .btn-green {
-  background-color: var(--primary-green);
+  background-color: light-dark(var(--primary-green), #137046);
   color: #ffffff;
 }
 
 .btn-orange {
-  background-color: var(--primary-orange);
+  background-color: light-dark(var(--primary-orange), #a64725);
   color: #ffffff;
 }
 
 .btn-white {
-  background-color: #ffffff;
-  color: #000000;
+  background-color: light-dark(#ffffff, var(--light-dark));
+  color: light-dark(#000000, var(--text));
 }
 
 .input-stu {
   border-radius: var(--radius-20);
-  border: 1px solid #ccc;
+  border: 1px solid light-dark(#ccc, #536173);
   padding: 10px 18px;
   font-size: var(--text-small);
   outline: none;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   width: 100%;
 }
 
 /* === MÀN HÌNH CHÍNH (HEADER GREEN CARD) === */
 .header-card-stu {
-  background-color: var(--primary-green);
+  background-color: light-dark(var(--primary-green), #137046);
   border-radius: var(--radius-20);
   padding: 24px;
   margin-bottom: 24px;
@@ -110,7 +111,7 @@
   border: 2px solid transparent;
   font: inherit;
   cursor: pointer;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   border-radius: 12px;
   padding: 12px 10px;
   text-align: center;
@@ -122,12 +123,12 @@
 }
 
 .stat-card-stu:hover {
-  background-color: #eef8f3;
+  background-color: light-dark(#eef8f3, #20372e);
 }
 
 .stat-card-stu[aria-pressed="true"] {
   border-color: #006b46;
-  background-color: #e5f5ed;
+  background-color: light-dark(#e5f5ed, #224636);
 }
 
 .stat-card-stu:focus-visible {
@@ -143,7 +144,7 @@
 .stat-card-stu .stat-num {
   font-size: var(--text-large);
   font-weight: bold;
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 
 /* === THANH LỌC VÀ SẮP XẾP MỚI === */
@@ -190,12 +191,12 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background: #fff;
-  color: var(--primary-green);
+  background: light-dark(#fff, var(--light-dark));
+  color: light-dark(var(--primary-green), #75e2af);
 }
 
 .student-date-calendar:hover {
-  background: #e7f0ec;
+  background: light-dark(#e7f0ec, #224636);
 }
 
 .student-date-calendar:focus-within {
@@ -223,7 +224,7 @@
 /* Nhóm nút Tăng / Giảm */
 .btn-group-toggle {
   display: inline-flex;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   border-radius: var(--radius-20);
   overflow: hidden;
   padding: 2px;
@@ -237,11 +238,11 @@
   font-size: var(--text-small);
   font-weight: bold;
   cursor: pointer;
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 
 .btn-toggle.active {
-  background-color: #e0e0e0;
+  background-color: light-dark(#e0e0e0, var(--deep-dark));
 }
 
 /* Nhóm Radio Button chọn tiêu chí */
@@ -275,9 +276,9 @@
 /* === BẢNG MINH CHỨNG VÀ THANH CUỘN (SCROLLBAR) === */
 .table-wrapper-stu {
   border-radius: var(--radius-20);
-  border: 1px solid #d0d0d0;
+  border: 1px solid light-dark(#d0d0d0, #536173);
   box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
 }
 
 .table-stu {
@@ -288,7 +289,7 @@
 }
 
 .table-stu th {
-  background-color: var(--primary-green);
+  background-color: light-dark(var(--primary-green), #137046);
   color: #ffffff;
   font-size: 20px;
   font-weight: bold;
@@ -303,7 +304,7 @@
   padding: 14px 10px;
   text-align: center;
   font-size: var(--text-small);
-  border-bottom: 1px solid #e0e0e0;
+  border-bottom: 1px solid light-dark(#e0e0e0, #536173);
   overflow: hidden;
   text-overflow: ellipsis;
 }
@@ -332,7 +333,7 @@
 }
 
 .table-scroll-body::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: light-dark(#f1f1f1, var(--deep-dark));
   border-radius: 0 0 12px 0;
 }
 
@@ -345,10 +346,10 @@
   background: #888888;
 }
 
-.row-stu-gray { background-color: #e8e8e8; }
-.row-stu-white { background-color: #ffffff; }
+.row-stu-gray { background-color: light-dark(#e8e8e8, #1b222c); }
+.row-stu-white { background-color: light-dark(#ffffff, var(--light-dark)); }
 .row-stu-clickable { cursor: pointer; transition: background-color 0.2s; }
-.row-stu-clickable:hover { background-color: #d1f2d9; }
+.row-stu-clickable:hover { background-color: light-dark(#d1f2d9, #224636); }
 
 /* === MODAL DÙNG CHUNG === */
 .modal-overlay-stu {
@@ -366,7 +367,7 @@
 }
 
 .modal-content-stu {
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   border-radius: var(--radius-20);
   width: 100%;
   max-width: 900px;
@@ -386,13 +387,13 @@
   justify-content: center;
   align-items: center;
   position: relative;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   padding: 20px;
 }
 
 .dropzone-text {
   font-size: var(--text-large);
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 
 .btn-delete-file {
@@ -402,7 +403,7 @@
 }
 
 .note-text-red {
-  color: #ff0000;
+  color: light-dark(#ff0000, #ff9898);
   font-size: var(--text-small);
 }
 
@@ -410,9 +411,9 @@
   width: 100%;
   height: 24px;
   border-radius: var(--radius-20);
-  border: 1px solid #000000;
+  border: 1px solid light-dark(#000000, #536173);
   overflow: hidden;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
 }
 
 .progress-bar-fill {
@@ -443,7 +444,7 @@
   display: flex;
   flex-direction: column;
   gap: 16px;
-  background-color: #ffffff;
+  background-color: light-dark(#ffffff, var(--light-dark));
   position: relative;
 }
 
@@ -457,7 +458,7 @@
   width: 180px;
   font-size: var(--text-large);
   font-weight: bold;
-  color: #000000;
+  color: light-dark(#000000, var(--text));
 }
 
 .pill-placeholder {
@@ -469,7 +470,7 @@
   align-items: center;
   padding: 0 20px;
   font-size: var(--text-small);
-  color: #555555;
+  color: light-dark(#555555, var(--text-muted));
 }
 
 .btn-delete-evidence {
@@ -477,8 +478,8 @@
   margin-top: 10px;
 }
 .student-evidence-error {
-  color: #b42318;
-  background: #fff0ed;
+  color: light-dark(#b42318, #ff9898);
+  background: light-dark(#fff0ed, #46262b);
   padding: 12px 16px;
   margin-bottom: 16px;
   border-radius: 12px;
@@ -519,15 +520,15 @@
   border: none;
   font-size: 22px;
   cursor: pointer;
-  color: #555;
+  color: light-dark(#555, var(--text-muted));
   line-height: 1;
   padding: 2px 8px;
   border-radius: 50%;
   transition: background 0.15s;
 }
 .btn-modal-close:hover {
-  background: #f0f0f0;
-  color: #000;
+  background: light-dark(#f0f0f0, #344153);
+  color: light-dark(#000, var(--text));
 }
 
 /* Section nhan nop */
@@ -540,16 +541,16 @@
 .submit-section-label {
   font-weight: bold;
   font-size: 16px;
-  color: #333;
+  color: light-dark(#333, var(--text));
 }
 
 /* Danh sach hoat dong de chon */
 .activity-list-box {
-  border: 1.5px solid #d0d0d0;
+  border: 1.5px solid light-dark(#d0d0d0, #536173);
   border-radius: 16px;
   max-height: 200px;
   overflow-y: auto;
-  background: #fafafa;
+  background: light-dark(#fafafa, #1b222c);
   padding: 8px 0;
 }
 
@@ -557,11 +558,11 @@
   text-align: center;
   padding: 16px;
   font-size: 14px;
-  color: #777;
+  color: light-dark(#777, var(--text-muted));
 }
 
 .error-hint {
-  color: #b42318;
+  color: light-dark(#b42318, #ff9898);
 }
 
 .activity-option {
@@ -579,44 +580,44 @@
 }
 
 .activity-option:hover {
-  background: #e8f8f0;
+  background: light-dark(#e8f8f0, #20372e);
 }
 
 .activity-option.selected {
-  background: #c6f0da;
+  background: light-dark(#c6f0da, #224636);
   border-left: 3px solid #00a859;
 }
 
 .activity-option-title {
   font-weight: bold;
   font-size: 15px;
-  color: #222;
+  color: light-dark(#222, var(--text));
 }
 
 .activity-option-meta {
   font-size: 13px;
-  color: #666;
+  color: light-dark(#666, var(--text-muted));
 }
 
 .selected-activity-badge {
-  background: #e0f8ec;
+  background: light-dark(#e0f8ec, #20372e);
   border: 1px solid #00a859;
   border-radius: 12px;
   padding: 8px 16px;
   font-size: 14px;
-  color: #007a42;
+  color: light-dark(#007a42, #75e2af);
 }
 
 /* Dropzone nang cap */
 .dropzone-box {
-  border: 2px dashed #bbb;
+  border: 2px dashed light-dark(#bbb, #536173);
   border-radius: 20px;
   min-height: 200px;
   display: flex;
   justify-content: center;
   align-items: center;
   position: relative;
-  background-color: #fafafa;
+  background-color: light-dark(#fafafa, #1b222c);
   padding: 20px;
   cursor: pointer;
   transition: border-color 0.2s, background 0.2s;
@@ -625,13 +626,13 @@
 .dropzone-box:hover,
 .dropzone-box:focus {
   border-color: #00a859;
-  background: #f0fff7;
+  background: light-dark(#f0fff7, #224636);
   outline: none;
 }
 
 .dropzone-box.dragover {
   border-color: #00a859;
-  background: #e0f8ec;
+  background: light-dark(#e0f8ec, #20372e);
 }
 
 .dropzone-box.has-file {
@@ -653,13 +654,13 @@
 
 .dropzone-text {
   font-size: 18px;
-  color: #444;
+  color: light-dark(#444, var(--text));
   text-align: center;
 }
 
 .dropzone-hint {
   font-size: 13px;
-  color: #888;
+  color: light-dark(#888, var(--text-muted));
 }
 
 .dropzone-preview-img {
@@ -672,7 +673,7 @@
 
 .file-name-hint {
   font-size: 13px;
-  color: #555;
+  color: light-dark(#555, var(--text-muted));
 }
 
 /* ===== DETAIL MODAL - HINH ANH MINH CHUNG ===== */
@@ -680,13 +681,13 @@
   font-size: 14px;
   font-weight: bold;
   text-transform: uppercase;
-  color: #888;
+  color: light-dark(#888, var(--text-muted));
   letter-spacing: 0.5px;
   margin-bottom: 4px;
 }
 
 .score-pill {
-  color: #00a859;
+  color: light-dark(#00a859, #75e2af);
   font-weight: bold;
   font-size: 18px;
 }
@@ -695,7 +696,7 @@
   margin-top: 12px;
   border-radius: 16px;
   overflow: hidden;
-  background: #f5f5f5;
+  background: light-dark(#f5f5f5, #1b222c);
   min-height: 80px;
   display: flex;
   align-items: center;
@@ -704,13 +705,13 @@
 
 .img-loading-placeholder {
   padding: 24px;
-  color: #888;
+  color: light-dark(#888, var(--text-muted));
   font-size: 14px;
   text-align: center;
 }
 
 .img-no-file {
-  color: #aaa;
+  color: light-dark(#aaa, var(--text-muted));
 }
 
 .evidence-preview-img {
@@ -725,4 +726,8 @@
 
 .evidence-preview-img:hover {
   transform: scale(1.01);
+}
+
+[data-theme="dark"] .evidence-stu-container {
+  color-scheme: dark;
 }
