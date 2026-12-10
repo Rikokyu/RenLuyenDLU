@@ -8,6 +8,8 @@ function normalizeHeader(value) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+const studentIdPattern = /^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$/;
+
 function cellText(value) {
   if (value == null) return "";
   if (value instanceof Date) return value.toISOString().slice(0, 10);
@@ -215,6 +217,14 @@ export async function readManagerImportWorkbook(file) {
       });
       continue;
     }
+    if (!studentIdPattern.test(studentId)) {
+      issues.push({
+        row,
+        sheet: studentSheet.name,
+        message: "MSSV phải gồm đúng 8 ký tự chữ và số.",
+      });
+      continue;
+    }
     if (
       classRoleId !== undefined &&
       (!Number.isInteger(classRoleId) || ![0, 1, 2].includes(classRoleId))
@@ -313,7 +323,7 @@ export async function downloadManagerImportTemplate() {
     [
       "Sinh viên",
       "MSSV, Họ và tên, Email đăng nhập, Lớp, Ngày sinh",
-      "Lớp phải có trong hệ thống hoặc trong sheet Lớp sinh hoạt. Ngày sinh dùng YYYY-MM-DD hoặc DD/MM/YYYY. Giới tính để trống mặc định Nam. Số điện thoại, Chuyên ngành tùy chọn. ClassRoleID: 0=học viên, 1=lớp trưởng, 2=bí thư lớp. IsInClass nhận true/false, 1/0 hoặc có/không. Khi tạo mới, ClassRoleID trống mặc định 0 và IsInClass trống mặc định true; khi cập nhật, cột trống giữ nguyên dữ liệu hiện có.",
+      "MSSV phải đúng 8 ký tự gồm cả chữ và số (ví dụ 2346A001). Lớp phải có trong hệ thống hoặc trong sheet Lớp sinh hoạt. Ngày sinh dùng YYYY-MM-DD hoặc DD/MM/YYYY. Giới tính để trống mặc định Nam. Số điện thoại, Chuyên ngành tùy chọn. ClassRoleID: 0=học viên, 1=lớp trưởng, 2=bí thư lớp. IsInClass nhận true/false, 1/0 hoặc có/không. Khi tạo mới, ClassRoleID trống mặc định 0 và IsInClass trống mặc định true; khi cập nhật, cột trống giữ nguyên dữ liệu hiện có.",
     ],
   ]);
   guideSheet.getRow(1).font = { bold: true };

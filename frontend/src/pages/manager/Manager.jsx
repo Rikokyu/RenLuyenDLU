@@ -187,8 +187,11 @@ function AccountModal({
       setAssignmentError("Chọn khoa phụ trách cho trợ lý công tác sinh viên.");
       return;
     }
-    if (isStudent && !/^\d{7}$/.test(form.studentId)) {
-      setAssignmentError("Mã sinh viên phải gồm đúng 7 chữ số.");
+    if (
+      isStudent &&
+      !/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$/.test(form.studentId)
+    ) {
+      setAssignmentError("Mã sinh viên phải gồm đúng 8 ký tự chữ và số.");
       return;
     }
 
@@ -297,9 +300,9 @@ function AccountModal({
             <input
               value={form.studentId}
               onChange={(event) => update("studentId", event.target.value)}
-              inputMode="numeric"
-              maxLength={7}
-              pattern="[0-9]{7}"
+              inputMode="text"
+              maxLength={8}
+              pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}"
               required
             />
           </label>
@@ -517,7 +520,7 @@ function StudentModal({ initialData, classes, onClose, onSave }) {
     event.preventDefault();
     if (
       !form.name.trim() ||
-      !/^\d{7}$/.test(form.mssv) ||
+      !/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$/.test(form.mssv) ||
       !/^[^\s@]+@dlu\.edu\.vn$/i.test(form.email.trim()) ||
       (form.phone && !/^\d{10}$/.test(form.phone)) ||
       !form.classCode ||
@@ -566,10 +569,10 @@ function StudentModal({ initialData, classes, onClose, onSave }) {
           <input
             value={form.mssv}
             onChange={(event) => update("mssv", event.target.value)}
-            placeholder="21120045"
-            inputMode="numeric"
-            maxLength={7}
-            pattern="[0-9]{7}"
+            placeholder="2346A001"
+            inputMode="text"
+            maxLength={8}
+            pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}"
             required
           />
         </label>

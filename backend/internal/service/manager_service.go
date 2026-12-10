@@ -16,7 +16,7 @@ import (
 
 var (
 	managerPhonePattern = regexp.MustCompile(`^[0-9]{10}$`)
-	studentIDPattern    = regexp.MustCompile(`^[0-9]{7}$`)
+	studentIDPattern    = regexp.MustCompile(`^[A-Za-z0-9]{8}$`)
 )
 
 type ManagerService interface {
@@ -110,8 +110,8 @@ func (s *managerService) SaveAccount(ctx context.Context, id int64, account dto.
 	}
 	if account.RoleCode == "STUDENT" {
 		account.StudentID = strings.TrimSpace(account.StudentID)
-		if !studentIDPattern.MatchString(account.StudentID) {
-			return errors.New("mã sinh viên phải gồm đúng 7 chữ số")
+		if !validStudentID(account.StudentID) {
+			return errors.New("mã sinh viên phải gồm đúng 8 ký tự chữ và số")
 		}
 		if account.ClassCode == "" {
 			return errors.New("lớp là bắt buộc với vai trò sinh viên")
@@ -200,8 +200,8 @@ func (s *managerService) SaveStudent(ctx context.Context, oldID string, student 
 	student.FirstName = strings.TrimSpace(student.FirstName)
 	student.LastName = strings.TrimSpace(student.LastName)
 	student.StudentName = strings.TrimSpace(student.StudentName)
-	if !studentIDPattern.MatchString(student.StudentID) {
-		return errors.New("mã sinh viên phải gồm đúng 7 chữ số")
+	if !validStudentID(student.StudentID) {
+		return errors.New("mã sinh viên phải gồm đúng 8 ký tự chữ và số")
 	}
 	if student.ClassCode == "" || student.Email == "" || student.BirthDay == "" || student.StudentName == "" {
 		return errors.New("họ tên, mã sinh viên, email, lớp và ngày sinh là bắt buộc")
@@ -243,6 +243,12 @@ func (s *managerService) UpdateStudentStatus(ctx context.Context, id, status str
 func validUniversityEmail(email string) bool {
 	address, err := mail.ParseAddress(email)
 	return err == nil && address.Address == email && strings.HasSuffix(strings.ToLower(email), "@dlu.edu.vn")
+}
+
+func validStudentID(studentID string) bool {
+	return studentIDPattern.MatchString(studentID) &&
+		strings.ContainsAny(studentID, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") &&
+		strings.ContainsAny(studentID, "0123456789")
 }
 
 func validAcademicStatus(status string) bool {

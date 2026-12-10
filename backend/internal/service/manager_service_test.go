@@ -30,16 +30,19 @@ func TestManagerFieldValidation(t *testing.T) {
 	}
 }
 
-func TestStudentCodeMustContainSevenDigits(t *testing.T) {
+func TestStudentCodeMustContainEightAlphanumericCharacters(t *testing.T) {
 	for _, test := range []struct {
 		code  string
 		valid bool
 	}{
-		{code: "2312660", valid: true},
-		{code: "231266", valid: false},
-		{code: "23126A0", valid: false},
+		{code: "2346A001", valid: true},
+		{code: "2346a001", valid: true},
+		{code: "23460001", valid: false},
+		{code: "ABCDEFGH", valid: false},
+		{code: "2346A01", valid: false},
+		{code: "2346A001!", valid: false},
 	} {
-		if got := studentIDPattern.MatchString(test.code); got != test.valid {
+		if got := validStudentID(test.code); got != test.valid {
 			t.Errorf("student code %q validation=%t, want %t", test.code, got, test.valid)
 		}
 	}
@@ -48,7 +51,7 @@ func TestStudentCodeMustContainSevenDigits(t *testing.T) {
 func TestSaveStudentRejectsInvalidInputBeforeDatabaseAccess(t *testing.T) {
 	manager := &managerService{}
 	err := manager.SaveStudent(context.Background(), "", dto.ManagerStudentMutation{
-		StudentID:   "12A4567",
+		StudentID:   "12A45678",
 		Email:       "student@example.com",
 		Phone:       "0901234567",
 		ClassCode:   "CSK50A",
