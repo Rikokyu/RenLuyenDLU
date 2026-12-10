@@ -51,6 +51,15 @@ function parseDate(value) {
   return "";
 }
 
+function parseBoolean(value) {
+  const text = cellText(value).toLowerCase();
+  if (["true", "1", "yes", "y", "có", "co"].includes(text)) return true;
+  if (["false", "0", "no", "n", "không", "khong"].includes(text)) {
+    return false;
+  }
+  return null;
+}
+
 function formatValidDate(year, month, day) {
   const date = new Date(Date.UTC(year, month - 1, day));
   if (
@@ -144,6 +153,9 @@ export async function readManagerImportWorkbook(file) {
           gender: ["Giới tính"],
           birthDay: ["Ngày sinh"],
           birthPlace: ["Nơi sinh"],
+          studyProgramId: ["Chuyên ngành", "Mã chuyên ngành", "StudyProgramID"],
+          classRoleId: ["ClassRoleID", "Mã chức vụ lớp", "Vai trò lớp"],
+          isInClass: ["IsInClass", "Đang trong lớp", "Trạng thái lớp"],
         },
         ["studentId", "name", "email", "classCode", "birthDay"],
         issues,
@@ -183,6 +195,10 @@ export async function readManagerImportWorkbook(file) {
     const email = cellText(raw.email).toLowerCase();
     const classCode = cellText(raw.classCode).toUpperCase();
     const birthDay = parseDate(raw.birthDay);
+    const classRoleText = cellText(raw.classRoleId);
+    const classRoleId = classRoleText ? Number(classRoleText) : undefined;
+    const isInClassText = cellText(raw.isInClass);
+    const isInClass = isInClassText ? parseBoolean(raw.isInClass) : undefined;
     const missing = [
       ["MSSV", studentId],
       ["họ và tên", name],
@@ -196,6 +212,25 @@ export async function readManagerImportWorkbook(file) {
         row,
         sheet: studentSheet.name,
         message: `Thiếu ${missing.map(([label]) => label).join(", ")}.`,
+      });
+      continue;
+    }
+    if (
+      classRoleId !== undefined &&
+      (!Number.isInteger(classRoleId) || ![0, 1, 2].includes(classRoleId))
+    ) {
+      issues.push({
+        row,
+        sheet: studentSheet.name,
+        message: "ClassRoleID phải là 0 (học viên), 1 (lớp trưởng) hoặc 2 (bí thư lớp).",
+      });
+      continue;
+    }
+    if (isInClass === null) {
+      issues.push({
+        row,
+        sheet: studentSheet.name,
+        message: "IsInClass phải là true/false, 1/0 hoặc có/không.",
       });
       continue;
     }
@@ -219,6 +254,9 @@ export async function readManagerImportWorkbook(file) {
       gender: cellText(raw.gender) || "Nam",
       birthDay,
       birthPlace: cellText(raw.birthPlace),
+      studyProgramId: cellText(raw.studyProgramId),
+      classRoleId,
+      isInClass,
     });
   }
 
@@ -245,6 +283,9 @@ export async function downloadManagerImportTemplate() {
     "Giới tính",
     "Ngày sinh",
     "Nơi sinh",
+    "Chuyên ngành",
+    "ClassRoleID",
+    "IsInClass",
   ]);
   studentSheet.getRow(1).font = { bold: true };
   studentSheet.columns = [
@@ -256,6 +297,9 @@ export async function downloadManagerImportTemplate() {
     { width: 14 },
     { width: 16 },
     { width: 24 },
+    { width: 24 },
+    { width: 14 },
+    { width: 14 },
   ];
 
   const guideSheet = workbook.addWorksheet("Hướng dẫn");
@@ -269,7 +313,7 @@ export async function downloadManagerImportTemplate() {
     [
       "Sinh viên",
       "MSSV, Họ và tên, Email đăng nhập, Lớp, Ngày sinh",
-      "Lớp phải có trong hệ thống hoặc trong sheet Lớp sinh hoạt. Ngày sinh dùng YYYY-MM-DD hoặc DD/MM/YYYY. Giới tính để trống mặc định Nam.",
+      "Lớp phải có trong hệ thống hoặc trong sheet Lớp sinh hoạt. Ngày sinh dùng YYYY-MM-DD hoặc DD/MM/YYYY. Giới tính để trống mặc định Nam. Số điện thoại, Chuyên ngành tùy chọn. ClassRoleID: 0=học viên, 1=lớp trưởng, 2=bí thư lớp. IsInClass nhận true/false, 1/0 hoặc có/không. Khi tạo mới, ClassRoleID trống mặc định 0 và IsInClass trống mặc định true; khi cập nhật, cột trống giữ nguyên dữ liệu hiện có.",
     ],
   ]);
   guideSheet.getRow(1).font = { bold: true };

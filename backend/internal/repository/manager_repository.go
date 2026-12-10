@@ -56,8 +56,8 @@ func (r *managerRepository) GetStudents(
 			COALESCE(c.class_code, '') AS class_code,
 			COALESCE(c.class_code, '') AS class_name,
 			COALESCE(f.name, '') AS faculty_name,
-			COALESCE(m.major_code, '') AS study_program_id,
-			COALESCE(m.name, '') AS study_program_name,
+			COALESCE(NULLIF(s.study_program_id, ''), m.major_code, '') AS study_program_id,
+			COALESCE(NULLIF(s.study_program_id, ''), m.name, '') AS study_program_name,
 			COALESCE(s.academic_status, 'STUDYING') AS academic_status,
 			COALESCE(u.gender, '') AS gender,
 			COALESCE(u.dob::text, '') AS birth_day,
@@ -68,8 +68,8 @@ func (r *managerRepository) GetStudents(
 			COALESCE(u.birth_province, '') AS hometown_province,
 			COALESCE(u.birth_ward, '') AS hometown_city,
 			COALESCE(u.home_address, '') AS hometown_address,
-			(COALESCE(c.status, 0) = 1) AS is_in_class,
-			COALESCE((
+			COALESCE(s.is_in_class, TRUE) AS is_in_class,
+			COALESCE(NULLIF(s.class_role_id, 0), (
 				SELECT CASE
 					WHEN lower(p.name) = 'lớp trưởng' THEN 1
 					WHEN lower(p.name) = 'bí thư lớp' THEN 2
@@ -959,24 +959,80 @@ func (r *managerRepository) UpsertStudent(ctx context.Context, oldID string, stu
 			if err := tx.Raw(`SELECT COALESCE(MAX(id), 0) + 1 FROM student`).Scan(&studentID).Error; err != nil {
 				return err
 			}
-			return tx.Exec(`
-				INSERT INTO student (id, student_code, idclass, iduser, academic_status)
-				VALUES (?, ?, ?, ?, ?)
-			`, studentID, student.StudentID, classID, *userID, student.AcademicStatus).Error
+			if err := tx.Exec(`
+				INSERT INTO student (
+					id, student_code, idclass, iduser, academic_status,
+					is_in_class, class_role_id, study_program_id
+				)
+				VALUES (?, ?, ?, ?, ?, COALESCE(?, TRUE), COALESCE(?, 0), ?)
+			`, studentID, student.StudentID, classID, *userID, student.AcademicStatus,
+				student.IsInClass, student.ClassRoleID, student.StudyProgramID).Error; err != nil {
+				return err
+			}
+			if student.ClassRoleID != nil {
+				return syncManagerStudentClassRole(tx, *userID, *student.ClassRoleID)
+			}
+			return nil
 		}
 		result := tx.Exec(`
 			UPDATE student
-			SET student_code = ?, idclass = ?, iduser = ?, academic_status = ?
+			SET student_code = ?, idclass = ?, iduser = ?, academic_status = ?,
+			    is_in_class = COALESCE(?, is_in_class),
+			    class_role_id = COALESCE(?, class_role_id),
+			    study_program_id = CASE WHEN ? = '' THEN study_program_id ELSE ? END
 			WHERE id = ?
-		`, student.StudentID, classID, *userID, student.AcademicStatus, studentID)
+		`, student.StudentID, classID, *userID, student.AcademicStatus,
+			student.IsInClass, student.ClassRoleID, student.StudyProgramID,
+			student.StudyProgramID, studentID)
 		if result.Error != nil {
 			return result.Error
 		}
 		if result.RowsAffected == 0 {
 			return gorm.ErrRecordNotFound
 		}
+		if student.ClassRoleID != nil {
+			return syncManagerStudentClassRole(tx, *userID, *student.ClassRoleID)
+		}
 		return nil
 	})
+}
+
+func syncManagerStudentClassRole(db *gorm.DB, userID int64, classRoleID int) error {
+	if classRoleID < 0 || classRoleID > 2 {
+		return errors.New("ClassRoleID phải là 0, 1 hoặc 2")
+	}
+	if err := db.Exec(`
+		DELETE FROM user_post
+		WHERE iduser = ? AND idpost IN (
+			SELECT id FROM post WHERE lower(name) IN ('lớp trưởng', 'bí thư lớp')
+		)
+	`, userID).Error; err != nil {
+		return err
+	}
+	if classRoleID == 0 {
+		return nil
+	}
+	position := "lớp trưởng"
+	if classRoleID == 2 {
+		position = "bí thư lớp"
+	}
+	var postID int64
+	if err := db.Table(`post`).
+		Select(`id`).
+		Where(`lower(name) = ? AND status <> 0`, position).
+		Order(`id ASC`).
+		Limit(1).
+		Scan(&postID).Error; err != nil {
+		return err
+	}
+	if postID == 0 {
+		return gorm.ErrRecordNotFound
+	}
+	return db.Exec(`
+		INSERT INTO user_post (iduser, idpost)
+		VALUES (?, ?)
+		ON CONFLICT (iduser, idpost) DO NOTHING
+	`, userID, postID).Error
 }
 
 func (r *managerRepository) DeleteStudent(ctx context.Context, id string) error {

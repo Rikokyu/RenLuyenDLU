@@ -327,7 +327,7 @@ export default function ManagerStudentClass({
                       <small>{item.studyProgramName || item.studyProgramId || "Chưa cập nhật"}</small>
                     </td>
                     <td>
-                      <strong>{item.phone || "Chưa cập nhật SĐT"}</strong>
+                      {item.phone && <strong>{item.phone}</strong>}
                       <small>Giới tính: {item.gender || "Chưa cập nhật"}</small>
                       <small>Ngày sinh: {formatBirthDay(item.birthDay)}</small>
                     </td>
@@ -347,7 +347,7 @@ export default function ManagerStudentClass({
                           <option key={value} value={value}>{label}</option>
                         ))}
                       </select>
-                      <small>{item.isInClass ? "Đang trong lớp" : "Lớp không hoạt động"}</small>
+                      <small>{item.isInClass ? "Đang trong lớp" : "Không trong lớp"}</small>
                     </td>
                     <td>
                       <div className="manager-row-actions">

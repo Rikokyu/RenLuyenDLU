@@ -25,6 +25,9 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	if err := migrateAuthentication(db); err != nil {
 		log.Fatalf("❌ Không thể cập nhật schema xác thực: %v", err)
 	}
+	if err := migrateStudentImportFields(db); err != nil {
+		log.Fatalf("❌ Không thể cập nhật trường nhập sinh viên: %v", err)
+	}
 	if err := MigrateEvidenceUploads(db); err != nil {
 		log.Fatalf("Không thể cập nhật lưu trữ minh chứng: %v", err)
 	}
@@ -33,6 +36,15 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	fmt.Println("========================================")
 
 	return db
+}
+
+func migrateStudentImportFields(db *gorm.DB) error {
+	return db.Exec(`
+		ALTER TABLE student
+			ADD COLUMN IF NOT EXISTS is_in_class BOOLEAN NOT NULL DEFAULT TRUE,
+			ADD COLUMN IF NOT EXISTS class_role_id INTEGER NOT NULL DEFAULT 0,
+			ADD COLUMN IF NOT EXISTS study_program_id TEXT NOT NULL DEFAULT ''
+	`).Error
 }
 
 func migrateManagerStudentProfile(db *gorm.DB) error {

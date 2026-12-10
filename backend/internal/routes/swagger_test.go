@@ -1,6 +1,7 @@
 package routes
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
@@ -25,6 +26,9 @@ func TestSwaggerDocumentIsAvailableAndContainsAuthEndpoints(t *testing.T) {
 	}
 	if err := json.Unmarshal(response.Body.Bytes(), &document); err != nil {
 		t.Fatalf("Swagger document is not valid JSON: %v", err)
+	}
+	if count := bytes.Count(response.Body.Bytes(), []byte(`"/reports/details":`)); count != 1 {
+		t.Fatalf("expected /reports/details to appear once, got %d declarations", count)
 	}
 	for _, path := range []string{
 		"/reports/overview",

@@ -36,26 +36,6 @@ const reportOpenAPIPaths = `
         }
       }
     },
-    "/reports/details": {
-      "get": {
-        "tags": ["Báo cáo"],
-        "summary": "Danh sách chi tiết minh chứng và lựa chọn khoa/ngành/lớp từ database",
-        "description": "ADMIN toàn trường, trợ lý giới hạn khoa. Một dòng cho mỗi cặp sinh viên-hoạt động: đăng ký còn hiệu lực mới nhất và minh chứng mới nhất; chưa nộp trả evidenceId/status/submittedAt=null. Chỉ hoạt động chưa hủy. Không giới hạn ngày. Các bộ lọc áp dụng đồng thời; danh sách lớp không bị giới hạn theo trang hiện tại.",
-        "security": [{"BearerAuth": []}],
-        "parameters": [
-          {"name":"search","in":"query","schema":{"type":"string","maxLength":200}},
-          {"name":"faculty_id","in":"query","schema":{"type":"integer","format":"int64","minimum":1}},
-          {"name":"major_id","in":"query","schema":{"type":"integer","format":"int64","minimum":1}},
-          {"name":"class_id","in":"query","schema":{"type":"integer","format":"int64","minimum":1}},
-          {"name":"page","in":"query","schema":{"type":"integer","minimum":1,"maximum":1000000,"default":1}},
-          {"name":"page_size","in":"query","schema":{"type":"integer","minimum":1,"maximum":100,"default":10}}
-        ],
-        "responses": {
-          "200":{"description":"status=success; data gồm scopeName, items, classes, total, page, pageSize. Các trường items: id (đăng ký), studentId (MSSV), studentName, className, major, faculty, eventName, submittedAt, activityScore, evidenceId, status. classes: id,name,majorId,majorName,facultyId,facultyName."},
-          "400":{"description":"Tham số không hợp lệ"},"401":{"description":"Chưa đăng nhập"},"403":{"description":"Không có quyền báo cáo quản lý"},"500":{"description":"Không thể tải dữ liệu"}
-        }
-      }
-    },
     "/reports/analytics": {
       "get": {
         "tags": ["Báo cáo"],

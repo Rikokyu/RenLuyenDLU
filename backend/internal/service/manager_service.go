@@ -190,6 +190,7 @@ func (s *managerService) SaveStudent(ctx context.Context, oldID string, student 
 	student.StudentID = strings.TrimSpace(student.StudentID)
 	student.Email = strings.ToLower(strings.TrimSpace(student.Email))
 	student.ClassCode = strings.ToUpper(strings.TrimSpace(student.ClassCode))
+	student.StudyProgramID = strings.TrimSpace(student.StudyProgramID)
 	student.Faculty = strings.TrimSpace(student.Faculty)
 	student.Phone = strings.TrimSpace(student.Phone)
 	student.HometownCountry = strings.TrimSpace(student.HometownCountry)
@@ -210,6 +211,9 @@ func (s *managerService) SaveStudent(ctx context.Context, oldID string, student 
 	}
 	if student.Phone != "" && !managerPhonePattern.MatchString(student.Phone) {
 		return errors.New("số điện thoại phải gồm đúng 10 chữ số")
+	}
+	if student.ClassRoleID != nil && (*student.ClassRoleID < 0 || *student.ClassRoleID > 2) {
+		return errors.New("ClassRoleID phải là 0, 1 hoặc 2")
 	}
 	if _, err := time.Parse("2006-01-02", student.BirthDay); err != nil {
 		return errors.New("ngày sinh không hợp lệ")
