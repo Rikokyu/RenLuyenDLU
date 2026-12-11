@@ -630,3 +630,97 @@
     font-size: 12px;
   }
 }
+
+[data-theme="dark"] .profile-page {
+  color-scheme: dark;
+  background: var(--content-bg);
+}
+
+[data-theme="dark"] .profile-account,
+[data-theme="dark"] .profile-content,
+[data-theme="dark"] .activity-item {
+  color: var(--text);
+  background: var(--light-dark);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+
+[data-theme="dark"] .profile-account__heading h2,
+[data-theme="dark"] .profile-account__details dd,
+[data-theme="dark"] .profile-section-heading h2,
+[data-theme="dark"] .activity-item h3 {
+  color: var(--text);
+}
+
+[data-theme="dark"] .profile-account__details dt,
+[data-theme="dark"] .profile-account__form label,
+[data-theme="dark"] .profile-account__hint,
+[data-theme="dark"] .activity-total,
+[data-theme="dark"] .profile-empty,
+[data-theme="dark"] .profile-page .page-loading,
+[data-theme="dark"] .activity-item__details p,
+[data-theme="dark"] .evidence-action-hint {
+  color: var(--text-muted);
+}
+
+[data-theme="dark"] .profile-account__form input,
+[data-theme="dark"] .profile-account__form select {
+  color: var(--text);
+  background: var(--deep-dark);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+[data-theme="dark"] .profile-edit-button.is-secondary {
+  color: var(--text);
+  background: #394452;
+}
+
+[data-theme="dark"] .profile-feedback.is-success {
+  color: #83d6ad;
+}
+
+[data-theme="dark"] .profile-feedback.is-error,
+[data-theme="dark"] .profile-page .page-error {
+  color: #ff9898;
+}
+
+[data-theme="dark"] .activity-item {
+  background: var(--deep-dark);
+}
+
+[data-theme="dark"] .activity-item:hover {
+  background: #2a3542;
+  border-color: rgba(255, 255, 255, 0.22);
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.2);
+}
+
+[data-theme="dark"] .activity-item__marker {
+  background: #3a302d;
+}
+
+[data-theme="dark"] .activity-status {
+  color: #83d6ad;
+  background: #20372e;
+}
+
+[data-theme="dark"] .activity-status.is-pending {
+  color: #ffd29b;
+  background: #4a3522;
+}
+
+[data-theme="dark"] .activity-item__details p span {
+  color: #657287;
+}
+
+[data-theme="dark"] .evidence-button {
+  color: #ffad83;
+  background: #3a302d;
+}
+
+[data-theme="dark"] .registration-state {
+  color: #83d6ad;
+}
+
+[data-theme="dark"] .registration-state.is-cancelled {
+  color: var(--text-muted);
+}

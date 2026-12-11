@@ -20,11 +20,20 @@ var (
 )
 
 var (
-	ErrActivityCodeConflict       = repository.ErrActivityCodeConflict
-	ErrActivityNotOwned           = repository.ErrActivityNotOwned
-	ErrActivityRegistrationClosed = repository.ErrActivityRegistrationClosed
-	ErrActivityAlreadyRegistered  = repository.ErrActivityAlreadyRegistered
-	ErrActivityFull               = repository.ErrActivityFull
+	ErrActivityCodeConflict            = repository.ErrActivityCodeConflict
+	ErrActivityNotOwned                = repository.ErrActivityNotOwned
+	ErrActivityCategoryInvalid         = repository.ErrActivityCategoryInvalid
+	ErrActivitySemesterNotFound        = repository.ErrActivitySemesterNotFound
+	ErrActivityRegistrationClosed      = repository.ErrActivityRegistrationClosed
+	ErrActivityPeriodRequired          = repository.ErrActivityPeriodRequired
+	ErrActivityPeriodClosed            = repository.ErrActivityPeriodClosed
+	ErrActivityClassNotAllocated       = repository.ErrActivityClassNotAllocated
+	ErrActivityClassFull               = repository.ErrActivityClassFull
+	ErrActivityPeriodHasRegistrations  = repository.ErrActivityPeriodHasRegistrations
+	ErrActivityHasPendingRegistrations = repository.ErrActivityHasPendingRegistrations
+	ErrActivityAlreadyRegistered       = repository.ErrActivityAlreadyRegistered
+	ErrActivityFull                    = repository.ErrActivityFull
+	ErrRegistrationNotPending          = repository.ErrRegistrationNotPending
 )
 
 type ActivityService interface {
@@ -33,7 +42,7 @@ type ActivityService interface {
 	CreateActivity(ctx context.Context, input dto.ActivityMutation) (*dto.ActivityListItem, error)
 	UpdateActivity(ctx context.Context, id int64, input dto.ActivityMutation) (*dto.ActivityListItem, error)
 	DeleteActivity(ctx context.Context, id, userID int64) error
-	RegisterStudent(ctx context.Context, activityID, userID int64) (*dto.ActivityRegistrationResult, error)
+	RegisterStudent(ctx context.Context, activityID, userID int64, periodID *int64) (*dto.ActivityRegistrationResult, error)
 	UploadActivityImage(ctx context.Context, userID, activityID int64, data []byte) (string, error)
 	GetActivityImage(ctx context.Context, activityID int64) ([]byte, string, error)
 }
@@ -94,6 +103,7 @@ func (s *activityService) CreateActivity(
 	if err := validateActivityMutation(&input, false); err != nil {
 		return nil, err
 	}
+	input.Score = 0
 	allowed, err := s.repo.CanManageActivities(ctx, input.UserID)
 	if err != nil {
 		return nil, err
@@ -115,6 +125,7 @@ func (s *activityService) UpdateActivity(
 	if err := validateActivityMutation(&input, true); err != nil {
 		return nil, err
 	}
+	input.Score = 0
 	allowed, err := s.repo.CanManageActivities(ctx, input.UserID)
 	if err != nil {
 		return nil, err
@@ -143,11 +154,12 @@ func (s *activityService) RegisterStudent(
 	ctx context.Context,
 	activityID,
 	userID int64,
+	periodID *int64,
 ) (*dto.ActivityRegistrationResult, error) {
 	if activityID <= 0 || userID <= 0 {
 		return nil, fmt.Errorf("%w: activity id and authenticated user id are required", ErrInvalidActivity)
 	}
-	return s.repo.RegisterStudent(ctx, activityID, userID)
+	return s.repo.RegisterStudent(ctx, activityID, userID, periodID)
 }
 
 func (s *activityService) UploadActivityImage(
@@ -203,9 +215,24 @@ func (s *activityService) GetActivityImage(
 func validateActivityMutation(input *dto.ActivityMutation, requireActivityCode bool) error {
 	input.ActivityCode = strings.TrimSpace(input.ActivityCode)
 	input.Title = strings.TrimSpace(input.Title)
+	input.ActivityCategory = strings.TrimSpace(input.ActivityCategory)
+	input.ParticipationType = strings.TrimSpace(input.ParticipationType)
 	input.Location = strings.TrimSpace(input.Location)
+	validCategories := map[string]struct{}{
+		"Tình nguyện":    {},
+		"Học thuật":      {},
+		"Văn – Thể – Mỹ": {},
+		"Kỹ năng":        {},
+	}
+	if _, valid := validCategories[input.ActivityCategory]; !valid {
+		return ErrActivityCategoryInvalid
+	}
+	if input.ParticipationType != "Bắt buộc" && input.ParticipationType != "Tự nguyện" {
+		return ErrActivityCategoryInvalid
+	}
 	if (requireActivityCode && input.ActivityCode == "") || input.Title == "" ||
-		input.Location == "" || input.UserID <= 0 || input.Slot <= 0 || input.Score < 0 ||
+		(input.Location == "" && len(input.Periods) == 0) || input.UserID <= 0 || input.SchoolYearID <= 0 ||
+		input.Slot <= 0 || input.Score < 0 ||
 		input.TimeBegin.IsZero() || input.TimeEnd.IsZero() ||
 		!input.TimeEnd.After(input.TimeBegin) {
 		requiredFields := "title, positive slot/user id and a valid time range are required"
@@ -218,5 +245,49 @@ func validateActivityMutation(input *dto.ActivityMutation, requireActivityCode b
 		return fmt.Errorf("%w: address detail id must be positive", ErrInvalidActivity)
 	}
 	input.Detail = strings.TrimSpace(input.Detail)
+	if len(input.Periods) > 0 {
+		var totalCapacity int
+		var earliest, latest time.Time
+		for index := range input.Periods {
+			period := &input.Periods[index]
+			period.Name = strings.TrimSpace(period.Name)
+			period.Location = strings.TrimSpace(period.Location)
+			if period.Name == "" || period.RegistrationBegin.IsZero() ||
+				period.RegistrationEnd.IsZero() || period.TimeBegin.IsZero() ||
+				period.TimeEnd.IsZero() || period.Capacity <= 0 || period.Location == "" ||
+				period.RegistrationEnd.Before(period.RegistrationBegin) ||
+				period.RegistrationEnd.After(period.TimeBegin) ||
+				!period.TimeEnd.After(period.TimeBegin) {
+				return fmt.Errorf("%w: each activity period requires a name, valid registration and event times, and positive capacity", ErrInvalidActivity)
+			}
+			seenClasses := make(map[string]struct{}, len(period.ClassAllocations))
+			var totalClassCapacity int
+			for i := range period.ClassAllocations {
+				allocation := &period.ClassAllocations[i]
+				allocation.ClassCode = strings.ToUpper(strings.TrimSpace(allocation.ClassCode))
+				if allocation.ClassCode == "" || allocation.Capacity <= 0 {
+					return fmt.Errorf("%w: each class allocation requires a class and positive capacity", ErrInvalidActivity)
+				}
+				if _, exists := seenClasses[allocation.ClassCode]; exists {
+					return fmt.Errorf("%w: a class can only be allocated once per period", ErrInvalidActivity)
+				}
+				seenClasses[allocation.ClassCode] = struct{}{}
+				totalClassCapacity += allocation.Capacity
+			}
+			if totalClassCapacity > period.Capacity {
+				return fmt.Errorf("%w: class allocations cannot exceed period capacity", ErrInvalidActivity)
+			}
+			totalCapacity += period.Capacity
+			if earliest.IsZero() || period.TimeBegin.Before(earliest) {
+				earliest = period.TimeBegin
+			}
+			if latest.IsZero() || period.TimeEnd.After(latest) {
+				latest = period.TimeEnd
+			}
+		}
+		input.TimeBegin = earliest
+		input.TimeEnd = latest
+		input.Slot = totalCapacity
+	}
 	return nil
 }

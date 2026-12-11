@@ -23,6 +23,7 @@ type ProfileActivity struct {
 	ActivityCode       string `json:"activityCode" gorm:"column:activity_code"`
 	Title              string `json:"title" gorm:"column:title"`
 	Category           string `json:"category" gorm:"column:category"`
+	ParticipationType  string `json:"participationType" gorm:"column:participation_type"`
 	Registered         string `json:"registeredAt" gorm:"column:registered_at"`
 	TimeBegin          string `json:"timeBegin" gorm:"column:time_begin"`
 	TimeEnd            string `json:"timeEnd" gorm:"column:time_end"`
@@ -98,7 +99,8 @@ func (s *authService) GetProfile(ctx context.Context, userID int64) (Profile, er
 			a.id AS activity_id,
 			a.activity_code AS activity_code,
 			a.title,
-			COALESCE(a.detail, '') AS category,
+			COALESCE(a.activity_category, '') AS category,
+			COALESCE(a.participation_type, 'Tự nguyện') AS participation_type,
 			to_char(ar.registeredat, 'DD/MM/YYYY HH24:MI') AS registered_at,
 			a.timebegin AS time_begin,
 			a.timeend AS time_end,
@@ -109,7 +111,12 @@ func (s *authService) GetProfile(ctx context.Context, userID int64) (Profile, er
 				WHEN e.id IS NOT NULL THEN 'Chờ duyệt'
 				ELSE 'Chưa nộp'
 			END AS evidence_status,
-			CASE WHEN ar.status = 1 THEN 'Đã đăng ký' ELSE 'Đã hủy đăng ký' END AS registration_status
+			CASE
+				WHEN ar.status = 1 THEN 'Đã đăng ký'
+				WHEN ar.status = 2 THEN 'Chờ duyệt'
+				WHEN ar.status = 3 THEN 'Bị từ chối'
+				ELSE 'Đã hủy đăng ký'
+			END AS registration_status
 		FROM student s
 		JOIN activity_registration ar ON ar.idstudent = s.id
 		JOIN activity a ON a.id = ar.idactivity

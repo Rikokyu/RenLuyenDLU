@@ -16,17 +16,22 @@ func MapActivityRoutes(
 	db *gorm.DB,
 	authMiddleware gin.HandlerFunc,
 	imageStorage storage.ActivityImages,
+	objectStorage storage.Storage,
 ) {
 	activityRepo := repository.NewActivityRepository(db)
 	activityService := service.NewActivityService(activityRepo, imageStorage)
-	activityHandler := handler.NewActivityHandler(activityService)
+	activityHandler := handler.NewActivityHandler(activityService, activityRepo)
+	attachmentHandler := handler.NewActivityAttachmentHandler(db, activityRepo, objectStorage)
 
 	activities := rg.Group("/activities")
 	activities.Use(authMiddleware)
 	{
 		activities.GET("", activityHandler.ListActivities)
+		activities.GET("/semesters", activityHandler.ListSemesters)
 		activities.GET("/:id", activityHandler.GetActivity)
 		activities.GET("/:id/image", activityHandler.GetActivityImage)
+		activities.GET("/:id/attachments", attachmentHandler.List)
+		activities.GET("/:id/attachments/:attachmentID", attachmentHandler.Download)
 	}
 
 	managers := activities.Group("")
@@ -35,6 +40,9 @@ func MapActivityRoutes(
 	managers.PUT("/:id", activityHandler.UpdateActivity)
 	managers.DELETE("/:id", activityHandler.DeleteActivity)
 	managers.POST("/:id/image", activityHandler.UploadActivityImage)
+	managers.POST("/:id/attachments", attachmentHandler.Upload)
+	managers.GET("/:id/registrations", activityHandler.ListPendingRegistrations)
+	managers.PUT("/:id/registrations/:registrationID", activityHandler.ReviewRegistration)
 
 	students := activities.Group("")
 	students.Use(middleware.AllowRoles("STUDENT", "CLASS_OFFICER"))

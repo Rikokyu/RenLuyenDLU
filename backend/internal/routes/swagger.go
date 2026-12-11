@@ -71,6 +71,69 @@ const openAPIDocument = `{
         "responses": {"200": {"description": "Đã lưu ảnh"}, "400": {"description": "Ảnh không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Ảnh vượt quá 5 MB"}}
       }
     },
+    "/activities/{id}/attachments": {
+      "get": {
+        "tags": ["Hoạt động"],
+        "summary": "Lấy danh sách tệp đính kèm của hoạt động",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "responses": {"200": {"description": "Danh sách tệp"}, "404": {"description": "Không tìm thấy hoạt động"}}
+      },
+      "post": {
+        "tags": ["Hoạt động"],
+        "summary": "Tải tối đa 10 tệp, mỗi tệp tối đa 20 MB, lên MinIO",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "period_id", "in": "query", "required": false, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "period_index", "in": "query", "required": false, "description": "Vị trí đợt trong hoạt động, bắt đầu từ 0; dùng khi tải tệp cho một đợt.", "schema": {"type": "integer", "minimum": 0}}
+        ],
+        "requestBody": {"required": true, "content": {"multipart/form-data": {"schema": {"type": "object", "required": ["files"], "properties": {"files": {"type": "array", "items": {"type": "string", "format": "binary"}}}}}}},
+        "responses": {"201": {"description": "Đã lưu các tệp"}, "400": {"description": "Tệp không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Tổng dung lượng tệp vượt giới hạn"}}
+      }
+    },
+    "/activities/{id}/attachments/{attachmentID}": {
+      "get": {
+        "tags": ["Hoạt động"],
+        "summary": "Tải một tệp đính kèm của hoạt động",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "attachmentID", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}
+        ],
+        "responses": {"200": {"description": "Nội dung tệp"}, "404": {"description": "Không tìm thấy tệp"}}
+      }
+    },
+    "/activities/{id}/registrations": {
+      "post": {
+        "tags": ["Hoạt động"],
+        "summary": "Đăng ký hoạt động hoặc gửi yêu cầu chờ duyệt",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "requestBody": {"content": {"application/json": {"schema": {"type": "object", "properties": {"periodId": {"type": "integer", "format": "int64"}}}}}},
+        "responses": {"201": {"description": "Đã đăng ký hoặc đã gửi yêu cầu"}, "400": {"description": "Đợt hoạt động không hợp lệ"}, "409": {"description": "Đăng ký đóng hoặc hoạt động đã đủ chỗ"}}
+      },
+      "get": {
+        "tags": ["Hoạt động"],
+        "summary": "Lấy đăng ký đang chờ duyệt (người quản lý hoạt động)",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "responses": {"200": {"description": "Danh sách đăng ký chờ duyệt"}, "403": {"description": "Không có quyền duyệt"}}
+      }
+    },
+    "/activities/{id}/registrations/{registrationID}": {
+      "put": {
+        "tags": ["Hoạt động"],
+        "summary": "Duyệt hoặc từ chối yêu cầu đăng ký",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "registrationID", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}
+        ],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["status"], "properties": {"status": {"type": "integer", "enum": [1, 3], "description": "1: duyệt, 3: từ chối"}}}}}},
+        "responses": {"200": {"description": "Đã cập nhật trạng thái"}, "403": {"description": "Không có quyền duyệt"}, "409": {"description": "Đăng ký không còn chờ duyệt hoặc đã hết chỗ"}}
+      }
+    },
     "/manager/students": {
       "get": {
         "tags": ["Quản lý"],

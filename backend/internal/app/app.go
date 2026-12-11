@@ -31,6 +31,12 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	if err := MigrateEvidenceUploads(db); err != nil {
 		log.Fatalf("Không thể cập nhật lưu trữ minh chứng: %v", err)
 	}
+	if err := MigrateActivityAttachments(db); err != nil {
+		log.Fatalf("Không thể cập nhật lưu trữ tệp hoạt động: %v", err)
+	}
+	if err := MigrateActivityWorkflow(db); err != nil {
+		log.Fatalf("Không thể cập nhật quy trình hoạt động: %v", err)
+	}
 	fmt.Println("========================================")
 	fmt.Println("✅ KẾT NỐI DATABASE THÀNH CÔNG!")
 	fmt.Println("========================================")

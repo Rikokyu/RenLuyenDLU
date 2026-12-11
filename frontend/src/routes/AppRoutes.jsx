@@ -3,6 +3,7 @@ import MainLayout from "../layouts/MainLayout";
 import Login from "../pages/auth/Login";
 import Dashboard from "../pages/dashboard/Dashboard";
 import ActivityList from "../pages/activities/ActivityList";
+import ActivityForm from "../pages/activities/ActivityForm";
 import ActivityDetail from "../pages/activities/ActivityDetail";
 import Evidence from "../pages/evidence/Evidence";
 import Reports from "../pages/reports/Reports";
@@ -60,6 +61,22 @@ export default function AppRoutes() {
           element={
             <RequireRole roles={allRoles}>
               <ActivityList />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/activities/new"
+          element={
+            <RequireRole roles={["ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_CLASS_OFFICER"]}>
+              <ActivityForm />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/activities/:id/edit"
+          element={
+            <RequireRole roles={["ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_CLASS_OFFICER"]}>
+              <ActivityForm />
             </RequireRole>
           }
         />

@@ -52,7 +52,7 @@ func SetupRoutes(
 		authService := service.NewAuthService(db, cfg.JWTSecret, cfg.JWTExpireHours, cfg.GoogleClientID)
 		authMiddleware := middleware.RequireAuth(authService, db)
 		MapAuthRoutes(v1, authService, authMiddleware)
-		MapActivityRoutes(v1, db, authMiddleware, activityImages)
+		MapActivityRoutes(v1, db, authMiddleware, activityImages, objectStorage)
 		v1.GET("/student-evidences", authMiddleware, handler.StudentEvidenceList(db))
 		v1.GET("/student-evidences/activities", authMiddleware, handler.StudentEvidenceActivities(db))
 		v1.POST("/student-evidences", authMiddleware, handler.StudentEvidenceCreate(db, objectStorage))
