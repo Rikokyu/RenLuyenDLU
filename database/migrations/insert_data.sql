@@ -81,16 +81,21 @@ INSERT INTO User_Post VALUES
 (3,1),(4,1),(5,1),(6,1),(7,1),(8,1),(9,1),(10,1),(11,1),(12,1);
 
 INSERT INTO Activity VALUES
-(1,'ACT01','Chiến dịch Mùa hè xanh','2026-07-01 07:00:00','2026-07-15 17:00:00',50,'Hỗ trợ cộng đồng',20,1,3),
-(2,'ACT02','Hội thảo AI trong giáo dục','2026-09-10 08:00:00','2026-09-10 11:30:00',100,'Ứng dụng AI trong học tập',5,1,4),
-(3,'ACT03','Ngày hội việc làm','2026-09-20 08:00:00','2026-09-20 16:30:00',200,'Kết nối doanh nghiệp',10,1,5),
-(4,'ACT04','Hiến máu nhân đạo','2026-10-05 07:30:00','2026-10-05 11:30:00',150,'Hiến máu tình nguyện',15,1,6),
-(5,'ACT05','Cuộc thi lập trình','2026-10-15 08:00:00','2026-10-15 17:00:00',80,'Thi phát triển phần mềm',25,1,7),
-(6,'ACT06','Seminar kỹ năng mềm','2026-10-20 13:30:00','2026-10-20 16:30:00',120,'Kỹ năng giao tiếp',5,1,8),
-(7,'ACT07','Ngày hội văn hóa','2026-11-01 08:00:00','2026-11-01 16:00:00',300,'Giao lưu văn hóa',10,1,9),
-(8,'ACT08','Tập huấn an toàn thông tin','2026-11-10 08:00:00','2026-11-10 11:00:00',100,'An toàn thông tin',5,1,10),
-(9,'ACT09','Giải chạy sinh viên','2026-11-20 05:30:00','2026-11-20 09:30:00',500,'Rèn luyện thể chất',10,1,11),
-(10,'ACT10','Tọa đàm nghề nghiệp','2026-12-01 08:00:00','2026-12-01 11:30:00',180,'Định hướng nghề nghiệp',5,1,12);
+(1,'ACT01','Chiến dịch Mùa hè xanh','2026-07-01 07:00:00','2026-07-15 17:00:00',50,'Hỗ trợ cộng đồng',0,1,3),
+(2,'ACT02','Hội thảo AI trong giáo dục','2026-09-10 08:00:00','2026-09-10 11:30:00',100,'Ứng dụng AI trong học tập',0,1,4),
+(3,'ACT03','Ngày hội việc làm','2026-09-20 08:00:00','2026-09-20 16:30:00',200,'Kết nối doanh nghiệp',0,1,5),
+(4,'ACT04','Hiến máu nhân đạo','2026-10-05 07:30:00','2026-10-05 11:30:00',150,'Hiến máu tình nguyện',0,1,6),
+(5,'ACT05','Cuộc thi lập trình','2026-10-15 08:00:00','2026-10-15 17:00:00',80,'Thi phát triển phần mềm',0,1,7),
+(6,'ACT06','Seminar kỹ năng mềm','2026-12-14 13:30:00','2026-12-14 16:30:00',120,'Kỹ năng giao tiếp',0,1,8),
+(7,'ACT07','Ngày hội văn hóa','2026-12-16 08:00:00','2026-12-16 16:00:00',300,'Giao lưu văn hóa',0,1,9),
+(8,'ACT08','Tập huấn an toàn thông tin','2026-12-19 08:00:00','2026-12-19 11:00:00',100,'An toàn thông tin',0,1,10),
+(9,'ACT09','Giải chạy sinh viên','2026-12-22 05:30:00','2026-12-22 09:30:00',500,'Rèn luyện thể chất',0,1,11),
+(10,'ACT10','Tọa đàm nghề nghiệp','2026-12-28 08:00:00','2026-12-28 11:30:00',180,'Định hướng nghề nghiệp',0,1,12),
+(11,'ACT11','Ngày hội sáng tạo sinh viên','2027-01-05 08:00:00','2027-01-05 16:00:00',250,'Trưng bày dự án và giao lưu ý tưởng sáng tạo',0,1,3),
+(12,'ACT12','Workshop kỹ năng phỏng vấn','2027-01-12 13:30:00','2027-01-12 16:30:00',100,'Thực hành viết CV và phỏng vấn tuyển dụng',0,1,4),
+(13,'ACT13','Tập huấn sơ cấp cứu','2027-01-18 07:30:00','2027-01-18 11:30:00',80,'Trang bị kỹ năng sơ cấp cứu cơ bản',0,1,5),
+(14,'ACT14','Hội thảo an ninh mạng','2027-01-25 08:00:00','2027-01-25 12:00:00',150,'Nhận diện rủi ro và bảo vệ dữ liệu cá nhân',0,1,6),
+(15,'ACT15','Giải thể thao sinh viên','2027-02-02 07:00:00','2027-02-02 17:00:00',400,'Giao lưu thể thao và rèn luyện sức khỏe',0,1,7);
 
 INSERT INTO Activity_Registration VALUES
 (1,'2026-06-15 08:30:00',1,1,1),(2,'2026-06-16 09:15:00',1,2,2),
@@ -105,11 +110,11 @@ INSERT INTO Evidence (ID,Data,SubmitAt,Status,IdAcRegis) VALUES
 (3,'https://storage.university.edu.vn/evidence/sv003_act03.png','2026-09-21 09:00:00',1,3),
 (4,'https://storage.university.edu.vn/evidence/sv004_act04.jpg','2026-10-06 08:15:00',1,4),
 (5,'https://storage.university.edu.vn/evidence/sv005_act05.pdf','2026-10-16 09:20:00',1,5),
-(6,'https://storage.university.edu.vn/evidence/sv006_act06.jpg','2026-10-21 08:45:00',0,6),
-(7,'https://storage.university.edu.vn/evidence/sv007_act07.png','2026-11-02 10:30:00',0,7),
-(8,'https://storage.university.edu.vn/evidence/sv008_act08.pdf','2026-11-11 11:00:00',0,8),
-(9,'https://storage.university.edu.vn/evidence/sv009_act09.jpg','2026-11-21 08:00:00',0,9),
-(10,'https://storage.university.edu.vn/evidence/sv010_act10.pdf','2026-12-02 09:00:00',0,10);
+(6,'https://storage.university.edu.vn/evidence/sv006_act06.jpg','2026-12-15 08:45:00',0,6),
+(7,'https://storage.university.edu.vn/evidence/sv007_act07.png','2026-12-17 10:30:00',0,7),
+(8,'https://storage.university.edu.vn/evidence/sv008_act08.pdf','2026-12-20 11:00:00',0,8),
+(9,'https://storage.university.edu.vn/evidence/sv009_act09.jpg','2026-12-23 08:00:00',0,9),
+(10,'https://storage.university.edu.vn/evidence/sv010_act10.pdf','2026-12-29 09:00:00',0,10);
 
 INSERT INTO Address VALUES
 (1,'280','An Dương Vương','Phường 4','Quận 5','TP. Hồ Chí Minh',1),
@@ -121,16 +126,24 @@ INSERT INTO Address VALUES
 (7,'78','Điện Biên Phủ','Phường 17','Bình Thạnh','TP. Hồ Chí Minh',1),
 (8,'100','Hoàng Diệu','Phường Minh An','Hội An','Quảng Nam',1),
 (9,'56','Lê Duẩn','Phường Thạch Thang','Hải Châu','Đà Nẵng',1),
-(10,'22','Nguyễn Văn Linh','Phường Tân Phong','Quận 7','TP. Hồ Chí Minh',1);
+(10,'22','Nguyễn Văn Linh','Phường Tân Phong','Quận 7','TP. Hồ Chí Minh',1),
+(11,'15','Đinh Tiên Hoàng','Phường 2','Đà Lạt','Lâm Đồng',1),
+(12,'45','Trần Hưng Đạo','Phường 10','Đà Lạt','Lâm Đồng',1),
+(13,'02','Lê Đại Hành','Phường 1','Đà Lạt','Lâm Đồng',1),
+(14,'08','Phù Đổng Thiên Vương','Phường 8','Đà Lạt','Lâm Đồng',1),
+(15,'12','Nguyễn Công Trứ','Phường 8','Đà Lạt','Lâm Đồng',1);
 
 INSERT INTO Address_Detail VALUES
 (1,'Tòa nhà B','Hội trường B.601',1),(2,'Khu A','Sân trung tâm',2),(3,'Tòa nhà C','Phòng C.201',3),
 (4,'Tòa nhà D','Phòng D.302',4),(5,'Nhà đa năng','Sảnh chính',5),(6,'Tòa nhà E','Hội trường E.101',6),
 (7,'Tòa nhà F','Phòng F.305',7),(8,'Khu thể thao','Sân bóng số 1',8),(9,'Tòa nhà G','Phòng G.202',9),
-(10,'Tòa nhà H','Hội trường H.501',10);
+(10,'Tòa nhà H','Hội trường H.501',10),(11,'Nhà A','Hội trường A.301',11),
+(12,'Tòa nhà B','Phòng B.204',12),(13,'Nhà đa năng','Phòng sơ cấp cứu',13),
+(14,'Tòa nhà C','Hội trường C.401',14),(15,'Khu thể thao','Sân vận động',15);
 
 INSERT INTO Address_Activity VALUES
-(1,2),(2,1),(3,3),(4,4),(5,5),(6,6),(7,7),(8,8),(9,9),(10,10);
+(1,2),(2,1),(3,3),(4,4),(5,5),(6,6),(7,7),(8,8),(9,9),(10,10),
+(11,11),(12,12),(13,13),(14,14),(15,15);
 
 INSERT INTO Permission VALUES
 (1,'Quản trị hệ thống'),(2,'Quản lý hoạt động'),(3,'Tham gia hoạt động'),(4,'Nộp minh chứng'),

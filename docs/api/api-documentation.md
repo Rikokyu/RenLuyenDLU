@@ -12,6 +12,40 @@ Available to Admin, student affairs assistants, and the lecturer who owns the ac
 
 Returns the activity image with its image content type. The authenticated user must have access to the activity API. Returns `404` if no image has been uploaded.
 
+## Activity attachments
+
+### `POST /activities/{id}/attachments`
+
+Available to Admin, student affairs assistants, and the lecturer who owns the activity. Upload between 1 and 10 files in `multipart/form-data`, using repeated `files` fields. Any file format is accepted; each file can be up to 20 MB. Files are stored in MinIO and their metadata is kept in `activity_attachment`. Pass `period_id` to associate the files with a specific activity period; omit it for shared activity attachments.
+
+### `GET /activities/{id}/attachments`
+
+Returns the activity's attachment metadata, including `id`, `periodId` when applicable, `filename`, `contentType`, `size`, and `downloadUrl`.
+
+### `GET /activities/{id}/attachments/{attachmentID}`
+
+Downloads one attachment as a file. The endpoint requires authentication and responds with `Content-Disposition: attachment`.
+
+## Activity periods, drafts, and registration approval
+
+### `GET /activities/semesters`
+
+Returns available school years and semesters as `{ id, year, semester }` items. Activity creation and updates must provide the selected `schoolYearId`.
+
+Activity mutations require `activityCategory` to be one of `Tình nguyện`, `Học thuật`, `Văn – Thể – Mỹ`, or `Kỹ năng`, and `participationType` to be `Bắt buộc` or `Tự nguyện`. They accept `isDraft`, `requiresApproval`, and a `periods` array. Each period contains `name`, `location`, `registrationBegin`, `registrationEnd`, `timeBegin`, `timeEnd`, positive `capacity`, and optionally `classAllocations` containing `{ "classCode": "ABC01", "capacity": 10 }` entries. Activity responses include each period's confirmed `registeredCount`. When any class allocations are configured for a period, only those classes may register, up to their per-class capacity. Period attachments are uploaded using the `period_id` parameter above. The parent activity's date range and capacity are derived from its periods. Drafts are returned only to activity managers; students cannot view or register for them.
+
+### `POST /activities/{id}/registrations`
+
+For activities with periods, send `{ "periodId": 123 }`. The student interface automatically selects the first period that is open, eligible for the student's class, and has capacity; API clients may still provide `periodId` explicitly. If `requiresApproval` is enabled, registrations start in status `2` (pending); pending registrations do not consume capacity. Otherwise they are confirmed with status `1`.
+
+### `GET /activities/{id}/registrations`
+
+Returns pending registrations to Admin, student affairs assistants, or the homeroom teacher who owns the activity.
+
+### `PUT /activities/{id}/registrations/{registrationID}`
+
+Request `{ "status": 1 }` to approve or `{ "status": 3 }` to reject. Approval consumes one place in the selected period and fails if that period is full.
+
 ## Evidence
 
 The evidence API follows `Evidence.ID` and its foreign key `Evidence.IdAcRegis` to `Activity_Registration`. Registration then provides the student and activity. Student identity and contact fields are read from the related `"User"` row.

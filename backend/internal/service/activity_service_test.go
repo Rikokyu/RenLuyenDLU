@@ -38,6 +38,10 @@ func (r *activityRepositoryStub) ListActivities(_ context.Context, query dto.Act
 	return []dto.ActivityListItem{}, 0, nil
 }
 
+func (*activityRepositoryStub) ListActivitySemesters(context.Context) ([]dto.ActivitySemester, error) {
+	return []dto.ActivitySemester{}, nil
+}
+
 func (*activityRepositoryStub) GetActivity(context.Context, int64) (*dto.ActivityListItem, error) {
 	return nil, nil
 }
@@ -64,8 +68,16 @@ func (*activityRepositoryStub) DeleteActivity(context.Context, int64, int64) err
 	return nil
 }
 
-func (*activityRepositoryStub) RegisterStudent(context.Context, int64, int64) (*dto.ActivityRegistrationResult, error) {
+func (*activityRepositoryStub) RegisterStudent(context.Context, int64, int64, *int64) (*dto.ActivityRegistrationResult, error) {
 	return &dto.ActivityRegistrationResult{}, nil
+}
+
+func (*activityRepositoryStub) ListPendingRegistrations(context.Context, int64) ([]dto.ActivityRegistrationListItem, error) {
+	return nil, nil
+}
+
+func (*activityRepositoryStub) ReviewRegistration(context.Context, int64, int64, int) error {
+	return nil
 }
 
 func TestListActivitiesRejectsInvalidDateRange(t *testing.T) {
@@ -110,6 +122,73 @@ func TestCreateActivityRequiresActiveManager(t *testing.T) {
 	}
 }
 
+func TestCreateActivityRequiresSchoolYear(t *testing.T) {
+	repo := &activityRepositoryStub{manager: true}
+	svc := NewActivityService(repo)
+	input := validActivityMutation()
+	input.SchoolYearID = 0
+
+	if _, err := svc.CreateActivity(context.Background(), input); !errors.Is(err, ErrInvalidActivity) {
+		t.Fatalf("expected ErrInvalidActivity for missing school year, got %v", err)
+	}
+	if repo.createCalled {
+		t.Fatal("repository should not create an activity without a school year")
+	}
+}
+
+func TestCreateActivityRequiresKnownCategory(t *testing.T) {
+	repo := &activityRepositoryStub{manager: true}
+	svc := NewActivityService(repo)
+	input := validActivityMutation()
+	input.ActivityCategory = "Không hợp lệ"
+
+	if _, err := svc.CreateActivity(context.Background(), input); !errors.Is(err, ErrActivityCategoryInvalid) {
+		t.Fatalf("expected ErrActivityCategoryInvalid, got %v", err)
+	}
+	if repo.createCalled {
+		t.Fatal("repository should not create an activity with an unknown category")
+	}
+}
+
+func TestCreateActivityRequiresKnownParticipationType(t *testing.T) {
+	repo := &activityRepositoryStub{manager: true}
+	svc := NewActivityService(repo)
+	input := validActivityMutation()
+	input.ParticipationType = "Không hợp lệ"
+
+	if _, err := svc.CreateActivity(context.Background(), input); !errors.Is(err, ErrActivityCategoryInvalid) {
+		t.Fatalf("expected ErrActivityCategoryInvalid, got %v", err)
+	}
+	if repo.createCalled {
+		t.Fatal("repository should not create an activity with an unknown participation type")
+	}
+}
+
+func TestCreateActivityRejectsClassAllocationOverPeriodCapacity(t *testing.T) {
+	repo := &activityRepositoryStub{manager: true}
+	svc := NewActivityService(repo)
+	input := validActivityMutation()
+	input.Periods = []dto.ActivityPeriodMutation{{
+		Name:              "Đợt 1",
+		Location:          "Hội trường A",
+		RegistrationBegin: time.Date(2026, time.October, 25, 8, 0, 0, 0, time.UTC),
+		RegistrationEnd:   time.Date(2026, time.October, 31, 17, 0, 0, 0, time.UTC),
+		TimeBegin:         time.Date(2026, time.November, 1, 8, 0, 0, 0, time.UTC),
+		TimeEnd:           time.Date(2026, time.November, 1, 10, 0, 0, 0, time.UTC),
+		Capacity:          10,
+		ClassAllocations: []dto.ActivityClassAllocationMutation{
+			{ClassCode: "CS01", Capacity: 11},
+		},
+	}}
+
+	if _, err := svc.CreateActivity(context.Background(), input); !errors.Is(err, ErrInvalidActivity) {
+		t.Fatalf("expected ErrInvalidActivity for class capacity above period capacity, got %v", err)
+	}
+	if repo.createCalled {
+		t.Fatal("repository should not create an activity with invalid class quotas")
+	}
+}
+
 func TestUploadActivityImageValidatesAndStoresImage(t *testing.T) {
 	repo := &activityRepositoryStub{manager: true}
 	images := &activityImageStorageStub{}
@@ -151,7 +230,8 @@ func TestCreateActivityValidatesTimeAndTrimsFields(t *testing.T) {
 	}
 	if repo.lastMutation.ActivityCode != "" ||
 		repo.lastMutation.Title != "Volunteer Event" ||
-		repo.lastMutation.Detail != "Event details" {
+		repo.lastMutation.Detail != "Event details" ||
+		repo.lastMutation.Score != 0 {
 		t.Fatalf("expected generated code and trimmed fields, got %+v", repo.lastMutation)
 	}
 
@@ -161,16 +241,54 @@ func TestCreateActivityValidatesTimeAndTrimsFields(t *testing.T) {
 	}
 }
 
+func TestCreateActivityDerivesOverallScheduleAndCapacityFromPeriods(t *testing.T) {
+	repo := &activityRepositoryStub{manager: true}
+	svc := NewActivityService(repo)
+	input := validActivityMutation()
+	input.Periods = []dto.ActivityPeriodMutation{
+		{
+			Name:              "Đợt 1",
+			Location:          "Hội trường A",
+			RegistrationBegin: time.Date(2026, time.October, 25, 8, 0, 0, 0, time.UTC),
+			RegistrationEnd:   time.Date(2026, time.October, 31, 17, 0, 0, 0, time.UTC),
+			TimeBegin:         time.Date(2026, time.November, 1, 8, 0, 0, 0, time.UTC),
+			TimeEnd:           time.Date(2026, time.November, 1, 10, 0, 0, 0, time.UTC),
+			Capacity:          10,
+		},
+		{
+			Name:              "Đợt 2",
+			Location:          "Hội trường B",
+			RegistrationBegin: time.Date(2026, time.November, 1, 8, 0, 0, 0, time.UTC),
+			RegistrationEnd:   time.Date(2026, time.November, 5, 17, 0, 0, 0, time.UTC),
+			TimeBegin:         time.Date(2026, time.November, 6, 8, 0, 0, 0, time.UTC),
+			TimeEnd:           time.Date(2026, time.November, 6, 12, 0, 0, 0, time.UTC),
+			Capacity:          15,
+		},
+	}
+
+	if _, err := svc.CreateActivity(context.Background(), input); err != nil {
+		t.Fatalf("CreateActivity returned an error: %v", err)
+	}
+	if repo.lastMutation.Slot != 25 ||
+		!repo.lastMutation.TimeBegin.Equal(input.Periods[0].TimeBegin) ||
+		!repo.lastMutation.TimeEnd.Equal(input.Periods[1].TimeEnd) {
+		t.Fatalf("expected overall dates and capacity derived from periods, got %+v", repo.lastMutation)
+	}
+}
+
 func validActivityMutation() dto.ActivityMutation {
 	begin := time.Date(2026, time.November, 1, 8, 0, 0, 0, time.UTC)
 	return dto.ActivityMutation{
-		ActivityCode: "ACT-NEW",
-		Title:        "Volunteer Event",
-		TimeBegin:    begin,
-		TimeEnd:      begin.Add(time.Hour),
-		Slot:         20,
-		Score:        5,
-		Location:     "Hội trường A",
-		UserID:       12,
+		ActivityCode:      "ACT-NEW",
+		Title:             "Volunteer Event",
+		ActivityCategory:  "Tình nguyện",
+		ParticipationType: "Tự nguyện",
+		SchoolYearID:      4,
+		TimeBegin:         begin,
+		TimeEnd:           begin.Add(time.Hour),
+		Slot:              20,
+		Score:             5,
+		Location:          "Hội trường A",
+		UserID:            12,
 	}
 }
