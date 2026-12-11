@@ -1,3 +1,5 @@
+import { saveDevAccountSession } from "../utils/devAccountSessions";
+
 const SESSION_KEY = "renluyen-session";
 
 function readSession() {
@@ -35,6 +37,7 @@ export function getCurrentUser() {
 
 export function setSession(session) {
   sessionStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  saveDevAccountSession(session);
   currentSession = session;
   notifySessionListeners();
   window.dispatchEvent(new Event("renluyen-session-change"));

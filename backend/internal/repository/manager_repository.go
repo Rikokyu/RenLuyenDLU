@@ -3,6 +3,7 @@ package repository
 import (
 	"context"
 	"errors"
+	"regexp"
 	"strconv"
 	"strings"
 
@@ -31,6 +32,32 @@ type ManagerRepository interface {
 type managerRepository struct {
 	db *gorm.DB
 }
+
+var managerClassCodePattern = regexp.MustCompile(`^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$`)
+
+const managerAccountScopePredicate = `(
+	lower(u.email) IN ('2312610@dlu.edu.vn', 'hieunt@dlu.edu.vn')
+	OR EXISTS (
+		SELECT 1
+		FROM lecturer scoped_l
+		JOIN class scoped_c ON scoped_c.idlecturer = scoped_l.id
+		JOIN major scoped_lm ON scoped_lm.id = scoped_c.idmajor
+		JOIN faculty scoped_lf ON scoped_lf.id = scoped_lm.idfaculty
+		WHERE scoped_l.iduser = u.id
+			AND upper(scoped_lf.faculty_code) = 'CT'
+			AND scoped_c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'
+	)
+	OR EXISTS (
+		SELECT 1
+		FROM student scoped_s
+		JOIN class scoped_c ON scoped_c.id = scoped_s.idclass
+		JOIN major scoped_m ON scoped_m.id = scoped_c.idmajor
+		JOIN faculty scoped_f ON scoped_f.id = scoped_m.idfaculty
+		WHERE scoped_s.iduser = u.id
+			AND upper(scoped_f.faculty_code) = 'CT'
+			AND scoped_c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'
+	)
+)`
 
 func NewManagerRepository(db *gorm.DB) ManagerRepository {
 	return &managerRepository{
@@ -92,6 +119,8 @@ func (r *managerRepository) GetStudents(
 		Joins(`LEFT JOIN major m ON m.id = c.idmajor`).
 		Joins(`LEFT JOIN faculty f ON f.id = m.idfaculty`).
 		Where(`s.id IS NOT NULL`).
+		Where(`upper(COALESCE(f.faculty_code, '')) = 'CT'`).
+		Where(`c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`).
 		Where(`COALESCE(u.status, 1) <> 0`)
 
 	if req.Search != "" {
@@ -158,6 +187,8 @@ func (r *managerRepository) GetClasses(ctx context.Context) ([]dto.ManagerClass,
 			) sy ON TRUE
 		`).
 		Where(`c.status = 1`).
+		Where(`upper(COALESCE(f.faculty_code, '')) = 'CT'`).
+		Where(`c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`).
 		Group(`c.id, c.class_code, f.name, m.major_code, m.name, sy.year`).
 		Order(`c.class_code ASC`).
 		Scan(&classes).Error
@@ -170,6 +201,7 @@ func (r *managerRepository) GetFaculties(ctx context.Context) ([]dto.ManagerFacu
 		Table(`faculty`).
 		Select(`faculty_code AS code, name`).
 		Where(`COALESCE(status, 1) <> 0`).
+		Where(`upper(faculty_code) = 'CT'`).
 		Order(`name ASC`).
 		Scan(&faculties).Error
 	return faculties, err
@@ -268,6 +300,7 @@ func (r *managerRepository) GetAccounts(ctx context.Context) ([]dto.ManagerAccou
 				GROUP BY up.iduser
 			) user_positions ON user_positions.iduser = u.id
 		`).
+		Where(managerAccountScopePredicate).
 		Order(`
 			CASE
 				WHEN lower(r.name) IN ('admin', 'quản trị viên') THEN 1
@@ -302,6 +335,7 @@ func (r *managerRepository) GetAccountResetSeed(ctx context.Context, id int64) (
 		Select(`COALESCE(NULLIF(s.student_code, ''), split_part(u.email, '@', 1))`).
 		Joins(`LEFT JOIN student s ON s.iduser = u.id`).
 		Where(`u.id = ?`, id).
+		Where(managerAccountScopePredicate).
 		Scan(&seed).Error
 	if err != nil {
 		return "", err
@@ -314,7 +348,7 @@ func (r *managerRepository) GetAccountResetSeed(ctx context.Context, id int64) (
 
 func (r *managerRepository) ResetAccountPassword(ctx context.Context, id int64, passwordHash string) error {
 	result := r.db.WithContext(ctx).
-		Exec(`UPDATE "User" SET password = ?, password_changed = FALSE WHERE id = ?`, passwordHash, id)
+		Exec(`UPDATE "User" u SET password = ?, password_changed = FALSE WHERE u.id = ? AND `+managerAccountScopePredicate, passwordHash, id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -367,6 +401,40 @@ func uniqueManagerRoles(roles []dto.ManagerRole) []dto.ManagerRole {
 func (r *managerRepository) UpsertAccount(ctx context.Context, id int64, account dto.ManagerAccountMutation, passwordHash string) error {
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		userID := id
+		if userID == 0 && (account.RoleCode == "ADMIN" || account.RoleCode == "STUDENT_AFFAIRS_ASSISTANT") {
+			return errors.New("không thể tạo thêm tài khoản admin hoặc trợ lý công tác sinh viên")
+		}
+		if userID != 0 {
+			var existingEmail string
+			err := tx.Table(`"User" u`).
+				Select(`u.email`).
+				Where(`u.id = ?`, userID).
+				Where(managerAccountScopePredicate).
+				Scan(&existingEmail).Error
+			if err != nil {
+				return err
+			}
+			if existingEmail == "" {
+				return gorm.ErrRecordNotFound
+			}
+			existingEmail = strings.ToLower(existingEmail)
+			if account.RoleCode == "ADMIN" && existingEmail != "2312610@dlu.edu.vn" {
+				return errors.New("không thể gán thêm tài khoản admin")
+			}
+			if account.RoleCode == "STUDENT_AFFAIRS_ASSISTANT" && existingEmail != "hieunt@dlu.edu.vn" {
+				return errors.New("không thể gán thêm tài khoản trợ lý công tác sinh viên")
+			}
+			switch existingEmail {
+			case "2312610@dlu.edu.vn":
+				if account.RoleCode != "ADMIN" || account.Email != existingEmail {
+					return errors.New("không được thay đổi tài khoản admin 2312610")
+				}
+			case "hieunt@dlu.edu.vn":
+				if account.RoleCode != "STUDENT_AFFAIRS_ASSISTANT" || account.Email != existingEmail {
+					return errors.New("không được thay đổi định danh trợ lý hieunt")
+				}
+			}
+		}
 		roleID, err := managerRoleID(tx, account.RoleCode)
 		if err != nil {
 			return err
@@ -409,7 +477,7 @@ func (r *managerRepository) UpsertAccount(ctx context.Context, id int64, account
 			}
 		}
 
-		if account.Unit != "" {
+		if account.RoleCode == "HOMEROOM_CLASS_OFFICER" && account.Unit != "" {
 			if err := syncManagerAccountUnit(tx, userID, account.Unit); err != nil {
 				return err
 			}
@@ -451,7 +519,7 @@ func syncManagerAccountUnit(db *gorm.DB, userID int64, unit string) error {
 	var facultyID int64
 	if err := db.Table(`faculty`).
 		Select(`id`).
-		Where(`name = ? OR faculty_code = ?`, unit, unit).
+		Where(`upper(faculty_code) = 'CT' AND (name = ? OR faculty_code = ?)`, unit, unit).
 		Limit(1).
 		Scan(&facultyID).Error; err != nil {
 		return err
@@ -460,7 +528,8 @@ func syncManagerAccountUnit(db *gorm.DB, userID int64, unit string) error {
 		if err := db.Table(`class c`).
 			Select(`m.idfaculty`).
 			Joins(`JOIN major m ON m.id = c.idmajor`).
-			Where(`c.class_code = ?`, unit).
+			Joins(`JOIN faculty f ON f.id = m.idfaculty`).
+			Where(`c.class_code = ? AND upper(f.faculty_code) = 'CT'`, unit).
 			Limit(1).
 			Scan(&facultyID).Error; err != nil {
 			return err
@@ -535,8 +604,10 @@ func syncManagerAccountClass(db *gorm.DB, userID int64, classCode string) error 
 
 	var classID int64
 	if err := db.Table(`class`).
-		Select(`id`).
-		Where(`class_code = ? AND status <> 0`, classCode).
+		Select(`class.id`).
+		Joins(`JOIN major m ON m.id = class.idmajor`).
+		Joins(`JOIN faculty f ON f.id = m.idfaculty`).
+		Where(`class.class_code = ? AND class.status <> 0 AND upper(f.faculty_code) = 'CT' AND class.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`, classCode).
 		Limit(1).
 		Scan(&classID).Error; err != nil {
 		return err
@@ -638,7 +709,10 @@ func syncManagerAccountPosition(db *gorm.DB, userID int64, position string) erro
 }
 
 func (r *managerRepository) DeleteAccount(ctx context.Context, id int64) error {
-	result := r.db.WithContext(ctx).Exec(`UPDATE "User" SET status = 0 WHERE id = ? AND id <> 1`, id)
+	result := r.db.WithContext(ctx).Exec(
+		`UPDATE "User" u SET status = 0 WHERE u.id = ? AND lower(u.email) NOT IN ('2312610@dlu.edu.vn', 'hieunt@dlu.edu.vn') AND `+managerAccountScopePredicate,
+		id,
+	)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -688,6 +762,9 @@ func splitUserName(name string) (string, string) {
 }
 
 func (r *managerRepository) UpsertClass(ctx context.Context, oldCode string, class dto.ManagerClassMutation) error {
+	if !managerClassCodePattern.MatchString(class.Code) {
+		return errors.New("mã lớp không thuộc phạm vi quản lý CNTT")
+	}
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Exec(`LOCK TABLE class, major, school_year, class_year IN EXCLUSIVE MODE`).Error; err != nil {
 			return err
@@ -698,7 +775,7 @@ func (r *managerRepository) UpsertClass(ctx context.Context, oldCode string, cla
 			var id int64
 			err := tx.Table(`faculty`).
 				Select(`id`).
-				Where(`name = ? OR faculty_code = ?`, class.Faculty, class.Faculty).
+				Where(`upper(faculty_code) = 'CT' AND (name = ? OR faculty_code = ?)`, class.Faculty, class.Faculty).
 				Order(`id ASC`).
 				Limit(1).
 				Scan(&id).Error
@@ -719,8 +796,10 @@ func (r *managerRepository) UpsertClass(ctx context.Context, oldCode string, cla
 				MajorID *int64 `gorm:"column:idmajor"`
 			}
 			if err := tx.Table(`class`).
-				Select(`id, idmajor`).
-				Where(`class_code = ?`, oldCode).
+				Select(`class.id, class.idmajor`).
+				Joins(`JOIN major existing_m ON existing_m.id = class.idmajor`).
+				Joins(`JOIN faculty existing_f ON existing_f.id = existing_m.idfaculty`).
+				Where(`class_code = ? AND upper(existing_f.faculty_code) = 'CT' AND class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`, oldCode).
 				Take(&existingClass).Error; err != nil {
 				return err
 			}
@@ -728,7 +807,10 @@ func (r *managerRepository) UpsertClass(ctx context.Context, oldCode string, cla
 			existingMajorID = existingClass.MajorID
 		} else {
 			var existingID int64
-			if err := tx.Table(`class`).Select(`id`).Where(`class_code = ?`, class.Code).Scan(&existingID).Error; err != nil {
+			if err := tx.Table(`class`).
+				Select(`id`).
+				Where(`class_code = ?`, class.Code).
+				Scan(&existingID).Error; err != nil {
 				return err
 			}
 			if existingID != 0 {
@@ -841,9 +923,17 @@ func (r *managerRepository) UpsertClass(ctx context.Context, oldCode string, cla
 }
 
 func (r *managerRepository) DeleteClass(ctx context.Context, code string) error {
+	if !managerClassCodePattern.MatchString(code) {
+		return gorm.ErrRecordNotFound
+	}
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var classID int64
-		if err := tx.Table(`class`).Select(`id`).Where(`class_code = ?`, code).Scan(&classID).Error; err != nil {
+		if err := tx.Table(`class c`).
+			Select(`c.id`).
+			Joins(`JOIN major m ON m.id = c.idmajor`).
+			Joins(`JOIN faculty f ON f.id = m.idfaculty`).
+			Where(`c.class_code = ? AND upper(f.faculty_code) = 'CT' AND c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`, code).
+			Scan(&classID).Error; err != nil {
 			return err
 		}
 		if classID == 0 {
@@ -864,13 +954,21 @@ func (r *managerRepository) DeleteClass(ctx context.Context, code string) error 
 }
 
 func (r *managerRepository) UpsertStudent(ctx context.Context, oldID string, student dto.ManagerStudentMutation, passwordHash string) error {
+	if !managerClassCodePattern.MatchString(student.ClassCode) {
+		return errors.New("lớp không thuộc phạm vi quản lý CNTT")
+	}
 	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		if err := tx.Exec(`LOCK TABLE "User", student IN EXCLUSIVE MODE`).Error; err != nil {
 			return err
 		}
 
 		var classID int64
-		if err := tx.Table(`class`).Select(`id`).Where(`class_code = ?`, student.ClassCode).Scan(&classID).Error; err != nil {
+		if err := tx.Table(`class c`).
+			Select(`c.id`).
+			Joins(`JOIN major m ON m.id = c.idmajor`).
+			Joins(`JOIN faculty f ON f.id = m.idfaculty`).
+			Where(`c.class_code = ? AND upper(f.faculty_code) = 'CT' AND c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`, student.ClassCode).
+			Scan(&classID).Error; err != nil {
 			return err
 		}
 		if classID == 0 {
@@ -885,8 +983,11 @@ func (r *managerRepository) UpsertStudent(ctx context.Context, oldID string, stu
 				UserID *int64 `gorm:"column:iduser"`
 			}
 			err := tx.Table(`student`).
-				Select(`id, iduser`).
-				Where(`student_code = ?`, oldID).
+				Select(`student.id, student.iduser`).
+				Joins(`JOIN class c ON c.id = student.idclass`).
+				Joins(`JOIN major m ON m.id = c.idmajor`).
+				Joins(`JOIN faculty f ON f.id = m.idfaculty`).
+				Where(`student_code = ? AND upper(f.faculty_code) = 'CT' AND c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'`, oldID).
 				Take(&existing).Error
 			if err != nil {
 				return err
@@ -1041,7 +1142,12 @@ func (r *managerRepository) DeleteStudent(ctx context.Context, id string) error 
 			UPDATE "User" u
 			SET status = 0
 			FROM student s
+			JOIN class c ON c.id = s.idclass
+			JOIN major m ON m.id = c.idmajor
+			JOIN faculty f ON f.id = m.idfaculty
 			WHERE s.student_code = ? AND s.iduser = u.id
+				AND upper(f.faculty_code) = 'CT'
+				AND c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'
 		`, id)
 		if result.Error != nil {
 			return result.Error
@@ -1056,7 +1162,15 @@ func (r *managerRepository) DeleteStudent(ctx context.Context, id string) error 
 func (r *managerRepository) UpdateStudentStatus(ctx context.Context, id, status string) error {
 	result := r.db.WithContext(ctx).
 		Table(`student`).
-		Where(`student_code = ?`, id).
+		Where(`student_code = ? AND EXISTS (
+			SELECT 1
+			FROM class c
+			JOIN major m ON m.id = c.idmajor
+			JOIN faculty f ON f.id = m.idfaculty
+			WHERE c.id = student.idclass
+				AND upper(f.faculty_code) = 'CT'
+				AND c.class_code ~ '^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$'
+		)`, id).
 		Update(`academic_status`, status)
 	if result.Error != nil {
 		return result.Error

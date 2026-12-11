@@ -462,25 +462,6 @@
   border-radius: 10px;
   font-size: 13px;
 }
-.manager-score-state {
-  padding: 42px 24px;
-  color: var(--manager-muted);
-  text-align: center;
-}
-.manager-score-table-wrap {
-  max-height: 58vh;
-  overflow: auto;
-  margin: 0 20px;
-  border: 1px solid var(--manager-border);
-  border-radius: 10px;
-}
-.manager-score-table {
-  min-width: 940px;
-}
-.manager-score-table td,
-.manager-score-table th {
-  padding: 10px 12px;
-}
 .manager-orange-text {
   color: #d66e42 !important;
 }
