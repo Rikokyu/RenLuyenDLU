@@ -132,9 +132,76 @@
   grid-column: span 2;
 }
 
+.dashboard-grid--teacher > :nth-child(5),
 .dashboard-grid--teacher > :nth-child(6),
 .dashboard-grid--teacher > :nth-child(7) {
+  align-self: stretch;
+}
+
+.dashboard-grid--teacher > :nth-child(5) {
+  grid-column: 1;
+  grid-row: 3;
+}
+
+.dashboard-grid--teacher > :nth-child(6) {
+  grid-column: 2;
+  grid-row: 3;
+}
+
+.dashboard-grid--teacher > :nth-child(7) {
+  grid-column: 3;
+  grid-row: 3;
+}
+
+.dashboard-grid--teacher > .dashboard-panel--class-single {
+  grid-column: span 1;
   align-self: start;
+}
+
+.dashboard-grid--teacher > .dashboard-panel--teacher-popular {
+  grid-column: span 2;
+}
+
+@media (min-width: 1201px) {
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > :nth-child(1) {
+    grid-column: 1 / span 4;
+    grid-row: 1 / span 2;
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > :nth-child(2) {
+    grid-column: 5 / span 2;
+    grid-row: 1;
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > .dashboard-panel--class-single {
+    grid-column: 5 / span 2;
+    grid-row: 2;
+    align-self: stretch;
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > .dashboard-panel--teacher-popular {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > :nth-child(5) {
+    grid-column: 1 / span 2;
+    grid-row: 4;
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > :nth-child(6) {
+    grid-column: 3 / span 2;
+    grid-row: 4;
+  }
+
+  .dashboard-grid--teacher.dashboard-grid--teacher-homeroom > :nth-child(7) {
+    grid-column: 5 / span 2;
+    grid-row: 4;
+  }
 }
 
 .dashboard-panel {
@@ -144,6 +211,17 @@
   border-radius: 14px;
   background: var(--popover-bg);
   box-shadow: 0 2px 8px color-mix(in srgb, var(--text) 5%, transparent);
+}
+
+.dashboard-panel--feed {
+  display: flex;
+  min-height: 390px;
+  flex-direction: column;
+}
+
+.dashboard-panel--feed > .dashboard-panel-link {
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .dashboard-panel header {
@@ -699,6 +777,36 @@
   gap: 14px;
 }
 
+.dashboard-personal-grid > :first-child {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+.dashboard-personal-side {
+  display: grid;
+  min-width: 0;
+  min-height: 0;
+  grid-column: 2;
+  grid-row: 1;
+  grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.dashboard-panel--personal-feed {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.dashboard-panel--personal-feed > .dashboard-panel-link {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.dashboard-personal-side .dashboard-personal-history {
+  flex: 1 1 auto;
+}
+
 .dashboard-event-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -903,8 +1011,14 @@
   }
 
   .dashboard-grid--teacher > :first-child,
-  .dashboard-grid--teacher > :nth-child(3) {
+  .dashboard-grid--teacher > :nth-child(3),
+  .dashboard-grid--teacher > .dashboard-panel--class-single,
+  .dashboard-grid--teacher > .dashboard-panel--teacher-popular,
+  .dashboard-grid--teacher > :nth-child(5),
+  .dashboard-grid--teacher > :nth-child(6),
+  .dashboard-grid--teacher > :nth-child(7) {
     grid-column: auto;
+    grid-row: auto;
   }
 
   .dashboard-grid--teacher > :nth-child(5) .dashboard-announcement-grid {
@@ -916,6 +1030,16 @@
   .dashboard-grid--teacher,
   .dashboard-personal-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .dashboard-personal-grid > :first-child,
+  .dashboard-personal-side {
+    grid-column: auto;
+    grid-row: auto;
+  }
+
+  .dashboard-personal-side {
+    grid-template-rows: auto;
   }
 }
 

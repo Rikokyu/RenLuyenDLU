@@ -2,7 +2,7 @@ package app
 
 import "gorm.io/gorm"
 
-// MigrateEvidenceUploads preserves existing evidence IDs and initializes the sequence once.
+// MigrateEvidenceUploads preserves existing evidence IDs and keeps the sequence ahead of stored rows.
 // The transaction lock also serializes migrations from multiple backend instances.
 func MigrateEvidenceUploads(db *gorm.DB) error {
 	return db.Transaction(func(tx *gorm.DB) error {
@@ -33,12 +33,13 @@ func MigrateEvidenceUploads(db *gorm.DB) error {
 			return err
 		}
 		if count > 0 {
-			return migrateEvidenceObjectStorage(tx)
+			if err := migrateEvidenceObjectStorage(tx); err != nil {
+				return err
+			}
+			return synchronizeEvidenceIDSequence(tx)
 		}
 		statements = []string{
-			`LOCK TABLE evidence IN ACCESS EXCLUSIVE MODE`,
 			`CREATE SEQUENCE IF NOT EXISTS evidence_id_seq`,
-			`SELECT setval('evidence_id_seq', GREATEST(COALESCE((SELECT MAX(id) FROM evidence), 0), (SELECT last_value FROM evidence_id_seq), 1), true)`,
 			`ALTER TABLE evidence ALTER COLUMN id SET DEFAULT nextval('evidence_id_seq')`,
 			`ALTER SEQUENCE evidence_id_seq OWNED BY evidence.id`,
 			`CREATE TABLE evidence_upload (
@@ -58,8 +59,28 @@ func MigrateEvidenceUploads(db *gorm.DB) error {
 				return err
 			}
 		}
-		return migrateEvidenceObjectStorage(tx)
+		if err := migrateEvidenceObjectStorage(tx); err != nil {
+			return err
+		}
+		return synchronizeEvidenceIDSequence(tx)
 	})
+}
+
+func synchronizeEvidenceIDSequence(tx *gorm.DB) error {
+	if err := tx.Exec(`LOCK TABLE evidence IN ACCESS EXCLUSIVE MODE`).Error; err != nil {
+		return err
+	}
+	return tx.Exec(`
+		SELECT setval(
+			'evidence_id_seq',
+			GREATEST(
+				COALESCE((SELECT MAX(id) FROM evidence), 0),
+				(SELECT last_value FROM evidence_id_seq),
+				1
+			),
+			true
+		)
+	`).Error
 }
 
 func migrateEvidenceObjectStorage(tx *gorm.DB) error {

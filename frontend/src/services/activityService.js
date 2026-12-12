@@ -48,16 +48,16 @@ export async function uploadActivityImage(id, file) {
   return response.data;
 }
 
-export async function uploadActivityAttachments(id, files, periodIndex) {
-  if (!Number.isInteger(periodIndex) || periodIndex < 0) {
-    throw new Error("Không xác định được đợt để tải tệp lên.");
+export async function uploadActivityAttachments(id, files, periodId) {
+  if (!Number.isInteger(Number(periodId)) || Number(periodId) <= 0) {
+    throw new Error("Không xác định được đợt hoạt động đã lưu để tải tệp lên.");
   }
   const form = new FormData();
   files.forEach((file) => form.append("files", file));
   const response = await apiClient.post(
     `${API_BASE_URL}/activities/${encodeURIComponent(id)}/attachments`,
     form,
-    { params: { period_index: periodIndex } },
+    { params: { period_id: Number(periodId) } },
   );
   return Array.isArray(response.data?.data) ? response.data.data : [];
 }

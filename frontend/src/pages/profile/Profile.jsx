@@ -77,17 +77,6 @@ export default function Profile() {
           </div>
         </div>
 
-        {isStudent && (
-          <div className="profile-score" aria-label="Điểm rèn luyện">
-            <span className="profile-score__label">Điểm rèn luyện hiện tại</span>
-            <strong>
-              {profile.trainingScore}
-              <small>/100</small>
-            </strong>
-            <span className="profile-score__rank">{profile.trainingRank}</span>
-          </div>
-        )}
-
         <div className="profile-actions">
           <Link className="profile-button profile-button--blue" to="/activities">
             <span aria-hidden="true">＋</span>

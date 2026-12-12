@@ -12,22 +12,23 @@ type ActivityQuery struct {
 }
 
 type ActivityMutation struct {
-	ActivityCode      string                   `json:"activityCode"`
-	Title             string                   `json:"title" binding:"required"`
-	ActivityCategory  string                   `json:"activityCategory" binding:"required"`
-	ParticipationType string                   `json:"participationType" binding:"required"`
-	SchoolYearID      int64                    `json:"schoolYearId" binding:"required,gt=0"`
-	TimeBegin         time.Time                `json:"timeBegin" binding:"required"`
-	TimeEnd           time.Time                `json:"timeEnd" binding:"required"`
-	Slot              int                      `json:"slot" binding:"required,gt=0"`
-	Detail            string                   `json:"detail"`
-	Score             int                      `json:"score" binding:"gte=0"`
-	Location          string                   `json:"location"`
-	IsDraft           *bool                    `json:"isDraft"`
-	RequiresApproval  *bool                    `json:"requiresApproval"`
-	Periods           []ActivityPeriodMutation `json:"periods"`
-	UserID            int64                    `json:"-"`
-	AddressDetailID   *int64                   `json:"addressDetailId"`
+	ActivityCode               string                   `json:"activityCode"`
+	Title                      string                   `json:"title" binding:"required"`
+	ActivityCategory           string                   `json:"activityCategory" binding:"required"`
+	ParticipationType          string                   `json:"participationType" binding:"required"`
+	SchoolYearID               int64                    `json:"schoolYearId" binding:"required,gt=0"`
+	TimeBegin                  time.Time                `json:"timeBegin" binding:"required"`
+	TimeEnd                    time.Time                `json:"timeEnd" binding:"required"`
+	Slot                       int                      `json:"slot" binding:"required,gt=0"`
+	Detail                     string                   `json:"detail"`
+	Score                      int                      `json:"score" binding:"gte=0"`
+	Location                   string                   `json:"location"`
+	IsDraft                    *bool                    `json:"isDraft"`
+	RequiresApproval           *bool                    `json:"requiresApproval"`
+	AllowClassEvidenceApproval *bool                    `json:"allowClassEvidenceApproval"`
+	Periods                    []ActivityPeriodMutation `json:"periods"`
+	UserID                     int64                    `json:"-"`
+	AddressDetailID            *int64                   `json:"addressDetailId"`
 }
 
 type ActivitySemester struct {
@@ -83,25 +84,26 @@ type ActivityAttachment struct {
 }
 
 type ActivityListItem struct {
-	ID                int64            `json:"id"`
-	ActivityCode      string           `json:"activityCode"`
-	Title             string           `json:"title"`
-	Organizer         string           `json:"organizer"`
-	ActivityCategory  string           `json:"activityCategory" gorm:"column:activity_category"`
-	ParticipationType string           `json:"participationType" gorm:"column:participation_type"`
-	SchoolYearID      *int64           `json:"schoolYearId" gorm:"column:school_year_id"`
-	TimeBegin         time.Time        `json:"timeBegin"`
-	TimeEnd           time.Time        `json:"timeEnd"`
-	Slot              int              `json:"slot"`
-	RegisteredCount   int64            `json:"registeredCount"`
-	Score             int              `json:"score"`
-	Status            int              `json:"status"`
-	Detail            string           `json:"detail"`
-	Location          string           `json:"location"`
-	UserID            int64            `json:"userId"`
-	IsDraft           bool             `json:"isDraft"`
-	RequiresApproval  bool             `json:"requiresApproval"`
-	Periods           []ActivityPeriod `json:"periods" gorm:"-"`
+	ID                         int64            `json:"id"`
+	ActivityCode               string           `json:"activityCode"`
+	Title                      string           `json:"title"`
+	Organizer                  string           `json:"organizer"`
+	ActivityCategory           string           `json:"activityCategory" gorm:"column:activity_category"`
+	ParticipationType          string           `json:"participationType" gorm:"column:participation_type"`
+	SchoolYearID               *int64           `json:"schoolYearId" gorm:"column:school_year_id"`
+	TimeBegin                  time.Time        `json:"timeBegin"`
+	TimeEnd                    time.Time        `json:"timeEnd"`
+	Slot                       int              `json:"slot"`
+	RegisteredCount            int64            `json:"registeredCount"`
+	Score                      int              `json:"score"`
+	Status                     int              `json:"status"`
+	Detail                     string           `json:"detail"`
+	Location                   string           `json:"location"`
+	UserID                     int64            `json:"userId"`
+	IsDraft                    bool             `json:"isDraft"`
+	RequiresApproval           bool             `json:"requiresApproval"`
+	AllowClassEvidenceApproval bool             `json:"allowClassEvidenceApproval" gorm:"column:allow_class_evidence_approval"`
+	Periods                    []ActivityPeriod `json:"periods" gorm:"-"`
 }
 
 type ActivityRegistrationResult struct {

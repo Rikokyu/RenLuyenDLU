@@ -7,6 +7,7 @@ func MigrateActivityWorkflow(db *gorm.DB) error {
 		`ALTER TABLE activity
 			ADD COLUMN IF NOT EXISTS is_draft BOOLEAN NOT NULL DEFAULT FALSE,
 			ADD COLUMN IF NOT EXISTS requires_registration_approval BOOLEAN NOT NULL DEFAULT FALSE,
+			ADD COLUMN IF NOT EXISTS allow_class_evidence_approval BOOLEAN NOT NULL DEFAULT FALSE,
 			ADD COLUMN IF NOT EXISTS activity_category TEXT,
 			ADD COLUMN IF NOT EXISTS participation_type TEXT NOT NULL DEFAULT 'Tự nguyện',
 			ADD COLUMN IF NOT EXISTS school_year_id BIGINT REFERENCES school_year(id)`,

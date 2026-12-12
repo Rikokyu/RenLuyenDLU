@@ -1,6 +1,10 @@
 package routes
 
 import (
+	"net/http"
+	"strconv"
+	"time"
+
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 	"renluyen-dlu-backend/internal/config"
@@ -53,6 +57,11 @@ func SetupRoutes(
 		authMiddleware := middleware.RequireAuth(authService, db)
 		MapAuthRoutes(v1, authService, authMiddleware)
 		MapActivityRoutes(v1, db, authMiddleware, activityImages, objectStorage)
+		notificationRoutes := v1.Group("/notifications")
+		notificationRoutes.Use(authMiddleware)
+		notificationRoutes.GET("", listNotifications(db))
+		notificationRoutes.PUT("/read-all", markAllNotificationsRead(db))
+		notificationRoutes.PUT("/:id/read", markNotificationRead(db))
 		v1.GET("/student-evidences", authMiddleware, handler.StudentEvidenceList(db))
 		v1.GET("/student-evidences/activities", authMiddleware, handler.StudentEvidenceActivities(db))
 		v1.POST("/student-evidences", authMiddleware, handler.StudentEvidenceCreate(db, objectStorage))
@@ -88,4 +97,69 @@ func SetupRoutes(
 		evidenceRoutes.GET("/evidences/:id/file", handler.ManagerEvidenceFile(db, objectStorage))
 	}
 	MapSwaggerRoutes(r)
+}
+
+type notificationResponse struct {
+	ID                int64      `json:"id" gorm:"column:id"`
+	RelatedActivityID int64      `json:"relatedActivityId" gorm:"column:related_activity_id"`
+	Title             string     `json:"title" gorm:"column:title"`
+	Message           string     `json:"message" gorm:"column:message"`
+	TargetURL         string     `json:"targetUrl" gorm:"column:target_url"`
+	CreatedAt         time.Time  `json:"createdAt" gorm:"column:created_at"`
+	ReadAt            *time.Time `json:"readAt" gorm:"column:read_at"`
+}
+
+func listNotifications(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		items := make([]notificationResponse, 0)
+		if err := db.WithContext(c.Request.Context()).
+			Table("user_notification").
+			Select("id, related_activity_id, title, message, target_url, created_at, read_at").
+			Where("user_id = ?", c.GetInt64("userID")).
+			Order("created_at DESC, id DESC").
+			Limit(30).
+			Find(&items).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Không thể tải thông báo."})
+			return
+		}
+		c.JSON(http.StatusOK, gin.H{"data": items})
+	}
+}
+
+func markNotificationRead(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		id, err := strconv.ParseInt(c.Param("id"), 10, 64)
+		if err != nil || id <= 0 {
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Mã thông báo không hợp lệ."})
+			return
+		}
+		result := db.WithContext(c.Request.Context()).Exec(`
+			UPDATE user_notification
+			SET read_at = COALESCE(read_at, CURRENT_TIMESTAMP)
+			WHERE id = ? AND user_id = ?
+		`, id, c.GetInt64("userID"))
+		if result.Error != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Không thể cập nhật trạng thái thông báo."})
+			return
+		}
+		if result.RowsAffected == 0 {
+			c.JSON(http.StatusNotFound, gin.H{"message": "Không tìm thấy thông báo."})
+			return
+		}
+		c.Status(http.StatusNoContent)
+	}
+}
+
+func markAllNotificationsRead(db *gorm.DB) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		if err := db.WithContext(c.Request.Context()).Exec(`
+			UPDATE user_notification
+			SET read_at = CURRENT_TIMESTAMP
+			WHERE user_id = ? AND read_at IS NULL
+		`, c.GetInt64("userID")).Error; err != nil {
+			c.JSON(http.StatusInternalServerError, gin.H{"message": "Không thể cập nhật trạng thái thông báo."})
+			return
+		}
+		c.Status(http.StatusNoContent)
+	}
 }

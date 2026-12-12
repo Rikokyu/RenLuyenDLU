@@ -150,6 +150,32 @@ func TestCreateActivityRequiresKnownCategory(t *testing.T) {
 	}
 }
 
+func TestCreateActivityAcceptsAdditionalCategories(t *testing.T) {
+	categories := []string{
+		"Hướng nghiệp",
+		"Câu lạc bộ",
+		"Cuộc thi",
+		"Hội thảo – Tọa đàm",
+		"Thể thao",
+		"Đoàn – Hội",
+	}
+	for _, category := range categories {
+		t.Run(category, func(t *testing.T) {
+			repo := &activityRepositoryStub{manager: true}
+			svc := NewActivityService(repo)
+			input := validActivityMutation()
+			input.ActivityCategory = category
+
+			if _, err := svc.CreateActivity(context.Background(), input); err != nil {
+				t.Fatalf("CreateActivity rejected category %q: %v", category, err)
+			}
+			if !repo.createCalled {
+				t.Fatalf("CreateActivity did not persist category %q", category)
+			}
+		})
+	}
+}
+
 func TestCreateActivityRequiresKnownParticipationType(t *testing.T) {
 	repo := &activityRepositoryStub{manager: true}
 	svc := NewActivityService(repo)

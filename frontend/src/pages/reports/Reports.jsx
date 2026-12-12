@@ -19,21 +19,52 @@ function ReportTable({ headers, rows }) {
 }
 
 function ReportCharts({ months, statuses }) {
+  const [activeMonth, setActiveMonth] = useState(null);
   const largestMonth = Math.max(1, ...months.map(({ submitted }) => submitted));
   const total = statuses.reduce((sum, row) => sum + row.total, 0);
   return <div className="report-split">
     <section className="report-panel">
       <h2>Minh chứng theo tháng</h2>
       {months.length ? <div className="report-trend">
-        {months.map(({ month, submitted, approved }) => <div className="report-month" key={month}>
-          <div className="report-bars" role="img"
+        {months.map(({ month, submitted, approved }, index) => <div
+          className="report-month"
+          key={month}
+          onMouseEnter={() => setActiveMonth(index)}
+          onMouseLeave={() => setActiveMonth(null)}
+          onFocusCapture={() => setActiveMonth(index)}
+          onBlurCapture={(event) => {
+            if (!event.currentTarget.contains(event.relatedTarget)) setActiveMonth(null);
+          }}
+        >
+          <div className="report-bars" role="group"
             aria-label={reportDate(month) + ": " + submitted + " đã nộp, " + approved + " đã duyệt"}
             title={submitted + " đã nộp · " + approved + " đã duyệt"}>
-            <span style={{ height: (100 * submitted / largestMonth) + "%" }} />
-            <span style={{ height: (100 * approved / largestMonth) + "%" }} />
+            <span
+              tabIndex="0"
+              aria-label={`${reportDate(month)}: ${format(submitted)} minh chứng đã nộp`}
+              title={`${reportDate(month)} · Đã nộp: ${format(submitted)} minh chứng`}
+              style={{ height: (100 * submitted / largestMonth) + "%" }}
+            />
+            <span
+              tabIndex="0"
+              aria-label={`${reportDate(month)}: ${format(approved)} minh chứng đã duyệt`}
+              title={`${reportDate(month)} · Đã duyệt: ${format(approved)} minh chứng`}
+              style={{ height: (100 * approved / largestMonth) + "%" }}
+            />
           </div>
           <small>{reportDate(month)}</small>
         </div>)}
+        {activeMonth !== null && months[activeMonth] && (
+          <div
+            className="report-chart-tooltip"
+            role="status"
+            style={{ left: `${((activeMonth + 0.5) / months.length) * 100}%` }}
+          >
+            <strong>{reportDate(months[activeMonth].month)}</strong>
+            <span className="report-chart-tooltip__submitted">Đã nộp: {format(months[activeMonth].submitted)}</span>
+            <span className="report-chart-tooltip__approved">Đã duyệt: {format(months[activeMonth].approved)}</span>
+          </div>
+        )}
       </div> : <p>Chưa có minh chứng nộp trong kỳ.</p>}
       <div className="report-legend"><span>Đã nộp</span><span>Đã duyệt</span></div>
     </section>
@@ -42,8 +73,14 @@ function ReportCharts({ months, statuses }) {
       <div className="report-status-list">
         {reportStatuses.filter(({ code }) => code !== -2 || statuses.some((row) => row.status === code)).map(({ code, label }) => {
           const count = statuses.find((row) => row.status === code)?.total || 0;
+          const share = total ? (100 * count / total) : 0;
           return <div className="report-status-line" key={code}>
-            <span>{label}</span><div aria-hidden="true"><span style={{ width: (100 * count / (total || 1)) + "%" }} /></div>
+            <span>{label}</span><div
+              aria-label={`${label}: ${format(count)} hồ sơ (${format(share)}%)`}
+              role="img"
+              tabIndex="0"
+              title={`${label}: ${format(count)} hồ sơ (${format(share)}%)`}
+            ><span aria-hidden="true" style={{ width: (100 * count / (total || 1)) + "%" }} /></div>
             <strong>{format(count)}</strong>
           </div>;
         })}

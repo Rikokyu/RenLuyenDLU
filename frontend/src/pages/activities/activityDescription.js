@@ -1,7 +1,14 @@
 const allowedTags = new Set(["A", "B", "BR", "DIV", "EM", "I", "LI", "OL", "P", "STRONG", "U", "UL"]);
 
 export function sanitizeActivityHtml(value = "") {
-  const documentValue = new DOMParser().parseFromString(String(value), "text/html");
+  let documentValue = new DOMParser().parseFromString(String(value), "text/html");
+  const parsedText = documentValue.body.textContent || "";
+  if (
+    documentValue.body.childElementCount === 0 &&
+    /<\/?(?:a|b|br|div|em|i|li|ol|p|strong|u|ul)\b/i.test(parsedText)
+  ) {
+    documentValue = new DOMParser().parseFromString(parsedText, "text/html");
+  }
   sanitizeChildren(documentValue.body);
   return documentValue.body.innerHTML;
 }

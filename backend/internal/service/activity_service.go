@@ -219,10 +219,16 @@ func validateActivityMutation(input *dto.ActivityMutation, requireActivityCode b
 	input.ParticipationType = strings.TrimSpace(input.ParticipationType)
 	input.Location = strings.TrimSpace(input.Location)
 	validCategories := map[string]struct{}{
-		"Tình nguyện":    {},
-		"Học thuật":      {},
-		"Văn – Thể – Mỹ": {},
-		"Kỹ năng":        {},
+		"Tình nguyện":        {},
+		"Học thuật":          {},
+		"Văn – Thể – Mỹ":     {},
+		"Kỹ năng":            {},
+		"Hướng nghiệp":       {},
+		"Câu lạc bộ":         {},
+		"Cuộc thi":           {},
+		"Hội thảo – Tọa đàm": {},
+		"Thể thao":           {},
+		"Đoàn – Hội":         {},
 	}
 	if _, valid := validCategories[input.ActivityCategory]; !valid {
 		return ErrActivityCategoryInvalid

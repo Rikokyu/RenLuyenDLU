@@ -1,12 +1,19 @@
 package repository
 
 import (
+	"context"
+	"os"
+	"reflect"
+	"sort"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
 
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"renluyen-dlu-backend/internal/app"
+	"renluyen-dlu-backend/internal/dto"
 )
 
 func TestActivityPeriodInsertOmitsComputedRegistrationCount(t *testing.T) {
@@ -35,5 +42,138 @@ func TestActivityPeriodInsertOmitsComputedRegistrationCount(t *testing.T) {
 	}
 	if strings.Contains(result.Statement.SQL.String(), "registered_count") {
 		t.Fatalf("activity period insert included computed column: %s", result.Statement.SQL.String())
+	}
+}
+
+func TestListActivitySemestersExcludesClassCohorts(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set TEST_DATABASE_URL to run PostgreSQL integration tests")
+	}
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx := db.Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+
+	if err := tx.Exec(`CREATE TEMP TABLE school_year (id BIGINT, year TEXT, semester INTEGER) ON COMMIT DROP`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`
+		INSERT INTO school_year (id, year, semester) VALUES
+			(1, '2026-2027', 1),
+			(2, '46', 1),
+			(3, '2026-2028', 1),
+			(4, '2026-2027', 4),
+			(5, '2026-2027', 2)
+	`).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	semesters, err := NewActivityRepository(tx).ListActivitySemesters(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := []dto.ActivitySemester{
+		{ID: 5, Year: "2026-2027", Semester: 2},
+		{ID: 1, Year: "2026-2027", Semester: 1},
+	}
+	if !reflect.DeepEqual(semesters, want) {
+		t.Fatalf("ListActivitySemesters() = %+v, want %+v", semesters, want)
+	}
+}
+
+func TestNotifyActivityPublishedTargetsAllocatedClassesOnce(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set TEST_DATABASE_URL to run PostgreSQL integration tests")
+	}
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx := db.Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+	if err := app.MigrateNotifications(tx); err != nil {
+		t.Fatal(err)
+	}
+
+	var activity struct {
+		ID     int64
+		UserID int64 `gorm:"column:user_id"`
+	}
+	err = tx.Table("activity a").
+		Select("a.id, a.iduser AS user_id").
+		Joins("JOIN activity_period ap ON ap.activity_id = a.id").
+		Joins("JOIN activity_period_class_allocation pca ON pca.period_id = ap.id").
+		Where("COALESCE(a.is_draft, FALSE) = FALSE AND COALESCE(a.status, 0) <> 0").
+		Order("a.id").
+		Take(&activity).Error
+	if err != nil {
+		t.Skipf("no published class-allocated activity available: %v", err)
+	}
+
+	var expected []int64
+	err = tx.Raw(`
+		WITH allocated_classes AS (
+			SELECT DISTINCT pca.class_id
+			FROM activity_period_class_allocation pca
+			JOIN activity_period ap ON ap.id = pca.period_id
+			WHERE ap.activity_id = ?
+		),
+		recipients AS (
+			SELECT DISTINCT s.iduser AS user_id
+			FROM student s
+			JOIN "User" u ON u.id = s.iduser
+			JOIN allocated_classes ac ON ac.class_id = s.idclass
+			WHERE COALESCE(u.status, 1) <> 0 AND COALESCE(s.is_in_class, TRUE)
+			UNION
+			SELECT DISTINCT l.iduser AS user_id
+			FROM lecturer l
+			JOIN class c ON c.idlecturer = l.id
+			JOIN "User" u ON u.id = l.iduser
+			JOIN allocated_classes ac ON ac.class_id = c.id
+			WHERE COALESCE(u.status, 1) <> 0
+		)
+		SELECT user_id FROM recipients WHERE user_id <> ? ORDER BY user_id
+	`, activity.ID, activity.UserID).Scan(&expected).Error
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(expected) == 0 {
+		t.Skip("selected activity has no active class recipients")
+	}
+
+	if err := notifyActivityPublished(tx, activity.ID, activity.UserID); err != nil {
+		t.Fatal(err)
+	}
+	eventKey := "activity-published:" + strconv.FormatInt(activity.ID, 10)
+	var actual []int64
+	if err := tx.Table("user_notification").
+		Where("event_key = ?", eventKey).
+		Order("user_id").
+		Pluck("user_id", &actual).Error; err != nil {
+		t.Fatal(err)
+	}
+	sort.Slice(actual, func(i, j int) bool { return actual[i] < actual[j] })
+	if !reflect.DeepEqual(actual, expected) {
+		t.Fatalf("notification recipients differ from allocated classes: got %d recipients, want %d", len(actual), len(expected))
+	}
+	if err := notifyActivityPublished(tx, activity.ID, activity.UserID); err != nil {
+		t.Fatal(err)
+	}
+	var duplicateCount int64
+	if err := tx.Table("user_notification").Where("event_key = ?", eventKey).Count(&duplicateCount).Error; err != nil {
+		t.Fatal(err)
+	}
+	if duplicateCount != int64(len(expected)) {
+		t.Fatalf("repeated publish created duplicate notifications: got %d, want %d", duplicateCount, len(expected))
 	}
 }

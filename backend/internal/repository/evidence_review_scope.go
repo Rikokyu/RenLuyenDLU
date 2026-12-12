@@ -43,5 +43,10 @@ func RestrictEvidenceReview(db *gorm.DB, evidenceTable string) *gorm.DB {
 	registrations := db.Session(&gorm.Session{NewDB: true}).Table("activity_registration ar").
 		Select("ar.id").Joins("JOIN student s ON s.id = ar.idstudent").
 		Where("s.idclass IN ?", classIDs)
-	return db.Where(evidenceTable+".idacregis IN (?)", registrations)
+	activitiesWithClassReview := db.Session(&gorm.Session{NewDB: true}).Table("activity_registration review_ar").
+		Select("review_ar.id").
+		Joins("JOIN activity review_activity ON review_activity.id = review_ar.idactivity").
+		Where("COALESCE(review_activity.allow_class_evidence_approval, FALSE)")
+	return db.Where(evidenceTable+".idacregis IN (?)", registrations).
+		Where(evidenceTable+".idacregis IN (?)", activitiesWithClassReview)
 }

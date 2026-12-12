@@ -8,8 +8,10 @@
   --review-selection: light-dark(#e7f7ee, #213a31);
   --review-accent: var(--accent-orange);
   container-type: inline-size;
-  max-width: 1280px;
-  min-height: 0;
+  width: 100%;
+  max-width: none;
+  min-height: 100%;
+  margin-inline: 0;
   padding: 16px clamp(10px, 2vw, 20px) 20px;
   background: transparent;
   color: var(--text);
@@ -31,7 +33,7 @@
 }
 
 .evidence-workspace.evidence-class-review {
-  max-width: 1520px;
+  max-width: none;
   padding-block-start: 8px;
 }
 
@@ -340,6 +342,26 @@
 .evidence-admin-detail-body h3 {
   margin-bottom: 6px;
   font-size: 14px;
+}
+
+.evidence-admin-activity-description {
+  color: var(--text);
+  line-height: 1.55;
+}
+
+.evidence-admin-activity-description p {
+  margin: 0 0 8px;
+}
+
+.evidence-admin-activity-description ul,
+.evidence-admin-activity-description ol {
+  margin: 6px 0;
+  padding-inline-start: 24px;
+}
+
+.evidence-admin-activity-description li {
+  display: list-item;
+  padding-inline-start: 2px;
 }
 
 .evidence-admin-fields {

@@ -8,6 +8,7 @@ import {
   getActivities,
 } from "../../services/activityService";
 import { getActivityFallbackImage } from "../dashboard/activityArtwork";
+import { sanitizeActivityHtml } from "./activityDescription";
 import "./ActivityList.css";
 
 const statusOptions = [
@@ -25,7 +26,18 @@ const activityManagerRoles = [
   "HOMEROOM_TEACHER",
 ];
 const activityManagerAllRoles = ["ADMIN", "STUDENT_AFFAIRS_ASSISTANT"];
-const activityCategories = ["Tình nguyện", "Học thuật", "Văn – Thể – Mỹ", "Kỹ năng"];
+const activityCategories = [
+  "Tình nguyện",
+  "Học thuật",
+  "Văn – Thể – Mỹ",
+  "Kỹ năng",
+  "Hướng nghiệp",
+  "Câu lạc bộ",
+  "Cuộc thi",
+  "Hội thảo – Tọa đàm",
+  "Thể thao",
+  "Đoàn – Hội",
+];
 
 export default function ActivityList() {
   const user = useCurrentUser();
@@ -273,6 +285,7 @@ export default function ActivityList() {
                 <tr><td className="activities-table-message" colSpan="7">Đang tải hoạt động...</td></tr>
               ) : filteredActivities.map((activity) => {
                 const activityStatus = getActivityStatus(activity);
+                const description = getDescriptionPreview(activity.detail);
                 return (
                   <tr
                     key={activity.id}
@@ -296,7 +309,10 @@ export default function ActivityList() {
                     </td>
                     <td>
                       <Link className="activity-name" to={`/activities/${activity.id}`}>{activity.title}</Link>
-                      <span className="activity-subtext">{getDescriptionPreview(activity.detail)}</span>
+                      <span className="activity-subtext activity-description-preview">{description}</span>
+                      {description.length > 100 && (
+                        <Link className="activity-description-more" to={`/activities/${activity.id}`}>Xem thêm</Link>
+                      )}
                     </td>
                     <td><span className="activity-category-pill">{activity.activityCategory || "Chưa có loại hoạt động"}</span></td>
                     <td>
@@ -368,6 +384,7 @@ export default function ActivityList() {
             <p className="activities-empty">Đang tải hoạt động...</p>
           ) : filteredActivities.map((activity) => {
             const activityStatus = getActivityStatus(activity);
+            const description = getDescriptionPreview(activity.detail);
             return (
               <article
                 className="activity-card"
@@ -397,7 +414,10 @@ export default function ActivityList() {
                 </div>
                 <div className="activity-card__body">
                   <h3>{activity.title}</h3>
-                  <p>{getDescriptionPreview(activity.detail)}</p>
+                  <p className="activity-card__description-preview">{description}</p>
+                  {description.length > 100 && (
+                    <Link className="activity-description-more" to={`/activities/${activity.id}`}>Xem thêm</Link>
+                  )}
                   <div className="activity-card__meta">
                     <span>{formatDate(activity.timeBegin)} – {formatDate(activity.timeEnd)}</span>
                     <span>{activity.activityCategory || "Chưa có loại hoạt động"}</span>
@@ -443,8 +463,10 @@ function getStatusFromQuery(statusParam) {
 
 function getDescriptionPreview(description) {
   if (!description) return "Chưa có mô tả";
-  const parsed = new DOMParser().parseFromString(description, "text/html");
-  return parsed.body.textContent?.trim() || "Chưa có mô tả";
+  const parsed = new DOMParser().parseFromString(sanitizeActivityHtml(description), "text/html");
+  return (parsed.body.innerText || parsed.body.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim() || "Chưa có mô tả";
 }
 
 function getActivityStatus(activity) {

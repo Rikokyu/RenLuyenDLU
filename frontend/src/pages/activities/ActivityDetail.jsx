@@ -22,6 +22,9 @@ export default function ActivityDetail() {
   const user = getCurrentUser();
   const canRegister = user?.role === "STUDENT";
   const canReviewAll = user?.role === "ADMIN" || user?.role === "STUDENT_AFFAIRS_ASSISTANT";
+  const canEditActivity = user?.role === "ADMIN" ||
+    user?.role === "STUDENT_AFFAIRS_ASSISTANT" ||
+    (user?.role === "HOMEROOM_TEACHER" && Number(user.id) === Number(activity?.userId));
   const [activity, setActivity] = useState(null);
   const [imageUrl, setImageUrl] = useState("");
   const [attachments, setAttachments] = useState([]);
@@ -636,7 +639,19 @@ export default function ActivityDetail() {
             )}
           </aside>
         </div>
-        {activity.isDraft && <p className="activity-detail-draft-note">Hoạt động này đang ở trạng thái bản nháp.</p>}
+        {activity.isDraft && (
+          <div className="activity-detail-draft-note">
+            <p>Hoạt động này đang ở trạng thái bản nháp.</p>
+            {canEditActivity && (
+              <Link
+                className="activity-detail-draft-edit"
+                to={`/activities/${encodeURIComponent(id)}/edit`}
+              >
+                Chỉnh sửa bản nháp để lưu hoặc đăng hoạt động
+              </Link>
+            )}
+          </div>
+        )}
       </div>
     </section>
   );

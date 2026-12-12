@@ -54,6 +54,31 @@ const openAPIDocument = `{
         "responses": {"200": {"description": "Đổi mật khẩu thành công"}, "400": {"description": "Yêu cầu không hợp lệ"}, "401": {"description": "Mật khẩu hiện tại không đúng"}}
       }
     },
+    "/notifications": {
+      "get": {
+        "tags": ["Thông báo"],
+        "summary": "Lấy thông báo đã lưu của tài khoản hiện tại",
+        "security": [{"BearerAuth": []}],
+        "responses": {"200": {"description": "Danh sách tối đa 30 thông báo gần nhất"}, "401": {"description": "Chưa đăng nhập"}}
+      }
+    },
+    "/notifications/read-all": {
+      "put": {
+        "tags": ["Thông báo"],
+        "summary": "Đánh dấu tất cả thông báo là đã đọc",
+        "security": [{"BearerAuth": []}],
+        "responses": {"204": {"description": "Đã cập nhật"}, "401": {"description": "Chưa đăng nhập"}}
+      }
+    },
+    "/notifications/{id}/read": {
+      "put": {
+        "tags": ["Thông báo"],
+        "summary": "Đánh dấu một thông báo là đã đọc",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "responses": {"204": {"description": "Đã cập nhật"}, "400": {"description": "Mã thông báo không hợp lệ"}, "404": {"description": "Không tìm thấy thông báo"}}
+      }
+    },
     "/activities/{id}/image": {
       "get": {
         "tags": ["Hoạt động"],

@@ -16,6 +16,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"renluyen-dlu-backend/internal/app"
 	"renluyen-dlu-backend/internal/dto"
 	"renluyen-dlu-backend/internal/model"
 	"renluyen-dlu-backend/internal/repository"
@@ -42,13 +43,20 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if err := app.MigrateEvidenceUploads(db); err != nil {
+		t.Fatal(err)
+	}
 	tx := db.Begin()
 	if tx.Error != nil {
 		t.Fatal(tx.Error)
 	}
 	defer tx.Rollback()
-	var registration struct{ ID, UserID int64 }
-	if err := tx.Table("activity_registration ar").Select("ar.id, s.iduser AS user_id").Joins("JOIN student s ON s.id=ar.idstudent").Where(`ar.status=1 AND NOT EXISTS (
+	var registration struct {
+		ID          int64
+		UserID      int64  `gorm:"column:user_id"`
+		StudentCode string `gorm:"column:student_code"`
+	}
+	if err := tx.Table("activity_registration ar").Select("ar.id, s.iduser AS user_id, s.student_code").Joins("JOIN student s ON s.id=ar.idstudent").Where(`ar.status=1 AND NOT EXISTS (
 		SELECT 1 FROM evidence e JOIN activity_registration submitted ON submitted.id=e.idacregis
 		WHERE submitted.idstudent=ar.idstudent AND submitted.idactivity=ar.idactivity
 	)`).Take(&registration).Error; err != nil {
@@ -101,11 +109,11 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	}
 	day := time.Date(row.Submitat.Year(), row.Submitat.Month(), row.Submitat.Day(), 0, 0, 0, 0, row.Submitat.Location())
 	pendingStatus := 0
-	evidences, pagination, err := repo.GetEvidences(context.Background(), dto.EvidenceQueryReq{Status: &pendingStatus, FromDate: &day, ToDate: &day, PageSize: 1, SortDirection: "desc"})
+	evidences, pagination, err := repo.GetEvidences(context.Background(), dto.EvidenceQueryReq{Search: registration.StudentCode, Status: &pendingStatus, FromDate: &day, ToDate: &day, PageSize: 100, SortDirection: "desc"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(evidences) != 1 || pagination.Total < 1 || pagination.PageSize != 1 {
+	if len(evidences) == 0 || pagination.Total < 1 || pagination.PageSize != 100 {
 		t.Fatalf("incorrect evidence pagination: %+v", pagination)
 	}
 	found := false

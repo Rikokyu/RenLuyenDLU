@@ -20,15 +20,15 @@ const locations = [
   "Hội trường Thư viện",
   "Hội trường A32",
   "Hội trường A8",
-  "Hội trường A25",
-  "Hội trường A27",
+  "Sân A25",
+  "Nhà thi đấu",
+  "Tòa A1",
+  "Tòa A2",
 ];
 const previousLocationNames = {
   "Thư viện": "Hội trường Thư viện",
   "Tòa A32": "Hội trường A32",
   "Tòa A8": "Hội trường A8",
-  "Tòa A25": "Hội trường A25",
-  "Tòa A27": "Hội trường A27",
 };
 
 const activityCategories = [
@@ -36,6 +36,12 @@ const activityCategories = [
   "Học thuật",
   "Văn – Thể – Mỹ",
   "Kỹ năng",
+  "Hướng nghiệp",
+  "Câu lạc bộ",
+  "Cuộc thi",
+  "Hội thảo – Tọa đàm",
+  "Thể thao",
+  "Đoàn – Hội",
 ];
 const participationTypes = [
   "Bắt buộc",
@@ -51,6 +57,7 @@ const emptyForm = {
   detail: "",
   location: "",
   requiresApproval: false,
+  allowClassEvidenceApproval: false,
 };
 
 export default function ActivityForm() {
@@ -59,6 +66,7 @@ export default function ActivityForm() {
   const user = useCurrentUser();
   const navigate = useNavigate();
   const editorRef = useRef(null);
+  const [activeEditorCommands, setActiveEditorCommands] = useState({});
   const [activity, setActivity] = useState(null);
   const [classes, setClasses] = useState([]);
   const [classesError, setClassesError] = useState("");
@@ -75,6 +83,10 @@ export default function ActivityForm() {
     () => periods.flatMap((period) => period.files).find(isCoverImageFile) || null,
     [periods],
   );
+  const selectedSchoolYear = schoolYears.find(
+    (item) => String(item.id) === schoolYearId,
+  );
+  const availableSchoolYears = [...new Set(schoolYears.map((item) => item.year))];
 
   useEffect(() => {
     const controller = new AbortController();
@@ -91,7 +103,7 @@ export default function ActivityForm() {
   useEffect(() => {
     const controller = new AbortController();
     getActivitySemesters({ signal: controller.signal })
-      .then(setSchoolYears)
+      .then((items) => setSchoolYears(items.filter((item) => isAcademicYear(item.year))))
       .catch((requestError) => {
         if (requestError.name !== "AbortError" && requestError.code !== "ERR_CANCELED") {
           setSchoolYearsError(getActivityErrorMessage(requestError));
@@ -134,6 +146,7 @@ export default function ActivityForm() {
           detail: loadedActivity.detail || "",
           location: loadedActivity.location || "",
           requiresApproval: Boolean(loadedActivity.requiresApproval),
+          allowClassEvidenceApproval: Boolean(loadedActivity.allowClassEvidenceApproval),
         });
         setPeriods(loadedActivity.periods?.length
           ? loadedActivity.periods.map((period) => ({
@@ -173,6 +186,11 @@ export default function ActivityForm() {
     }
   }, [form.detail]);
 
+  useEffect(() => {
+    document.addEventListener("selectionchange", syncEditorCommands);
+    return () => document.removeEventListener("selectionchange", syncEditorCommands);
+  }, []);
+
   const canManage = managerRoles.includes(user?.role);
   const canEditThisActivity = useMemo(() => (
     allActivityManagerRoles.includes(user?.role) ||
@@ -189,16 +207,6 @@ export default function ActivityForm() {
     )));
   }
 
-  function updateClassAllocation(index, classCode, selected) {
-    setPeriods((current) => current.map((period, periodIndex) => {
-      if (periodIndex !== index) return period;
-      const classAllocations = selected
-        ? [...period.classAllocations, { classCode, capacity: "1" }]
-        : period.classAllocations.filter((allocation) => allocation.classCode !== classCode);
-      return { ...period, classAllocations };
-    }));
-  }
-
   function updateClassAllocationCapacity(index, classCode, capacity) {
     setPeriods((current) => current.map((period, periodIndex) => (
       periodIndex === index
@@ -212,6 +220,42 @@ export default function ActivityForm() {
     )));
   }
 
+  function updateClassAllocationSelection(index, classCodes, selected) {
+    const classCodeSet = new Set(classCodes);
+    setPeriods((current) => current.map((period, periodIndex) => {
+      if (periodIndex !== index) return period;
+      const allocationsByCode = new Map(
+        period.classAllocations.map((allocation) => [allocation.classCode, allocation]),
+      );
+      if (selected) {
+        for (const classCode of classCodes) {
+          if (!allocationsByCode.has(classCode)) {
+            allocationsByCode.set(classCode, { classCode, capacity: "1" });
+          }
+        }
+      }
+      return {
+        ...period,
+        classAllocations: selected
+          ? [...allocationsByCode.values()]
+          : period.classAllocations.filter((allocation) => !classCodeSet.has(allocation.classCode)),
+      };
+    }));
+  }
+
+  function applyClassAllocationCapacity(index, classCodes, capacity) {
+    setPeriods((current) => current.map((period, periodIndex) => {
+      if (periodIndex !== index) return period;
+      const allocationsByCode = new Map(
+        period.classAllocations.map((allocation) => [allocation.classCode, allocation]),
+      );
+      for (const classCode of classCodes) {
+        allocationsByCode.set(classCode, { classCode, capacity });
+      }
+      return { ...period, classAllocations: [...allocationsByCode.values()] };
+    }));
+  }
+
   function applyEditorCommand(command, value) {
     editorRef.current?.focus();
     document.execCommand(command, false, value);
@@ -221,6 +265,23 @@ export default function ActivityForm() {
         detail: sanitizeActivityHtml(editorRef.current.innerHTML),
       }));
     }
+    syncEditorCommands();
+  }
+
+  function syncEditorCommands() {
+    const editor = editorRef.current;
+    const selection = window.getSelection();
+    if (!editor || !selection?.anchorNode || !editor.contains(selection.anchorNode)) {
+      setActiveEditorCommands({});
+      return;
+    }
+    setActiveEditorCommands({
+      bold: document.queryCommandState("bold"),
+      italic: document.queryCommandState("italic"),
+      underline: document.queryCommandState("underline"),
+      unorderedList: document.queryCommandState("insertUnorderedList"),
+      orderedList: document.queryCommandState("insertOrderedList"),
+    });
   }
 
   function handleEditorInput(event) {
@@ -235,7 +296,7 @@ export default function ActivityForm() {
     event.preventDefault();
     setError("");
     if (!schoolYearId) {
-      setError(schoolYearsError || "Vui lòng chọn học kỳ.");
+      setError(schoolYearsError || "Vui lòng chọn năm học và học kỳ.");
       return;
     }
     let periodPayload;
@@ -309,6 +370,7 @@ export default function ActivityForm() {
         location: periodPayload[0].location,
         isDraft,
         requiresApproval: form.requiresApproval,
+        allowClassEvidenceApproval: form.allowClassEvidenceApproval,
         periods: periodPayload,
       };
       const result = isEditing
@@ -324,6 +386,28 @@ export default function ActivityForm() {
         throw new Error("Không nhận được mã hoạt động để tải tệp đính kèm.");
       }
 
+      let savedPeriods = savedActivity?.periods;
+      let periodLookupError = "";
+      if (hasUploads && !hasUsableSavedPeriods(savedPeriods, periodPayload)) {
+        try {
+          savedPeriods = (await getActivity(activityId))?.periods;
+        } catch (lookupError) {
+          periodLookupError = getActivityErrorMessage(lookupError);
+        }
+      }
+      const hasUsablePeriods = hasUsableSavedPeriods(savedPeriods, periodPayload);
+      const existingPeriodIds = new Set(
+        periodPayload.filter((period) => period.id).map((period) => Number(period.id)),
+      );
+      const newlySavedPeriods = (savedPeriods || []).filter(
+        (period) => !existingPeriodIds.has(Number(period.id)),
+      );
+      const newPeriodPositionByInputIndex = new Map();
+      let newPeriodPosition = 0;
+      periodPayload.forEach((period, index) => {
+        if (!period.id) newPeriodPositionByInputIndex.set(index, newPeriodPosition++);
+      });
+
       const uploadFailures = [];
       if (coverImageFile) {
         try {
@@ -334,7 +418,18 @@ export default function ActivityForm() {
       }
       for (const { period, index } of periodsWithFiles) {
         try {
-          const uploadedFiles = await uploadActivityAttachments(activityId, period.files, index);
+          if (!hasUsablePeriods) {
+            throw new Error(
+              periodLookupError || "Máy chủ chưa trả về mã các đợt đã lưu. Vui lòng tải lại hoạt động rồi thử lại.",
+            );
+          }
+          const savedPeriod = period.id
+            ? savedPeriods?.find((item) => Number(item.id) === Number(period.id))
+            : newlySavedPeriods[newPeriodPositionByInputIndex.get(index)];
+          if (!savedPeriod?.id) {
+            throw new Error(`Không tìm thấy đợt "${period.name}" sau khi lưu hoạt động.`);
+          }
+          const uploadedFiles = await uploadActivityAttachments(activityId, period.files, Number(savedPeriod.id));
           if (
             uploadedFiles.length !== period.files.length ||
             uploadedFiles.some((file) => file.periodId == null)
@@ -450,20 +545,53 @@ export default function ActivityForm() {
               </label>
               <label>
                 <span className="activity-form__required-label">
-                  Học kỳ <span aria-hidden="true">*</span>
+                  Năm học <span aria-hidden="true">*</span>
                 </span>
                 <select
-                  value={schoolYearId}
-                  onChange={(event) => setSchoolYearId(event.target.value)}
+                  name="schoolYear"
+                  value={selectedSchoolYear?.year || ""}
+                  onChange={(event) => {
+                    const year = event.target.value;
+                    const matchingSemester = schoolYears.find(
+                      (item) => item.year === year &&
+                        Number(item.semester) === Number(selectedSchoolYear?.semester),
+                    ) || schoolYears.find((item) => item.year === year);
+                    setSchoolYearId(matchingSemester ? String(matchingSemester.id) : "");
+                  }}
                   required
                   disabled={schoolYearsLoading || schoolYears.length === 0}
                 >
-                  <option value="">Chọn học kỳ</option>
-                  {schoolYears.map((semester) => (
-                    <option key={semester.id} value={semester.id}>
-                      HK{semester.semester} · {semester.year}
-                    </option>
+                  <option value="">Chọn năm học</option>
+                  {availableSchoolYears.map((year) => (
+                    <option key={year} value={year}>{year}</option>
                   ))}
+                </select>
+              </label>
+              <label>
+                <span className="activity-form__required-label">
+                  Học kỳ <span aria-hidden="true">*</span>
+                </span>
+                <select
+                  name="semester"
+                  value={selectedSchoolYear ? String(selectedSchoolYear.semester) : ""}
+                  onChange={(event) => {
+                    const matchingSemester = schoolYears.find(
+                      (item) => item.year === selectedSchoolYear?.year &&
+                        String(item.semester) === event.target.value,
+                    );
+                    setSchoolYearId(matchingSemester ? String(matchingSemester.id) : "");
+                  }}
+                  required
+                  disabled={schoolYearsLoading || !selectedSchoolYear}
+                >
+                  <option value="">Chọn học kỳ</option>
+                  {schoolYears
+                    .filter((item) => item.year === selectedSchoolYear?.year)
+                    .map((semester) => (
+                      <option key={semester.id} value={semester.semester}>
+                        Học kỳ {semester.semester}
+                      </option>
+                    ))}
                 </select>
               </label>
             </div>
@@ -536,37 +664,15 @@ export default function ActivityForm() {
                   </div>
                   {classesError && <p className="activity-form__error" role="alert">Không tải được danh sách lớp: {classesError}</p>}
                   {classes.length > 0 && (
-                    <div className="activity-period-class-allocation__list">
-                      {classes.map((classItem) => {
-                        const allocation = period.classAllocations.find((item) => item.classCode === classItem.code);
-                        return (
-                          <label key={classItem.code}>
-                            <span>
-                              <input
-                                type="checkbox"
-                                checked={Boolean(allocation)}
-                                onChange={(event) => updateClassAllocation(index, classItem.code, event.target.checked)}
-                              />
-                              {classItem.code} <small>({classItem.studentCount} SV)</small>
-                            </span>
-                            {allocation && (
-                              <input
-                                type="number"
-                                min="1"
-                                aria-label={`Số chỗ cho lớp ${classItem.code}`}
-                                value={allocation.capacity}
-                                onChange={(event) => updateClassAllocationCapacity(index, classItem.code, event.target.value)}
-                              />
-                            )}
-                          </label>
-                        );
-                      })}
-                    </div>
+                    <ClassAllocationEditor
+                      classes={classes}
+                      period={period}
+                      periodIndex={index}
+                      onToggleClasses={updateClassAllocationSelection}
+                      onSetClassCapacity={updateClassAllocationCapacity}
+                      onApplyCapacity={applyClassAllocationCapacity}
+                    />
                   )}
-                  <small>
-                    Đã phân bổ {period.classAllocations.reduce((total, item) => total + (Number(item.capacity) || 0), 0)}
-                    /{Number(period.capacity) || 0} chỗ
-                  </small>
                 </div>
                 <p className="activity-period__label">Thời gian đăng ký</p>
                 <div className="activity-form__row">
@@ -647,24 +753,38 @@ export default function ActivityForm() {
 
           <section className="activity-form__section activity-form__settings-section">
             <h2>Thiết lập &amp; Mô tả</h2>
-            <label className="activity-form__checkbox">
-              <input
-                type="checkbox"
-                checked={form.requiresApproval}
-                onChange={(event) => setForm((current) => ({ ...current, requiresApproval: event.target.checked }))}
-              />
-              <span>Cần duyệt đăng ký</span>
-              <small>Đăng ký chờ duyệt; chỉ đăng ký được duyệt mới được tính vào số lượng.</small>
-            </label>
+            <div className="activity-form__checkbox-row">
+              <label className="activity-form__checkbox">
+                <input
+                  type="checkbox"
+                  checked={form.requiresApproval}
+                  onChange={(event) => setForm((current) => ({ ...current, requiresApproval: event.target.checked }))}
+                />
+                <span>Cần duyệt đăng ký</span>
+                <small>Đăng ký chờ duyệt; chỉ đăng ký được duyệt mới được tính vào số lượng.</small>
+              </label>
+              <label className="activity-form__checkbox">
+                <input
+                  type="checkbox"
+                  checked={form.allowClassEvidenceApproval}
+                  onChange={(event) => setForm((current) => ({ ...current, allowClassEvidenceApproval: event.target.checked }))}
+                />
+                <span>Cấp quyền duyệt minh chứng cho giảng viên và ban cán sự</span>
+                <small>Khi bật, giảng viên chủ nhiệm và ban cán sự lớp được phân công mới xem và duyệt minh chứng của lớp mình trong hoạt động này.</small>
+              </label>
+            </div>
             <div className="activity-form__field">
               <span className="activity-form__label">Mô tả hoạt động</span>
               <div className="activity-editor" role="toolbar" aria-label="Định dạng mô tả">
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("bold")} aria-label="In đậm"><strong>B</strong></button>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("italic")} aria-label="In nghiêng"><em>I</em></button>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("underline")} aria-label="Gạch chân"><u>U</u></button>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("insertUnorderedList")} aria-label="Danh sách dấu đầu dòng">• Danh sách</button>
-                <button type="button" onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("insertOrderedList")} aria-label="Danh sách đánh số">1. Danh sách</button>
+                <button type="button" className={activeEditorCommands.bold ? "is-active" : ""} aria-pressed={Boolean(activeEditorCommands.bold)} onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("bold")} aria-label="In đậm"><strong>B</strong></button>
+                <button type="button" className={activeEditorCommands.italic ? "is-active" : ""} aria-pressed={Boolean(activeEditorCommands.italic)} onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("italic")} aria-label="In nghiêng"><em>I</em></button>
+                <button type="button" className={activeEditorCommands.underline ? "is-active" : ""} aria-pressed={Boolean(activeEditorCommands.underline)} onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("underline")} aria-label="Gạch chân"><u>U</u></button>
+                <button type="button" className={activeEditorCommands.unorderedList ? "is-active" : ""} aria-pressed={Boolean(activeEditorCommands.unorderedList)} onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("insertUnorderedList")} aria-label="Danh sách dấu đầu dòng">• Danh sách</button>
+                <button type="button" className={activeEditorCommands.orderedList ? "is-active" : ""} aria-pressed={Boolean(activeEditorCommands.orderedList)} onMouseDown={(event) => event.preventDefault()} onClick={() => applyEditorCommand("insertOrderedList")} aria-label="Danh sách đánh số">1. Danh sách</button>
               </div>
+              <p className="activity-form__description-hint">
+                Mô tả rõ mục đích, đối tượng tham dự, nội dung, thời gian/địa điểm, yêu cầu tham gia, hồ sơ cần chuẩn bị và hạn hoàn thành.
+              </p>
               <div
                 ref={editorRef}
                 className="activity-editor__content"
@@ -674,6 +794,7 @@ export default function ActivityForm() {
                 aria-label="Mô tả hoạt động"
                 aria-multiline="true"
                 onInput={handleEditorInput}
+                onBlur={() => setActiveEditorCommands({})}
               />
             </div>
             {error && <p className="activity-form__error" role="alert">{error}</p>}
@@ -718,6 +839,147 @@ function emptyPeriod(index) {
     existingAttachments: [],
     files: [],
   };
+}
+
+function ClassAllocationEditor({
+  classes,
+  period,
+  periodIndex,
+  onToggleClasses,
+  onSetClassCapacity,
+  onApplyCapacity,
+}) {
+  const [filter, setFilter] = useState("");
+  const [bulkCapacity, setBulkCapacity] = useState("");
+  const normalizedFilter = filter.trim().toLocaleUpperCase("vi");
+  const matchingClasses = classes.filter((classItem) => (
+    String(classItem.code || "").toLocaleUpperCase("vi").includes(normalizedFilter)
+  ));
+  const matchingCodes = matchingClasses.map((classItem) => classItem.code);
+  const allocationsByCode = new Map(
+    period.classAllocations.map((allocation) => [allocation.classCode, allocation]),
+  );
+  const allMatchingSelected = matchingClasses.length > 0 &&
+    matchingClasses.every((classItem) => allocationsByCode.has(classItem.code));
+  const allocatedTotal = period.classAllocations.reduce(
+    (total, allocation) => total + (Number(allocation.capacity) || 0),
+    0,
+  );
+  const bulkCapacityValue = Number(bulkCapacity);
+  const otherAllocatedTotal = period.classAllocations.reduce(
+    (total, allocation) => total + (
+      matchingCodes.includes(allocation.classCode) ? 0 : Number(allocation.capacity) || 0
+    ),
+    0,
+  );
+  const bulkTotal = otherAllocatedTotal + matchingClasses.length * bulkCapacityValue;
+  const bulkCapacityValid = Number.isInteger(bulkCapacityValue) && bulkCapacityValue > 0;
+  const bulkOverCapacity = bulkCapacityValid &&
+    bulkTotal > (Number(period.capacity) || 0);
+
+  return (
+    <>
+      <div className="activity-period-class-allocation__controls">
+        <label>
+          <span>Lọc lớp</span>
+          <input
+            type="search"
+            value={filter}
+            onChange={(event) => setFilter(event.target.value)}
+            placeholder="Ví dụ: ITK48"
+            aria-label="Lọc lớp theo mã lớp"
+          />
+        </label>
+        <button
+          type="button"
+          className="activity-period-class-allocation__action"
+          disabled={matchingClasses.length === 0}
+          onClick={() => onToggleClasses(periodIndex, matchingCodes, !allMatchingSelected)}
+        >
+          {allMatchingSelected
+            ? `Bỏ chọn lớp đang lọc (${matchingClasses.length})`
+            : `Chọn tất cả lớp đang lọc (${matchingClasses.length})`}
+        </button>
+      </div>
+      <div className="activity-period-class-allocation__bulk">
+        <label>
+          <span>Số chỗ mỗi lớp đang lọc</span>
+          <input
+            type="number"
+            min="1"
+            value={bulkCapacity}
+            onChange={(event) => setBulkCapacity(event.target.value)}
+            aria-label="Số chỗ áp dụng nhanh cho các lớp đang lọc"
+          />
+        </label>
+        <button
+          type="button"
+          className="activity-period-class-allocation__action"
+          disabled={!matchingClasses.length || !bulkCapacityValid || bulkOverCapacity}
+          onClick={() => onApplyCapacity(periodIndex, matchingCodes, String(bulkCapacityValue))}
+        >
+          Áp dụng nhanh ({matchingClasses.length} lớp)
+        </button>
+      </div>
+      {bulkOverCapacity && (
+        <small className="activity-period-class-allocation__error" role="alert">
+          Tổng chỉ tiêu sau khi áp dụng sẽ vượt số chỗ của đợt.
+        </small>
+      )}
+      <div className="activity-period-class-allocation__list">
+        {matchingClasses.map((classItem) => {
+          const allocation = allocationsByCode.get(classItem.code);
+          return (
+            <label key={classItem.code}>
+              <span>
+                <input
+                  type="checkbox"
+                  checked={Boolean(allocation)}
+                  onChange={(event) => onToggleClasses(
+                    periodIndex,
+                    [classItem.code],
+                    event.target.checked,
+                  )}
+                />
+                {classItem.code} <small>({classItem.studentCount} SV)</small>
+              </span>
+              {allocation && (
+                <input
+                  type="number"
+                  min="1"
+                  aria-label={`Số chỗ cho lớp ${classItem.code}`}
+                  value={allocation.capacity}
+                  onChange={(event) => onSetClassCapacity(
+                    periodIndex,
+                    classItem.code,
+                    event.target.value,
+                  )}
+                />
+              )}
+            </label>
+          );
+        })}
+        {matchingClasses.length === 0 && <small>Không tìm thấy lớp phù hợp.</small>}
+      </div>
+      <small>
+        Đã phân bổ {allocatedTotal}/{Number(period.capacity) || 0} chỗ
+      </small>
+    </>
+  );
+}
+
+function isAcademicYear(value) {
+  const match = /^(\d{4})-(\d{4})$/.exec(String(value || ""));
+  return Boolean(match && Number(match[2]) === Number(match[1]) + 1);
+}
+
+function hasUsableSavedPeriods(savedPeriods, periodPayload) {
+  return Array.isArray(savedPeriods) &&
+    savedPeriods.length === periodPayload.length &&
+    savedPeriods.every((period) => Number.isInteger(Number(period.id)) && Number(period.id) > 0) &&
+    periodPayload.every((period) => (
+      !period.id || savedPeriods.some((saved) => Number(saved.id) === Number(period.id))
+    ));
 }
 
 function isCoverImageFile(file) {

@@ -114,6 +114,12 @@ type activityRepository struct {
 	db *gorm.DB
 }
 
+const validActivitySchoolYearFilter = `CASE
+	WHEN year ~ '^[0-9]{4}-[0-9]{4}$'
+		THEN right(year, 4)::integer = left(year, 4)::integer + 1
+	ELSE FALSE
+END AND semester BETWEEN 1 AND 3`
+
 func NewActivityRepository(db *gorm.DB) ActivityRepository {
 	return &activityRepository{db: db}
 }
@@ -123,6 +129,7 @@ func (r *activityRepository) ListActivitySemesters(ctx context.Context) ([]dto.A
 	err := r.db.WithContext(ctx).
 		Table("school_year").
 		Select("id, year, semester").
+		Where(validActivitySchoolYearFilter).
 		Order("year DESC, semester DESC, id DESC").
 		Find(&semesters).Error
 	return semesters, err
@@ -130,7 +137,9 @@ func (r *activityRepository) ListActivitySemesters(ctx context.Context) ([]dto.A
 
 func validateActivitySemester(tx *gorm.DB, schoolYearID int64) error {
 	var count int64
-	if err := tx.Table("school_year").Where("id = ?", schoolYearID).Count(&count).Error; err != nil {
+	if err := tx.Table("school_year").
+		Where("id = ? AND "+validActivitySchoolYearFilter, schoolYearID).
+		Count(&count).Error; err != nil {
 		return err
 	}
 	if count == 0 {
@@ -158,6 +167,7 @@ const activityListSelect = `
 	a.iduser AS user_id,
 	COALESCE(a.is_draft, FALSE) AS is_draft,
 	COALESCE(a.requires_registration_approval, FALSE) AS requires_approval,
+	COALESCE(a.allow_class_evidence_approval, FALSE) AS allow_class_evidence_approval,
 	COALESCE(
 		NULLIF((
 			SELECT ap.location
@@ -551,11 +561,11 @@ func (r *activityRepository) CreateActivity(
 		if err := tx.Exec(`
 			INSERT INTO activity
 				(id, activity_code, title, activity_category, participation_type, timebegin, timeend, slot, detail, score, status, iduser,
-				 is_draft, requires_registration_approval, school_year_id)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+				 is_draft, requires_registration_approval, allow_class_evidence_approval, school_year_id)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?, ?)
 		`, id, activityCode, input.Title, input.ActivityCategory, input.ParticipationType, input.TimeBegin, input.TimeEnd,
 			input.Slot, input.Detail, input.Score, input.UserID,
-			boolValue(input.IsDraft), boolValue(input.RequiresApproval), input.SchoolYearID).Error; err != nil {
+			boolValue(input.IsDraft), boolValue(input.RequiresApproval), boolValue(input.AllowClassEvidenceApproval), input.SchoolYearID).Error; err != nil {
 			return err
 		}
 		if len(input.Periods) == 0 {
@@ -563,7 +573,13 @@ func (r *activityRepository) CreateActivity(
 				return err
 			}
 		}
-		return saveActivityPeriods(tx, id, input.Periods)
+		if err := saveActivityPeriods(tx, id, input.Periods); err != nil {
+			return err
+		}
+		if !boolValue(input.IsDraft) {
+			return notifyActivityPublished(tx, id, input.UserID)
+		}
+		return nil
 	})
 	if err != nil {
 		return nil, err
@@ -578,11 +594,12 @@ func (r *activityRepository) UpdateActivity(
 ) (*dto.ActivityListItem, error) {
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var activity struct {
-			ID     int64 `gorm:"column:id"`
-			UserID int64 `gorm:"column:iduser"`
+			ID      int64 `gorm:"column:id"`
+			UserID  int64 `gorm:"column:iduser"`
+			IsDraft bool  `gorm:"column:is_draft"`
 		}
 		if err := tx.Table(`activity`).
-			Select(`id, iduser`).
+			Select(`id, iduser, COALESCE(is_draft, FALSE) AS is_draft`).
 			Where(`id = ? AND COALESCE(status, 0) <> 0`, id).
 			Clauses(clauseLockUpdate).
 			Take(&activity).Error; err != nil {
@@ -626,10 +643,11 @@ func (r *activityRepository) UpdateActivity(
 			SET activity_code = ?, title = ?, activity_category = ?, participation_type = ?, timebegin = ?, timeend = ?,
 			    slot = ?, detail = ?, score = ?, is_draft = COALESCE(?, is_draft),
 			    requires_registration_approval = COALESCE(?, requires_registration_approval),
+			    allow_class_evidence_approval = COALESCE(?, allow_class_evidence_approval),
 			    school_year_id = ?
 			WHERE id = ? AND COALESCE(status, 0) <> 0
 		`, input.ActivityCode, input.Title, input.ActivityCategory, input.ParticipationType, input.TimeBegin, input.TimeEnd,
-			input.Slot, input.Detail, input.Score, input.IsDraft, input.RequiresApproval, input.SchoolYearID, id)
+			input.Slot, input.Detail, input.Score, input.IsDraft, input.RequiresApproval, input.AllowClassEvidenceApproval, input.SchoolYearID, id)
 		if result.Error != nil {
 			return result.Error
 		}
@@ -651,7 +669,16 @@ func (r *activityRepository) UpdateActivity(
 			}
 		}
 		if input.Periods != nil {
-			return replaceActivityPeriods(tx, id, input.Periods)
+			if err := replaceActivityPeriods(tx, id, input.Periods); err != nil {
+				return err
+			}
+		}
+		isDraft := activity.IsDraft
+		if input.IsDraft != nil {
+			isDraft = *input.IsDraft
+		}
+		if activity.IsDraft && !isDraft {
+			return notifyActivityPublished(tx, id, input.UserID)
 		}
 		return nil
 	})
@@ -659,6 +686,67 @@ func (r *activityRepository) UpdateActivity(
 		return nil, err
 	}
 	return r.GetActivity(ctx, id)
+}
+
+func notifyActivityPublished(tx *gorm.DB, activityID, creatorID int64) error {
+	return tx.Exec(`
+		WITH activity_info AS (
+			SELECT id, title
+			FROM activity
+			WHERE id = ?
+		),
+		allocated_classes AS (
+			SELECT DISTINCT pca.class_id
+			FROM activity_period_class_allocation pca
+			JOIN activity_period ap ON ap.id = pca.period_id
+			WHERE ap.activity_id = ?
+		),
+		eligible_classes AS (
+			SELECT c.id
+			FROM class c
+			WHERE (
+				EXISTS (SELECT 1 FROM allocated_classes)
+				AND c.id IN (SELECT class_id FROM allocated_classes)
+			) OR (
+				NOT EXISTS (SELECT 1 FROM allocated_classes)
+				AND c.class_code ILIKE 'ITK%'
+				AND EXISTS (
+					SELECT 1
+					FROM student s
+					JOIN "User" u ON u.id = s.iduser
+					WHERE s.idclass = c.id AND COALESCE(u.status, 1) <> 0
+				)
+			)
+		),
+		recipients AS (
+			SELECT DISTINCT s.iduser AS user_id
+			FROM student s
+			JOIN "User" u ON u.id = s.iduser
+			JOIN eligible_classes ec ON ec.id = s.idclass
+			WHERE COALESCE(u.status, 1) <> 0 AND COALESCE(s.is_in_class, TRUE)
+
+			UNION
+
+			SELECT DISTINCT l.iduser AS user_id
+			FROM lecturer l
+			JOIN class c ON c.idlecturer = l.id
+			JOIN "User" u ON u.id = l.iduser
+			JOIN eligible_classes ec ON ec.id = c.id
+			WHERE COALESCE(u.status, 1) <> 0
+		)
+		INSERT INTO user_notification
+			(user_id, event_key, related_activity_id, title, message, target_url)
+		SELECT recipients.user_id,
+			'activity-published:' || activity_info.id::TEXT,
+			activity_info.id,
+			'Hoạt động mới dành cho lớp',
+			'Hoạt động "' || activity_info.title || '" vừa được đăng.',
+			'/activities/' || activity_info.id::TEXT
+		FROM recipients
+		CROSS JOIN activity_info
+		WHERE recipients.user_id <> ?
+		ON CONFLICT (user_id, event_key) DO NOTHING
+	`, activityID, activityID, creatorID).Error
 }
 
 func (r *activityRepository) DeleteActivity(ctx context.Context, id, userID int64) error {

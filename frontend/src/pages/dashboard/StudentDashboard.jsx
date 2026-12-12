@@ -79,7 +79,7 @@ export default function StudentDashboard() {
       .sort((left, right) => (
         new Date(right.timeBegin).getTime() - new Date(left.timeBegin).getTime()
       ))
-      .slice(0, 6);
+      .slice(0, 4);
   }, [activities, now]);
 
   const stats = [
@@ -126,7 +126,7 @@ export default function StudentDashboard() {
 
       <div className="dashboard-personal-grid">
         <DashboardPanel
-          title="Hoạt động mới và sắp diễn ra"
+          title="Hoạt động sắp tới"
           subtitle="Ưu tiên hoạt động đang mở; nếu chưa có, xem các hoạt động gần đây"
         >
           {loading ? (
@@ -163,44 +163,52 @@ export default function StudentDashboard() {
               {error ? "Chưa thể tải danh sách hoạt động." : "Hiện chưa có hoạt động để hiển thị."}
             </p>
           )}
-          <Link className="dashboard-panel-link" to="/activities">Xem tất cả hoạt động</Link>
+          <Link className="dashboard-panel-link" to="/activities">Xem thêm hoạt động</Link>
         </DashboardPanel>
 
-        <DashboardPanel
-          title="Hoạt động gần đây của bạn"
-          subtitle="Tình trạng đăng ký và minh chứng"
-        >
-          {loading ? (
-            <p className="dashboard-empty">Đang tải lịch sử...</p>
-          ) : history.length ? (
-            <ul className="dashboard-personal-history">
-              {history.slice(0, 6).map((activity, index) => (
-                <li key={`${activity.activityId}-${activity.registeredAt}-${index}`}>
-                  <Link to={`/activities/${activity.activityId}`}>{activity.title}</Link>
-                  <span>{activity.registrationStatus}</span>
-                  <small>{activity.evidenceStatus}</small>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="dashboard-empty">
-              {error
-                ? "Chưa thể tải lịch sử hoạt động."
-                : <>Bạn chưa đăng ký hoạt động nào. <Link to="/activities">Khám phá hoạt động</Link></>}
+        <div className="dashboard-personal-side">
+          <DashboardPanel
+            title="Hoạt động gần đây của bạn"
+            subtitle="Tình trạng đăng ký và minh chứng"
+            className="dashboard-panel--personal-feed"
+          >
+            {loading ? (
+              <p className="dashboard-empty">Đang tải lịch sử...</p>
+            ) : history.length ? (
+              <ul className="dashboard-personal-history">
+                {history.slice(0, 4).map((activity, index) => (
+                  <li key={`${activity.activityId}-${activity.registeredAt}-${index}`}>
+                    <Link to={`/activities/${activity.activityId}`}>{activity.title}</Link>
+                    <span>{activity.registrationStatus}</span>
+                    <small>{activity.evidenceStatus}</small>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="dashboard-empty">
+                {error
+                  ? "Chưa thể tải lịch sử hoạt động."
+                  : <>Bạn chưa đăng ký hoạt động nào. <Link to="/activities">Khám phá hoạt động</Link></>}
+              </p>
+            )}
+            <Link className="dashboard-panel-link" to="/profile">Xem thêm hoạt động</Link>
+          </DashboardPanel>
+
+          <DashboardPanel
+            title="Minh chứng của bạn"
+            subtitle="Theo dõi tiến độ xét duyệt"
+            className="dashboard-panel--personal-feed"
+          >
+            <div className="dashboard-evidence-status">
+              <strong>{loading ? "…" : error ? "—" : formatNumber(pendingEvidence.length)}</strong>
+              <span>minh chứng đang chờ xác nhận</span>
+            </div>
+            <p className="dashboard-muted">
+              Khi hoạt động kết thúc, hãy gửi minh chứng để hoàn tất quá trình tham gia.
             </p>
-          )}
-        </DashboardPanel>
-
-        <DashboardPanel title="Minh chứng của bạn" subtitle="Theo dõi tiến độ xét duyệt">
-          <div className="dashboard-evidence-status">
-            <strong>{loading ? "…" : error ? "—" : formatNumber(pendingEvidence.length)}</strong>
-            <span>minh chứng đang chờ xác nhận</span>
-          </div>
-          <p className="dashboard-muted">
-            Khi hoạt động kết thúc, hãy gửi minh chứng để hoàn tất quá trình tham gia.
-          </p>
-          <Link className="dashboard-panel-link" to="/evidence">Mở trang minh chứng</Link>
-        </DashboardPanel>
+            <Link className="dashboard-panel-link" to="/evidence">Xem thêm minh chứng</Link>
+          </DashboardPanel>
+        </div>
       </div>
     </div>
   );

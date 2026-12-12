@@ -95,7 +95,7 @@ export default function TeacherDashboard() {
       : [...published].sort((left, right) => (
           new Date(right.timeBegin).getTime() - new Date(left.timeBegin).getTime()
         ))
-    ).slice(0, 5);
+    ).slice(0, 4);
   }, [announcementActivities, now]);
   const popularActivities = [...managedActivities]
     .sort((left, right) => Number(right.registeredCount) - Number(left.registeredCount))
@@ -161,7 +161,7 @@ export default function TeacherDashboard() {
         </div>
       )}
 
-      <div className="dashboard-grid dashboard-grid--teacher">
+      <div className={`dashboard-grid dashboard-grid--teacher${isTeacher ? " dashboard-grid--teacher-homeroom" : ""}`}>
         <DashboardPanel
           title="Lượt tham gia theo tháng"
           subtitle="Lượt đăng ký và lượt hoàn thành trong 12 tháng gần nhất"
@@ -186,6 +186,7 @@ export default function TeacherDashboard() {
         <DashboardPanel
           title={isAdmin || isAssistant ? "Mức tham gia theo lớp" : "Mức tham gia của lớp"}
           subtitle="Sinh viên có ít nhất một hoạt động hoàn thành"
+          className={isTeacher ? "dashboard-panel--class-single" : ""}
         >
           {loading ? <p className="dashboard-empty">Đang tải số liệu...</p> :
             <ClassParticipation classes={classes} />}
@@ -194,6 +195,7 @@ export default function TeacherDashboard() {
         <DashboardPanel
           title="Hoạt động có nhiều lượt tham gia"
           subtitle="Xếp theo số lượt đăng ký trong phạm vi của bạn"
+          className={isTeacher ? "dashboard-panel--teacher-popular" : ""}
         >
           {loading ? (
             <p className="dashboard-empty">Đang tải hoạt động...</p>
@@ -221,6 +223,7 @@ export default function TeacherDashboard() {
 
         <DashboardPanel
           title="Hoạt động sắp tới"
+          className="dashboard-panel--feed"
           subtitle={isTeacher
             ? "Hoạt động đã công bố, ưu tiên các chương trình sắp diễn ra"
             : "Các hoạt động trong phạm vi được phân công"}
@@ -251,7 +254,7 @@ export default function TeacherDashboard() {
           ) : (
             <p className="dashboard-empty">Chưa có hoạt động được công bố.</p>
           ) : upcomingActivities.length ? (
-            upcomingActivities.slice(0, 5).map((activity) => (
+            upcomingActivities.slice(0, 4).map((activity) => (
               <div className="dashboard-upcoming" key={activity.id}>
                 <div>
                   <Link to={`/activities/${activity.id}`}>{activity.title}</Link>
@@ -264,22 +267,26 @@ export default function TeacherDashboard() {
             <p className="dashboard-empty">Hiện chưa có hoạt động sắp tới.</p>
           )}
           <Link className="dashboard-panel-link" to="/activities">
-            Xem danh sách hoạt động
+            Xem thêm hoạt động
           </Link>
         </DashboardPanel>
 
         <DashboardPanel
           title="Hoạt động gần đây"
+          className="dashboard-panel--feed"
           subtitle="Đăng ký mới nhất trong phạm vi"
         >
           <RecentRegistrations items={overview?.recentRegistrations || []} />
+          <Link className="dashboard-panel-link" to="/reports">Xem thêm</Link>
         </DashboardPanel>
 
         <DashboardPanel
           title="Minh chứng mới nộp"
+          className="dashboard-panel--feed"
           subtitle="Hồ sơ gần đây trong phạm vi"
         >
           <RecentEvidence items={overview?.recentEvidence || []} />
+          <Link className="dashboard-panel-link" to="/evidence">Xem thêm</Link>
         </DashboardPanel>
       </div>
     </div>
@@ -549,7 +556,7 @@ function RecentRegistrations({ items }) {
   if (!items.length) return <p className="dashboard-empty">Chưa có đăng ký gần đây.</p>;
   return (
     <ul className="dashboard-recent-list">
-      {items.slice(0, 6).map((item, index) => (
+      {items.slice(0, 4).map((item, index) => (
         <li key={`${item.studentId}-${item.activityId}-${index}`}>
           <span><strong>{item.studentName}</strong><small>{item.studentId}</small></span>
           <span>đăng ký <Link to={`/activities/${item.activityId}`}>{item.activity}</Link><small>{formatDate(item.registeredAt)}</small></span>
@@ -563,7 +570,7 @@ function RecentEvidence({ items }) {
   if (!items.length) return <p className="dashboard-empty">Chưa có minh chứng gần đây.</p>;
   return (
     <ul className="dashboard-recent-list">
-      {items.slice(0, 6).map((item, index) => (
+      {items.slice(0, 4).map((item, index) => (
         <li key={`${item.studentId}-${item.activityId}-${index}`}>
           <span><strong>{item.studentName}</strong><small>{item.studentId}</small></span>
           <span>Nộp minh chứng cho <Link to={`/activities/${item.activityId}`}>{item.activity}</Link><small>{formatDate(item.submittedAt)}</small></span>

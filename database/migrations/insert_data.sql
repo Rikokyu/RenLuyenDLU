@@ -179,3 +179,5 @@ JOIN (VALUES
     (3, 2), (3, 7), (3, 9),
     (4, 2), (4, 3), (4, 4)
 ) AS role_permissions(role_id, permission_id) ON role_permissions.role_id = u.IdRole;
+
+\ir seed_activity_demo.sql

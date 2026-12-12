@@ -1,5 +1,6 @@
 ﻿import React, { useEffect, useState } from "react";
 import { evidenceApi } from "../../services/evidenceService";
+import { sanitizeActivityHtml } from "../activities/activityDescription";
 import EvidenceDetailNavigation from "./EvidenceDetailNavigation";
 import EvidenceImageGallery from "./EvidenceImageGallery";
 
@@ -98,8 +99,11 @@ export default function DetailForStu({ data, statusFromList, refreshKey, onClose
             </dl>
             {item.description && (
               <>
-                <h3>Mô tả</h3>
-                <p>{item.description}</p>
+                <h3>Mô tả hoạt động</h3>
+                <div
+                  className="evidence-admin-activity-description"
+                  dangerouslySetInnerHTML={{ __html: sanitizeActivityHtml(item.description) }}
+                />
               </>
             )}
             {statusCode === 3 && (
