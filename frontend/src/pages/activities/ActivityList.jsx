@@ -3,12 +3,11 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { useCurrentUser } from "../../hooks/useAuth";
 import {
   deleteActivity,
-  getActivityAttachmentFile,
-  getActivityAttachments,
   getActivityErrorMessage,
-  getActivityImage,
+  getActivityThumbnail,
   getActivities,
 } from "../../services/activityService";
+import { getActivityFallbackImage } from "../dashboard/activityArtwork";
 import "./ActivityList.css";
 
 const statusOptions = [
@@ -118,7 +117,7 @@ export default function ActivityList() {
     setActivityImagesError("");
     Promise.all(filteredActivities.map(async (activity) => {
       try {
-        const image = await loadActivityThumbnail(activity.id, controller.signal);
+        const image = await getActivityThumbnail(activity.id, { signal: controller.signal });
         if (!image || controller.signal.aborted) return null;
         const url = URL.createObjectURL(image);
         objectUrls.push(url);
@@ -385,8 +384,12 @@ export default function ActivityList() {
                   navigate(`/activities/${activity.id}`);
                 }}
               >
-                <div className="activity-card__image" aria-label={activity.title}>
-                  {activityImages[activity.id] && <img src={activityImages[activity.id]} alt="" loading="lazy" />}
+                <div className="activity-card__image">
+                  <img
+                    src={activityImages[activity.id] || getActivityFallbackImage(activity.activityCategory)}
+                    alt={`Ảnh minh họa: ${activity.title}`}
+                    loading="lazy"
+                  />
                 </div>
                 <div className={`activity-card__badge ${activityStatus.className}`}>{activityStatus.label}</div>
                 <div className={`activity-card__participation${activity.participationType === "Bắt buộc" ? " is-required" : ""}`}>
@@ -436,18 +439,6 @@ function getStatusFromQuery(statusParam) {
   if (statusParam === "running") return "Đang diễn ra";
   if (statusParam === "draft") return "Bản nháp";
   return statusOptions[0];
-}
-
-async function loadActivityThumbnail(activityId, signal) {
-  try {
-    return await getActivityImage(activityId, { signal });
-  } catch (requestError) {
-    if (requestError.response?.status !== 404) throw requestError;
-  }
-
-  const attachments = await getActivityAttachments(activityId, { signal });
-  const image = attachments.find((attachment) => attachment.contentType?.startsWith("image/"));
-  return image ? getActivityAttachmentFile(activityId, image.id, { signal }) : null;
 }
 
 function getDescriptionPreview(description) {

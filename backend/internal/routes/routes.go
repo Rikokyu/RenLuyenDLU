@@ -64,7 +64,7 @@ func SetupRoutes(
 		dashboardRoutes := v1.Group("")
 		dashboardRoutes.Use(
 			authMiddleware,
-			middleware.AllowRoles("ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_TEACHER", "CLASS_OFFICER"),
+			middleware.AllowRoles("ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_TEACHER"),
 		)
 		dashboardHandler := handler.NewDashboardHandler(repository.NewDashboardRepository(db))
 		dashboardRoutes.GET("/dashboard/overview", dashboardHandler.GetOverview)

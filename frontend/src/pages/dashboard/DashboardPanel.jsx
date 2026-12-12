@@ -1,6 +1,6 @@
-export default function DashboardPanel({ title, subtitle, children, wide = false }) {
+export default function DashboardPanel({ title, subtitle, children }) {
   return (
-    <article className={`dashboard-panel${wide ? " dashboard-panel--wide" : ""}`}>
+    <article className="dashboard-panel">
       <header>
         <div>
           <h2>{title}</h2>

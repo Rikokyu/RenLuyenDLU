@@ -401,11 +401,16 @@
   border-radius: 14px;
 }
 
-.activity-detail-no-images > span {
+.activity-detail-no-images > img {
+  width: min(100%, 240px);
+  aspect-ratio: 16 / 9;
   flex: 0 0 auto;
-  color: #dc8c5c;
-  font-size: 34px;
-  line-height: 1;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.activity-detail-no-images > div {
+  flex: 1;
 }
 
 .activity-detail-no-images strong {
@@ -878,6 +883,15 @@
 
   .activity-detail-gallery.is-single {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .activity-detail-no-images {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .activity-detail-no-images > img {
+    width: 100%;
   }
 
   .activity-registration-review li {

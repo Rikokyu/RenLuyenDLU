@@ -108,6 +108,7 @@ func (s *authService) GetProfile(ctx context.Context, userID int64) (Profile, er
 			CASE
 				WHEN e.status = 1 THEN 'Đã duyệt'
 				WHEN e.status = 2 THEN 'Đã từ chối'
+				WHEN e.status = 3 THEN 'Cần bổ sung'
 				WHEN e.id IS NOT NULL THEN 'Chờ duyệt'
 				ELSE 'Chưa nộp'
 			END AS evidence_status,

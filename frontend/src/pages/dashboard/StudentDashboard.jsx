@@ -3,7 +3,8 @@ import { Link } from "react-router-dom";
 import { getProfile } from "../../services/authService";
 import { getActivities } from "../../services/activityService";
 import { getCurrentUser } from "../../store/authStore";
-import "./StudentDashboard.css";
+import DashboardPanel from "./DashboardPanel";
+import ActivityCover from "./ActivityCover";
 
 export default function StudentDashboard() {
   const user = getCurrentUser();
@@ -41,171 +42,175 @@ export default function StudentDashboard() {
     return () => controller.abort();
   }, [loadDashboard, refreshKey]);
 
-  const upcomingActivities = useMemo(() => {
-    const now = Date.now();
-    return activities
+  const history = profile?.activities || [];
+  const now = Date.now();
+  const registeredActivities = history.filter(
+    (activity) => activity.registrationStatus === "Đã đăng ký",
+  );
+  const ongoingActivities = registeredActivities.filter((activity) => {
+    const beginsAt = new Date(activity.timeBegin).getTime();
+    const endsAt = new Date(activity.timeEnd).getTime();
+    return beginsAt <= now && endsAt > now;
+  });
+  const completedActivities = registeredActivities.filter((activity) => (
+    new Date(activity.timeEnd).getTime() <= now &&
+    activity.evidenceStatus === "Đã duyệt"
+  ));
+  const pendingEvidence = history.filter(
+    (activity) => activity.registrationStatus === "Đã đăng ký" &&
+      activity.evidenceStatus === "Chờ duyệt",
+  );
+
+  const featuredActivities = useMemo(() => {
+    const visible = activities.filter((activity) => (
+      Number(activity.status) !== 0 && !activity.isDraft
+    ));
+    const upcoming = visible
       .filter((activity) => {
-        const startsAt = new Date(activity.timeBegin).getTime();
         const endsAt = new Date(activity.timeEnd).getTime();
-        const isRunning = startsAt <= now && endsAt > now;
-        const hasSpace = Number(activity.registeredCount) < Number(activity.slot);
-        return Number(activity.status) !== 0 &&
-          endsAt > now &&
-          (isRunning || hasSpace);
+        return endsAt > now &&
+          Number(activity.registeredCount) < Number(activity.slot);
       })
       .sort((left, right) => (
         new Date(left.timeBegin).getTime() - new Date(right.timeBegin).getTime()
+      ));
+    if (upcoming.length) return upcoming.slice(0, 6);
+    return visible
+      .sort((left, right) => (
+        new Date(right.timeBegin).getTime() - new Date(left.timeBegin).getTime()
       ))
       .slice(0, 6);
-  }, [activities]);
+  }, [activities, now]);
 
-  const history = profile?.activities || [];
-  const pendingEvidence = history.filter(
-    (activity) => activity.evidenceStatus === "Chờ duyệt",
-  ).length;
-  const activeRegistrations = history.filter(
-    (activity) => activity.registrationStatus === "Đã đăng ký",
-  ).length;
-  const featuredActivity = upcomingActivities[0];
+  const stats = [
+    ["Hoạt động đã đăng ký", registeredActivities.length, "Các hoạt động đã xác nhận", "◉", "/profile"],
+    ["Đang diễn ra", ongoingActivities.length, "Hoạt động trong thời gian tổ chức", "◷", "/activities?status=running"],
+    ["Đã hoàn thành", completedActivities.length, "Có minh chứng được duyệt", "✓", "/profile"],
+    ["Minh chứng chờ xác nhận", pendingEvidence.length, "Đang chờ giảng viên xem xét", "▦", "/evidence"],
+  ];
 
   return (
-    <div className="student-home">
-      <main className="student-content">
-        <section className="student-hero">
-          <div className="student-hero__content">
-            <span className="student-pill">CỔNG SINH VIÊN</span>
-            <h2>Xin chào, {profile?.user?.lastName || user?.name || "bạn"}!</h2>
-            <p>
-              Theo dõi hoạt động rèn luyện, điểm số và tình trạng minh chứng
-              ngay tại trang chủ.
-            </p>
-            <Link to="/activities" className="student-primary-button">
-              Tìm hoạt động để đăng ký
-            </Link>
-          </div>
+    <div className="dashboard-personal">
+      <header className="dashboard-personal-hero">
+        <div>
+          <span className="dashboard-eyebrow">{profile?.user?.classCode || "Khu vực cá nhân"}</span>
+          <h1>Xin chào, {profile?.user?.lastName || user?.name || "bạn"}!</h1>
+          <p>Theo dõi hoạt động đã đăng ký, tiến độ tham gia và minh chứng của bạn.</p>
+        </div>
+        <Link className="dashboard-primary-action" to="/activities">Khám phá hoạt động</Link>
+      </header>
 
-          <aside className="student-news-panel">
-            <h3>TỔNG QUAN CỦA BẠN</h3>
-            {loading ? (
-              <p className="student-dashboard-message">Đang tải dữ liệu...</p>
-            ) : (
-              <ul className="student-summary-list">
-                <li>
-                  <span>Điểm rèn luyện</span>
-                  <strong>{profile?.trainingScore ?? 0}/100</strong>
-                </li>
-                <li>
-                  <span>Xếp loại hiện tại</span>
-                  <strong>{profile?.trainingRank || "Chưa có điểm"}</strong>
-                </li>
-                <li>
-                  <span>Hoạt động đã đăng ký</span>
-                  <strong>{activeRegistrations}</strong>
-                </li>
-                <li>
-                  <span>Minh chứng chờ duyệt</span>
-                  <strong>{pendingEvidence}</strong>
-                </li>
-              </ul>
-            )}
-            <div className="student-dashboard-links">
-              <Link to="/profile">Xem hồ sơ và lịch sử</Link>
-              <Link to="/evidence">Quản lý minh chứng</Link>
-            </div>
-          </aside>
-        </section>
+      {error && (
+        <div className="dashboard-data-error" role="alert">
+          <span>{error}</span>
+          <button type="button" onClick={() => setRefreshKey((key) => key + 1)}>
+            Thử lại
+          </button>
+        </div>
+      )}
 
-        {error && (
-          <div className="student-dashboard-error" role="alert">
-            <span>{error}</span>
-            <button type="button" onClick={() => setRefreshKey((key) => key + 1)}>
-              Thử lại
-            </button>
-          </div>
-        )}
+      <section className="dashboard-personal-stats" aria-label="Tổng quan cá nhân">
+        {stats.map(([label, value, note, icon, to]) => (
+          <Link
+            className="dashboard-personal-stat dashboard-personal-stat--link"
+            to={to}
+            key={label}
+            aria-label={`${label}: ${formatNumber(value)}. Mở phần liên quan`}
+          >
+            <div><span>{label}</span><b aria-hidden="true">{icon}</b></div>
+            <strong>{loading ? "…" : error ? "—" : formatNumber(value)}</strong>
+            <small>{note}</small>
+          </Link>
+        ))}
+      </section>
 
-        <section className="student-events">
-          <div className="student-events__header">
-            <div>
-              <h3>
-                {upcomingActivities.some((activity) => new Date(activity.timeBegin).getTime() <= Date.now())
-                  ? "HOẠT ĐỘNG ĐANG DIỄN RA VÀ SẮP TỚI"
-                  : featuredActivity ? "HOẠT ĐỘNG SẮP TỚI" : "HOẠT ĐỘNG ĐANG MỞ"}
-              </h3>
-              <p>
-                {featuredActivity
-                  ? `Sự kiện gần nhất: ${featuredActivity.title}`
-                  : "Các hoạt động còn chỗ đăng ký"}
-              </p>
-            </div>
-            <Link to="/activities">Xem tất cả</Link>
-          </div>
-
+      <div className="dashboard-personal-grid">
+        <DashboardPanel
+          title="Hoạt động mới và sắp diễn ra"
+          subtitle="Ưu tiên hoạt động đang mở; nếu chưa có, xem các hoạt động gần đây"
+        >
           {loading ? (
-            <p className="student-dashboard-message">Đang tải hoạt động...</p>
-          ) : upcomingActivities.length ? (
-            <div className="student-event-grid">
-              {upcomingActivities.map((activity, index) => (
-                <article className="student-event-card" key={activity.id}>
-                  <div className="student-event-card__badge">
-                    {new Date(activity.timeBegin).getTime() <= Date.now()
-                      ? "Đang diễn ra"
-                      : index === 0 ? "Sắp diễn ra" : "Còn đăng ký"}
-                  </div>
-                  <div className="student-event-card__body">
-                    <h4>{activity.title}</h4>
+            <p className="dashboard-empty">Đang tải hoạt động...</p>
+          ) : featuredActivities.length ? (
+            <div className="dashboard-event-grid">
+              {featuredActivities.map((activity) => {
+                const beginsAt = new Date(activity.timeBegin).getTime();
+                const endsAt = new Date(activity.timeEnd).getTime();
+                const status = beginsAt <= now && endsAt > now
+                  ? "Đang diễn ra"
+                  : endsAt <= now ? "Đã kết thúc" : "Sắp diễn ra";
+                return (
+                  <Link
+                    className="dashboard-event-card"
+                    key={activity.id}
+                    to={`/activities/${activity.id}`}
+                    aria-label={`Xem chi tiết hoạt động ${activity.title}`}
+                  >
+                    <ActivityCover activity={activity} />
+                    <span className="dashboard-event-card__status">
+                      {status} · {activity.activityCategory || "Hoạt động sinh viên"}
+                    </span>
+                    <h3>{activity.title}</h3>
                     <p>{formatDate(activity.timeBegin)}</p>
-                    <p>{activity.registeredCount}/{activity.slot} đã đăng ký</p>
-                    <Link to={`/activities/${activity.id}`}>Xem chi tiết</Link>
-                  </div>
-                </article>
-              ))}
+                    <small>{formatNumber(activity.registeredCount)} / {formatNumber(activity.slot)} chỗ đã đăng ký</small>
+                    <span className="dashboard-event-card__link-label">Xem chi tiết</span>
+                  </Link>
+                );
+              })}
             </div>
           ) : (
-            <p className="student-dashboard-message">
-              {error
-                ? "Chưa thể lấy danh sách hoạt động."
-                : "Hiện chưa có hoạt động còn chỗ đăng ký."}
+            <p className="dashboard-empty">
+              {error ? "Chưa thể tải danh sách hoạt động." : "Hiện chưa có hoạt động để hiển thị."}
             </p>
           )}
-        </section>
+          <Link className="dashboard-panel-link" to="/activities">Xem tất cả hoạt động</Link>
+        </DashboardPanel>
 
-        <section className="student-events student-history">
-          <div className="student-events__header">
-            <div>
-              <h3>HOẠT ĐỘNG GẦN ĐÂY CỦA BẠN</h3>
-              <p>Trạng thái đăng ký và minh chứng mới nhất</p>
-            </div>
-            <Link to="/profile">Xem lịch sử</Link>
-          </div>
+        <DashboardPanel
+          title="Hoạt động gần đây của bạn"
+          subtitle="Tình trạng đăng ký và minh chứng"
+        >
           {loading ? (
-            <p className="student-dashboard-message">Đang tải lịch sử...</p>
+            <p className="dashboard-empty">Đang tải lịch sử...</p>
           ) : history.length ? (
-            <ul className="student-history-list">
-              {history.slice(0, 5).map((activity, index) => (
-                <li key={`${activity.title}-${activity.registeredAt}-${index}`}>
-                  <div>
-                    <strong>{activity.title}</strong>
-                    <span>{activity.registeredAt}</span>
-                  </div>
+            <ul className="dashboard-personal-history">
+              {history.slice(0, 6).map((activity, index) => (
+                <li key={`${activity.activityId}-${activity.registeredAt}-${index}`}>
+                  <Link to={`/activities/${activity.activityId}`}>{activity.title}</Link>
                   <span>{activity.registrationStatus}</span>
-                  <span>{activity.evidenceStatus}</span>
+                  <small>{activity.evidenceStatus}</small>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="student-dashboard-message">
-              Bạn chưa đăng ký hoạt động nào. <Link to="/activities">Khám phá hoạt động</Link>
+            <p className="dashboard-empty">
+              {error
+                ? "Chưa thể tải lịch sử hoạt động."
+                : <>Bạn chưa đăng ký hoạt động nào. <Link to="/activities">Khám phá hoạt động</Link></>}
             </p>
           )}
-        </section>
-      </main>
+        </DashboardPanel>
+
+        <DashboardPanel title="Minh chứng của bạn" subtitle="Theo dõi tiến độ xét duyệt">
+          <div className="dashboard-evidence-status">
+            <strong>{loading ? "…" : error ? "—" : formatNumber(pendingEvidence.length)}</strong>
+            <span>minh chứng đang chờ xác nhận</span>
+          </div>
+          <p className="dashboard-muted">
+            Khi hoạt động kết thúc, hãy gửi minh chứng để hoàn tất quá trình tham gia.
+          </p>
+          <Link className="dashboard-panel-link" to="/evidence">Mở trang minh chứng</Link>
+        </DashboardPanel>
+      </div>
     </div>
   );
 }
 
+function formatNumber(value) {
+  return new Intl.NumberFormat("vi-VN").format(Number(value) || 0);
+}
+
 function formatDate(value) {
-  if (!value) return "Chưa xác định";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Chưa xác định";
   return new Intl.DateTimeFormat("vi-VN", {

@@ -86,6 +86,18 @@ export async function getActivityImage(id, { signal } = {}) {
   return response.data;
 }
 
+export async function getActivityThumbnail(id, { signal } = {}) {
+  try {
+    return await getActivityImage(id, { signal });
+  } catch (requestError) {
+    if (requestError.response?.status !== 404) throw requestError;
+  }
+
+  const attachments = await getActivityAttachments(id, { signal });
+  const image = attachments.find((attachment) => attachment.contentType?.startsWith("image/"));
+  return image ? getActivityAttachmentFile(id, image.id, { signal }) : null;
+}
+
 export async function createActivity(activity) {
   const response = await apiClient.post(`${API_BASE_URL}/activities`, activity);
   publishActivityChange();

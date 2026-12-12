@@ -12,6 +12,7 @@ import {
 } from "../../services/activityService";
 import { getCurrentUser } from "../../store/authStore";
 import { sanitizeActivityHtml } from "./activityDescription";
+import { getActivityFallbackImage } from "../dashboard/activityArtwork";
 import "./ActivityDetail.css";
 
 export default function ActivityDetail() {
@@ -401,13 +402,16 @@ export default function ActivityDetail() {
             )}
             {gallery.length === 0 && (
               <div className="activity-detail-no-images" role="status">
-                <span aria-hidden="true">▧</span>
+                <img
+                  src={getActivityFallbackImage(activity.activityCategory)}
+                  alt={`Ảnh minh họa: ${activity.title}`}
+                />
                 <div>
-                  <strong>{attachmentsLoading ? "Đang tải ảnh hoạt động..." : "Chưa có ảnh minh họa"}</strong>
+                  <strong>{attachmentsLoading ? "Đang kiểm tra ảnh hoạt động..." : "Ảnh minh họa hoạt động"}</strong>
                   <p>
                     {attachmentError
-                      ? "Không thể kiểm tra ảnh đính kèm do API tệp chưa khả dụng."
-                      : "Ảnh bìa và ảnh đính kèm theo từng đợt sẽ hiển thị tại đây."}
+                      ? "Ảnh thật chưa tải được; đang hiển thị ảnh minh họa theo loại hoạt động."
+                      : "Ảnh bìa đã tải lên sẽ thay thế ảnh minh họa này."}
                   </p>
                 </div>
               </div>

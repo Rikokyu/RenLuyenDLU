@@ -14,14 +14,36 @@ type DashboardOverview struct {
 	PendingEvidence       int64                 `json:"pendingEvidence"`
 	CompletionRate        int                   `json:"completionRate"`
 	Activities            []DashboardActivity   `json:"activities"`
+	Months                []DashboardMonth      `json:"months"`
+	Categories            []DashboardCategory   `json:"categories"`
+	Classes               []DashboardClass      `json:"classes"`
 	RecentRegistrations   []DashboardEnrollment `json:"recentRegistrations"`
 	RecentEvidence        []DashboardEvidence   `json:"recentEvidence"`
+}
+
+type DashboardMonth struct {
+	Month         string `json:"month"`
+	Registrations int64  `json:"registrations"`
+	Completed     int64  `json:"completed"`
+}
+
+type DashboardCategory struct {
+	Name      string `json:"name"`
+	Completed int64  `json:"completed"`
+}
+
+type DashboardClass struct {
+	Code                  string `json:"code"`
+	TotalStudents         int64  `json:"totalStudents"`
+	ParticipatingStudents int64  `json:"participatingStudents"`
+	ParticipationRate     int    `json:"participationRate"`
 }
 
 type DashboardActivity struct {
 	ID              int64     `json:"id"`
 	ActivityCode    string    `json:"activityCode"`
 	Title           string    `json:"title"`
+	Category        string    `json:"category"`
 	TimeBegin       time.Time `json:"timeBegin"`
 	TimeEnd         time.Time `json:"timeEnd"`
 	Slot            int       `json:"slot"`

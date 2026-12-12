@@ -1,20 +1,15 @@
 import TeacherDashboard from "./TeacherDashboard";
 import StudentDashboard from "./StudentDashboard";
 import { useCurrentUser } from "../../hooks/useAuth";
+import "./Dashboard.css";
 
 export default function Dashboard() {
   const role = useCurrentUser()?.role;
+  const isPersonalDashboard = role === "STUDENT" || role === "CLASS_OFFICER";
 
   return (
     <section className="dashboard-page" aria-label="Bảng điều khiển">
-      {role === "ADMIN" ||
-      role === "STUDENT_AFFAIRS_ASSISTANT" ||
-      role === "HOMEROOM_TEACHER" ||
-      role === "CLASS_OFFICER" ? (
-        <TeacherDashboard />
-      ) : (
-        <StudentDashboard />
-      )}
+      {isPersonalDashboard ? <StudentDashboard /> : <TeacherDashboard />}
     </section>
   );
 }

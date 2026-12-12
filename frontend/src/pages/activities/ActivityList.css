@@ -584,8 +584,11 @@
 .activity-card__image {
   position: relative;
   height: 150px;
-  background: linear-gradient(135deg, rgba(14, 19, 25, 0.18), rgba(14, 19, 25, 0.38)),
-    url("https://images.unsplash.com/photo-1522202176988-66273c2fd55f?auto=format&fit=crop&w=900&q=80") center/cover no-repeat;
+  background: linear-gradient(
+    125deg,
+    color-mix(in srgb, var(--primary-green) 22%, var(--popover-bg)),
+    color-mix(in srgb, var(--accent-orange) 18%, var(--popover-bg))
+  );
 }
 
 .activity-card__image img {

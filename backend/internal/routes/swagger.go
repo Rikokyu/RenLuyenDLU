@@ -378,7 +378,7 @@ const openAPIDocument = `{
     "/dashboard/overview": {
       "get": {
         "tags": ["Dashboard"],
-        "summary": "Lấy số liệu tổng quan theo vai trò và lớp/khoa được phân công",
+        "summary": "Lấy chỉ số tham gia, hoàn thành và biểu đồ theo phạm vi được phân quyền",
         "security": [{"BearerAuth": []}],
         "responses": {"200": {"description": "Số liệu tổng quan và hoạt động trong phạm vi"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
       }
