@@ -386,27 +386,7 @@ export default function ActivityForm() {
         throw new Error("Không nhận được mã hoạt động để tải tệp đính kèm.");
       }
 
-      let savedPeriods = savedActivity?.periods;
-      let periodLookupError = "";
-      if (hasUploads && !hasUsableSavedPeriods(savedPeriods, periodPayload)) {
-        try {
-          savedPeriods = (await getActivity(activityId))?.periods;
-        } catch (lookupError) {
-          periodLookupError = getActivityErrorMessage(lookupError);
-        }
-      }
-      const hasUsablePeriods = hasUsableSavedPeriods(savedPeriods, periodPayload);
-      const existingPeriodIds = new Set(
-        periodPayload.filter((period) => period.id).map((period) => Number(period.id)),
-      );
-      const newlySavedPeriods = (savedPeriods || []).filter(
-        (period) => !existingPeriodIds.has(Number(period.id)),
-      );
-      const newPeriodPositionByInputIndex = new Map();
-      let newPeriodPosition = 0;
-      periodPayload.forEach((period, index) => {
-        if (!period.id) newPeriodPositionByInputIndex.set(index, newPeriodPosition++);
-      });
+      const periodIndexByInputIndex = getPeriodIndexByInputIndex(periodPayload);
 
       const uploadFailures = [];
       if (coverImageFile) {
@@ -418,18 +398,10 @@ export default function ActivityForm() {
       }
       for (const { period, index } of periodsWithFiles) {
         try {
-          if (!hasUsablePeriods) {
-            throw new Error(
-              periodLookupError || "Máy chủ chưa trả về mã các đợt đã lưu. Vui lòng tải lại hoạt động rồi thử lại.",
-            );
-          }
-          const savedPeriod = period.id
-            ? savedPeriods?.find((item) => Number(item.id) === Number(period.id))
-            : newlySavedPeriods[newPeriodPositionByInputIndex.get(index)];
-          if (!savedPeriod?.id) {
-            throw new Error(`Không tìm thấy đợt "${period.name}" sau khi lưu hoạt động.`);
-          }
-          const uploadedFiles = await uploadActivityAttachments(activityId, period.files, Number(savedPeriod.id));
+          const uploadedFiles = await uploadActivityAttachments(activityId, period.files, {
+            periodId: period.id,
+            periodIndex: periodIndexByInputIndex.get(index),
+          });
           if (
             uploadedFiles.length !== period.files.length ||
             uploadedFiles.some((file) => file.periodId == null)
@@ -973,13 +945,22 @@ function isAcademicYear(value) {
   return Boolean(match && Number(match[2]) === Number(match[1]) + 1);
 }
 
-function hasUsableSavedPeriods(savedPeriods, periodPayload) {
-  return Array.isArray(savedPeriods) &&
-    savedPeriods.length === periodPayload.length &&
-    savedPeriods.every((period) => Number.isInteger(Number(period.id)) && Number(period.id) > 0) &&
-    periodPayload.every((period) => (
-      !period.id || savedPeriods.some((saved) => Number(saved.id) === Number(period.id))
-    ));
+function getPeriodIndexByInputIndex(periods) {
+  // The upload API resolves period_index by ID order; newly added periods receive later IDs.
+  const orderedPeriods = periods.map((period, inputIndex) => ({
+    period,
+    inputIndex,
+    periodId: Number(period.id),
+  }));
+  orderedPeriods.sort((left, right) => {
+    const leftHasId = Number.isInteger(left.periodId) && left.periodId > 0;
+    const rightHasId = Number.isInteger(right.periodId) && right.periodId > 0;
+    if (leftHasId && rightHasId) return left.periodId - right.periodId;
+    if (leftHasId) return -1;
+    if (rightHasId) return 1;
+    return left.inputIndex - right.inputIndex;
+  });
+  return new Map(orderedPeriods.map(({ inputIndex }, index) => [inputIndex, index]));
 }
 
 function isCoverImageFile(file) {

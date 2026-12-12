@@ -48,8 +48,17 @@ export async function uploadActivityImage(id, file) {
   return response.data;
 }
 
-export async function uploadActivityAttachments(id, files, periodId) {
-  if (!Number.isInteger(Number(periodId)) || Number(periodId) <= 0) {
+export async function uploadActivityAttachments(id, files, { periodId, periodIndex } = {}) {
+  let params;
+  if (periodId != null && Number.isInteger(Number(periodId)) && Number(periodId) > 0) {
+    params = { period_id: Number(periodId) };
+  } else if (
+    periodIndex != null &&
+    Number.isInteger(Number(periodIndex)) &&
+    Number(periodIndex) >= 0
+  ) {
+    params = { period_index: Number(periodIndex) };
+  } else {
     throw new Error("Không xác định được đợt hoạt động đã lưu để tải tệp lên.");
   }
   const form = new FormData();
@@ -57,7 +66,7 @@ export async function uploadActivityAttachments(id, files, periodId) {
   const response = await apiClient.post(
     `${API_BASE_URL}/activities/${encodeURIComponent(id)}/attachments`,
     form,
-    { params: { period_id: Number(periodId) } },
+    { params },
   );
   return Array.isArray(response.data?.data) ? response.data.data : [];
 }
