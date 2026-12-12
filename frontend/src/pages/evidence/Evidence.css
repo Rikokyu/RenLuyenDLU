@@ -406,26 +406,22 @@ select.input-custom:focus {
   overflow-x: hidden;
   scrollbar-gutter: stable;
   scrollbar-width: thin;
-  scrollbar-color: var(--primary-green) light-dark(#e7f5ee, var(--deep-dark));
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .evidence-table tbody::-webkit-scrollbar {
-  width: 12px;
+  width: 8px;
 }
 
 .evidence-table tbody::-webkit-scrollbar-track {
-  background: light-dark(#e7f5ee, var(--deep-dark));
+  background: var(--scrollbar-track);
   border-radius: 8px;
 }
 
 .evidence-table tbody::-webkit-scrollbar-thumb {
-  background: light-dark(var(--primary-green), #137046);
-  border: 2px solid light-dark(#e7f5ee, #536173);
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
   border-radius: 8px;
-}
-
-.evidence-table tbody::-webkit-scrollbar-thumb:hover {
-  background: #008f4c;
 }
 
 .evidence-table tbody tr {

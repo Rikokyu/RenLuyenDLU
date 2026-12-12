@@ -317,17 +317,14 @@
 }
 
 .table-scroll-body::-webkit-scrollbar-track {
-  background: light-dark(#f1f1f1, var(--deep-dark));
+  background: var(--scrollbar-track);
   border-radius: 0 0 12px 0;
 }
 
 .table-scroll-body::-webkit-scrollbar-thumb {
-  background: #b0b0b0;
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
   border-radius: 4px;
-}
-
-.table-scroll-body::-webkit-scrollbar-thumb:hover {
-  background: #888888;
 }
 
 .row-stu-gray { background-color: light-dark(#e8e8e8, #1b222c); }

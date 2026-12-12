@@ -390,7 +390,7 @@
 .evidence-workspace .activity-list-box,
 .evidence-workspace textarea {
   scrollbar-width: thin;
-  scrollbar-color: light-dark(#13854f, #69c896) light-dark(#e6f1eb, #19252f);
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .evidence-student-workspace .stats-container {

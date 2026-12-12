@@ -18,16 +18,6 @@
   --report-scroll: var(--accent-orange);
 }
 
-.content:has(.reports-dashboard), .reports-dashboard .report-table-wrap {
-  scrollbar-color: var(--primary-green) var(--content-bg);
-  scrollbar-width: thin;
-}
-
-[data-theme="dark"] .content:has(.reports-dashboard),
-[data-theme="dark"] .reports-dashboard .report-table-wrap {
-  scrollbar-color: var(--accent-orange) var(--light-dark);
-}
-
 .reports-dashboard :is(section, [id]) { scroll-margin-top: 12px; }
 .reports-dashboard h1 { font-size: clamp(22px, 3vw, 32px); }
 .reports-dashboard h2 { font-size: 16px; }

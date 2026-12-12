@@ -1,6 +1,8 @@
 :root {
   --primary-green: #14ae5c;
   --accent-orange: #ff8b50;
+  --scrollbar-thumb: var(--primary-green);
+  --scrollbar-track: var(--content-bg, #f8fafc);
   --white: #ffffff;
   --black: #000000;
   --light-black: #0000005d;
@@ -16,6 +18,8 @@
 }
 
 [data-theme="light"] {
+  --scrollbar-thumb: var(--primary-green);
+  --scrollbar-track: var(--content-bg);
   --sidebar-bg: var(--white);
   --header-bg: var(--white);
   --content-bg: #f8fafc;
@@ -35,6 +39,8 @@
 }
 
 [data-theme="dark"] {
+  --scrollbar-thumb: var(--accent-orange);
+  --scrollbar-track: var(--light-dark);
   --sidebar-bg: var(--light-dark);
   --header-bg: var(--light-dark);
   --content-bg: #12161c;
@@ -59,6 +65,26 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
+}
+
+* {
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--scrollbar-track);
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border: 2px solid var(--scrollbar-track);
+  border-radius: 8px;
 }
 
 html,
