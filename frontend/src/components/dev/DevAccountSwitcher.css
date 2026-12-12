@@ -1,6 +1,6 @@
 .dev-account-switcher {
   position: fixed;
-  right: 16px;
+  left: 16px;
   bottom: 16px;
   z-index: 1000;
   color: #17212b;
@@ -19,7 +19,7 @@
 
 .dev-account-switcher__panel {
   position: absolute;
-  right: 0;
+  left: 0;
   bottom: 48px;
   width: min(390px, calc(100vw - 32px));
   padding: 16px;
@@ -95,7 +95,7 @@
 
 @media (max-width: 600px) {
   .dev-account-switcher {
-    right: 8px;
+    left: 8px;
     bottom: 8px;
   }
 }

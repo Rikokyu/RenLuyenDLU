@@ -1,6 +1,4 @@
 :root {
-  --primary-green: #00a859;
-  --primary-orange: #ff6a38;
   --text-large: 24px;
   --text-small: 16px;
   --radius-20: 20px;
@@ -17,6 +15,7 @@
 
 /* Khung màn hình chính */
 .evidence-stu-container {
+  --primary-orange: var(--accent-orange);
   color-scheme: light;
   width: 100%;
   max-width: 1650px;
@@ -246,31 +245,17 @@
 }
 
 /* Nhóm Radio Button chọn tiêu chí */
-.radio-group {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-left: 10px;
-  color: #ffffff;
-}
-
-.radio-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  cursor: pointer;
-  font-size: var(--text-small);
-}
-
-.radio-item input[type="radio"] {
-  accent-color: #ffffff;
-  width: 18px;
-  height: 18px;
-  cursor: pointer;
-}
-
 .btn-add-evidence {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
   margin-bottom: 24px;
+}
+
+.evidence-review-link {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
 }
 
 /* === BẢNG MINH CHỨNG VÀ THANH CUỘN (SCROLLBAR) === */
@@ -291,7 +276,7 @@
 .table-stu th {
   background-color: light-dark(var(--primary-green), #137046);
   color: #ffffff;
-  font-size: 20px;
+  font-size: 16px;
   font-weight: bold;
   padding: 14px 10px;
   text-align: center;
@@ -310,10 +295,9 @@
 }
 
 .evidence-col-student { width: 16%; }
-.evidence-col-activity { width: 22%; }
+.evidence-col-activity { width: 26%; }
 .evidence-col-date { width: 13%; }
-.evidence-col-file { width: 25%; }
-.evidence-col-score { width: 8%; }
+.evidence-col-file { width: 29%; }
 .evidence-col-status { width: 16%; }
 
 .evidence-filename {
@@ -499,7 +483,7 @@
 
 .evidence-stu-container .table-stu td:nth-child(1),
 .evidence-stu-container .table-stu td:nth-child(2),
-.evidence-stu-container .table-stu td:nth-child(6) {
+.evidence-stu-container .table-stu td:nth-child(5) {
   overflow-wrap: anywhere;
 }
 
@@ -695,12 +679,6 @@
   color: light-dark(#888, var(--text-muted));
   letter-spacing: 0.5px;
   margin-bottom: 4px;
-}
-
-.score-pill {
-  color: light-dark(#00a859, #75e2af);
-  font-weight: bold;
-  font-size: 18px;
 }
 
 .evidence-image-box {

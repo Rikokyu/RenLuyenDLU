@@ -1,6 +1,5 @@
 :root {
-  --primary-green: #00a859;
-  --primary-orange: #ff6a38;
+  --primary-orange: var(--accent-orange);
   --text-large-size: 24px;
   --text-small-size: 16px;
   --border-radius-custom: 20px;
@@ -452,7 +451,7 @@ select.input-custom:focus {
 
 .evidence-table th:nth-child(4),
 .evidence-table td:nth-child(4) {
-  width: 18%;
+  width: 22%;
 }
 
 .evidence-table th:nth-child(5),
@@ -462,18 +461,13 @@ select.input-custom:focus {
 
 .evidence-table th:nth-child(6),
 .evidence-table td:nth-child(6) {
-  width: 8%;
-}
-
-.evidence-table th:nth-child(7),
-.evidence-table td:nth-child(7) {
-  width: 12%;
+  width: 16%;
 }
 
 .evidence-table th {
   background-color: light-dark(var(--primary-green), #137046);
   color: #ffffff;
-  font-size: var(--text-large-size);
+  font-size: 16px;
   font-weight: 700;
   padding: 20px 16px;
   text-align: center;

@@ -18,7 +18,7 @@ const allRoles = [
   "HOMEROOM_CLASS_OFFICER",
   "STUDENT",
 ];
-const reportRoles = allRoles.filter((role) => role !== "STUDENT");
+const reportRoles = ["ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_TEACHER"];
 
 function normalizeRole(role) {
   if (role === "HOMEROOM_TEACHER" || role === "CLASS_OFFICER") {
@@ -31,9 +31,9 @@ function RequireAuth({ children }) {
   return useCurrentUser() ? children : <Navigate to="/login" replace />;
 }
 
-function RequireRole({ roles, children }) {
+function RequireRole({ roles, children, exact = false }) {
   const user = useCurrentUser();
-  return roles.includes(normalizeRole(user?.role)) ? (
+  return roles.includes(exact ? user?.role : normalizeRole(user?.role)) ? (
     children
   ) : (
     <Navigate to="/dashboard" replace />
@@ -92,20 +92,28 @@ export default function AppRoutes() {
           path="/evidence"
           element={
             <RequireRole roles={allRoles}>
-              {role === "STUDENT" ? <EvidenceForStu /> : <Evidence />}
+              {["STUDENT", "CLASS_OFFICER"].includes(role) ? <EvidenceForStu /> : <Evidence />}
             </RequireRole>
           }
         />
         <Route
           path="/reports"
           element={
-            <RequireRole roles={reportRoles}>
+            <RequireRole roles={reportRoles} exact>
               <Reports />
             </RequireRole>
           }
         />
         <Route path="/profile" element={<Profile />} />
         <Route path="/evidence/student" element={<EvidenceForStu />} />
+        <Route
+          path="/evidence/review"
+          element={
+            <RequireRole roles={["STUDENT", "HOMEROOM_CLASS_OFFICER"]}>
+              <Evidence classReview />
+            </RequireRole>
+          }
+        />
         <Route
           path="/manager"
           element={

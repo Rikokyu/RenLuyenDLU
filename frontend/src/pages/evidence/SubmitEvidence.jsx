@@ -1,6 +1,7 @@
 ﻿import React, { useCallback, useEffect, useRef, useState } from "react";
 import { evidenceApi } from "../../services/evidenceService";
 import { getCurrentUser } from "../../store/authStore";
+import "./EvidenceImageGallery.css";
 
 // Tao request_key ngau nhien, idempotent: moi lan mo modal la 1 key moi
 function generateRequestKey() {
@@ -10,11 +11,12 @@ function generateRequestKey() {
 }
 
 const MAX_SIZE_MB = 5;
+const MAX_IMAGES = 5;
 const MAX_IMAGE_PIXELS = 20_000_000;
 const ACCEPTED_TYPES = ["image/jpeg", "image/png"];
 const ACCEPTED_EXT = [".jpg", ".jpeg", ".png"];
 
-export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId }) {
+export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId, editingEvidence }) {
   const user = getCurrentUser();
   const userId = targetUserId || user?.id;
 
@@ -24,8 +26,9 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
 
   const [search, setSearch] = useState("");
   const [selectedActivity, setSelectedActivity] = useState(null);
-  const [file, setFile] = useState(null);
-  const [preview, setPreview] = useState(null);
+  const [files, setFiles] = useState([]);
+  const [loadingImages, setLoadingImages] = useState(!!editingEvidence);
+  const [previews, setPreviews] = useState([]);
   const [dragOver, setDragOver] = useState(false);
 
   const [uploading, setUploading] = useState(false);
@@ -40,6 +43,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
 
   // Load danh sach hoat dong da dang ky
   useEffect(() => {
+    if (editingEvidence) return;
     let cancelled = false;
     setLoadingActivities(true);
     setActivitiesError("");
@@ -58,15 +62,31 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
         if (!cancelled) setLoadingActivities(false);
       });
     return () => { cancelled = true; };
-  }, [userId]);
+  }, [userId, editingEvidence]);
+
+  useEffect(() => {
+    if (!editingEvidence) return;
+    const controller = new AbortController();
+    const { id } = editingEvidence;
+    evidenceApi.getEvidenceImageNames(id, false, controller.signal)
+      .then((names) => Promise.all(names.map(async (name, index) => {
+        const blob = await evidenceApi.getEvidenceImage(id, false, index, controller.signal);
+        return new File([blob], name, { type: blob.type });
+      })))
+      .then((images) => { if (!controller.signal.aborted) setFiles(images); })
+      .catch(() => {
+        if (!controller.signal.aborted) setUploadError("Không thể tải ảnh cũ. Bạn có thể chọn ảnh thay thế.");
+      })
+      .finally(() => { if (!controller.signal.aborted) setLoadingImages(false); });
+    return () => controller.abort();
+  }, [editingEvidence]);
 
   // Preview anh khi chon file
   useEffect(() => {
-    if (!file) { setPreview(null); return; }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    const items = files.map((file) => ({ file, url: URL.createObjectURL(file) }));
+    setPreviews(items);
+    return () => items.forEach(({ url }) => URL.revokeObjectURL(url));
+  }, [files]);
 
   const filteredActivities = activities.filter(
     (a) =>
@@ -84,62 +104,73 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
     return null;
   }, []);
 
-  const handleFileSelect = (f) => {
-    if (submittingRef.current) return;
-    const err = validateFile(f);
-    if (err) { setUploadError(err); return; }
+  const handleFileSelect = (newFiles) => {
+    if (submittingRef.current || loadingImages || newFiles.length === 0) return;
+    if (files.length + newFiles.length > MAX_IMAGES) {
+      setUploadError(`Chỉ được đính kèm tối đa ${MAX_IMAGES} ảnh.`);
+      return;
+    }
+    for (const file of newFiles) {
+      const error = validateFile(file);
+      if (error) {
+        setUploadError(`${file.name}: ${error}`);
+        return;
+      }
+    }
     setUploadError("");
-    setFile(f);
+    setFiles([...files, ...newFiles]);
     requestKeyRef.current = generateRequestKey();
   };
 
-  const handleInputChange = (e) => {
-    const f = e.target.files?.[0];
-    if (f) handleFileSelect(f);
-    e.target.value = "";
+  const handleInputChange = (event) => {
+    handleFileSelect(Array.from(event.target.files));
+    event.target.value = "";
   };
 
-  const handleDrop = (e) => {
-    e.preventDefault();
+  const handleDrop = (event) => {
+    event.preventDefault();
     setDragOver(false);
-    const f = e.dataTransfer.files?.[0];
-    if (f) handleFileSelect(f);
+    handleFileSelect(Array.from(event.dataTransfer.files));
+  };
+
+  const removeFile = (index) => {
+    if (submittingRef.current) return;
+    setFiles((current) => current.filter((_, position) => position !== index));
+    setUploadError("");
+    requestKeyRef.current = generateRequestKey();
   };
 
   const handleSubmit = async () => {
-    if (submittingRef.current) return;
-    if (!selectedActivity) { setUploadError("Vui lòng chọn hoạt động muốn nộp minh chứng."); return; }
-    const fileErr = validateFile(file);
-    if (fileErr) { setUploadError(fileErr); return; }
+    if (submittingRef.current || loadingImages) return;
+    if (!editingEvidence && !selectedActivity) { setUploadError("Vui lòng chọn hoạt động muốn nộp minh chứng."); return; }
+    if (files.length === 0) { setUploadError("Vui lòng chọn ảnh minh chứng."); return; }
     submittingRef.current = true;
-    setUploading(true);
-    let imageBitmap;
-    try {
-      imageBitmap = await createImageBitmap(file);
-    } catch {
-      submittingRef.current = false;
-      setUploading(false);
-      setUploadError("Không đọc được ảnh. Tệp có thể sai định dạng JPG/PNG hoặc đã bị hỏng.");
-      return;
-    }
-    const { width, height } = imageBitmap;
-    imageBitmap.close();
-    if (width * height > MAX_IMAGE_PIXELS) {
-      submittingRef.current = false;
-      setUploading(false);
-      setUploadError(`Ảnh có kích thước ${width} × ${height}, vượt giới hạn 20 triệu điểm ảnh.`);
-      return;
-    }
-
     setUploading(true);
     setUploadError("");
     setUploadProgress(0);
 
     try {
+      for (const file of files) {
+        let bitmap;
+        try {
+          bitmap = await createImageBitmap(file);
+        } catch {
+          setUploadError(`${file.name}: Không đọc được ảnh JPG hoặc PNG.`);
+          return;
+        }
+        const { width, height } = bitmap;
+        bitmap.close();
+        if (width * height > MAX_IMAGE_PIXELS) {
+          setUploadError(`${file.name}: Ảnh có kích thước ${width} × ${height}, vượt giới hạn 20 triệu điểm ảnh.`);
+          return;
+        }
+      }
       const result = await evidenceApi.submitEvidence({
-        registrationId: selectedActivity.registrationId,
+        registrationId: selectedActivity?.registrationId,
+        evidenceId: editingEvidence?.id,
+        supplementReviewId: editingEvidence?.supplementReviewId,
         requestKey: requestKeyRef.current,
-        file,
+        files,
         userId,
         onUploadProgress: ({ loaded, total }) => {
           if (total) setUploadProgress(Math.min(99, Math.round(loaded * 100 / total)));
@@ -150,7 +181,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
       onClose();
     } catch (err) {
       setUploadProgress(0);
-      if (err.response?.data?.code === "evidence_already_submitted") {
+      if (!editingEvidence && err.response?.data?.code === "evidence_already_submitted") {
         setActivities((current) => current.filter((activity) => activity.activityCode !== selectedActivity.activityCode));
         setSelectedActivity(null);
       }
@@ -169,12 +200,19 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
       <div className="modal-content-stu submit-modal">
         {/* Tieu de */}
         <h2 className="text-large font-bold modal-title-bar">
-          <span>Nộp minh chứng</span>
+          <span>{editingEvidence ? "Bổ sung minh chứng" : "Nộp minh chứng"}</span>
           <button className="btn-modal-close" onClick={onClose} disabled={uploading} title="Đóng" aria-label="Đóng hộp nộp minh chứng">&#x2715;</button>
         </h2>
 
         {/* Buoc 1: Chon hoat dong */}
-        <div className="submit-section">
+        {editingEvidence ? (
+          <div className="submit-section">
+            <p className="submit-section-label">{editingEvidence.event}</p>
+            {editingEvidence.rejectionReason && (
+              <p className="evidence-review-reason"><strong>Yêu cầu bổ sung:</strong> {editingEvidence.rejectionReason}</p>
+            )}
+          </div>
+        ) : <div className="submit-section">
           <p className="submit-section-label">Bước 1: Chọn hoạt động đã đăng ký</p>
           <input
             type="text"
@@ -203,7 +241,7 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
                 aria-selected={selectedActivity?.registrationId === a.registrationId}
               >
                 <span className="activity-option-title">{a.title}</span>
-                <span className="activity-option-meta">{a.activityCode} &bull; {a.score} điểm</span>
+                <span className="activity-option-meta">{a.activityCode}</span>
               </div>
             ))}
           </div>
@@ -212,54 +250,51 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
               Đã chọn: <strong>{selectedActivity.title}</strong> ({selectedActivity.activityCode})
             </div>
           )}
-        </div>
+        </div>}
 
         {/* Buoc 2: Tai anh minh chung */}
         <div className="submit-section">
-          <p className="submit-section-label">Bước 2: Tải ảnh minh chứng</p>
+          <p className="submit-section-label">{editingEvidence ? "Chỉnh sửa ảnh đính kèm" : "Bước 2: Tải ảnh minh chứng"}</p>
+          {loadingImages && <p role="status">Đang tải ảnh đã nộp...</p>}
 
           <button
             type="button"
-            className={`dropzone-box ${dragOver ? "dragover" : ""} ${file ? "has-file" : ""}`}
+            className={`dropzone-box ${dragOver ? "dragover" : ""} ${files.length ? "has-file" : ""}`}
             onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
             onDragLeave={() => setDragOver(false)}
             onDrop={handleDrop}
             onClick={() => !uploading && fileInputRef.current?.click()}
-            disabled={uploading}
+            disabled={uploading || loadingImages}
             aria-label="Chọn hoặc kéo thả ảnh minh chứng"
           >
-            {preview ? (
-              <img src={preview} alt="Ảnh minh chứng xem trước" className="dropzone-preview-img" />
-            ) : (
-              <span className="dropzone-placeholder">
-                <span className="dropzone-icon">&#128247;</span>
-                <span className="dropzone-text">
-                  {dragOver ? "Thả ảnh vào đây" : "Kéo thả hoặc bấm để chọn ảnh"}
-                </span>
-                <span className="dropzone-hint">JPG hoặc PNG, tối đa 5 MB</span>
+            <span className="dropzone-placeholder">
+              <span className="dropzone-icon">&#128247;</span>
+              <span className="dropzone-text">
+                {dragOver ? "Thả ảnh vào đây" : "Kéo thả hoặc bấm để chọn ảnh"}
               </span>
-            )}
+              <span className="dropzone-hint">JPG hoặc PNG · Tối đa 5 ảnh, mỗi ảnh 5 MB</span>
+            </span>
           </button>
           <input
             ref={fileInputRef}
             type="file"
+            multiple
             accept=".jpg,.jpeg,.png"
             style={{ display: "none" }}
             onChange={handleInputChange}
           />
-          {file && (
-            <div className="selected-evidence-file">
-              <p className="file-name-hint">
-                <strong>Đã chọn:</strong> {file.name} ({(file.size / 1024 / 1024).toFixed(2)} MB)
-              </p>
-              <button
-                type="button"
-                className="btn-stu btn-orange"
-                disabled={uploading}
-                onClick={() => { setFile(null); setUploadError(""); }}
-              >
-                Xóa ảnh
-              </button>
+          {previews.length > 0 && (
+            <div className="evidence-image-gallery">
+              {previews.map(({ file, url }, index) => (
+                <figure key={url}>
+                  <img src={url} alt={file.name} />
+                  <figcaption>{file.name}</figcaption>
+                  <button type="button" className="btn-stu btn-orange" disabled={uploading}
+                    aria-label={`Xóa ảnh ${file.name}`} onClick={() => removeFile(index)}>
+                    Xóa ảnh
+                  </button>
+                </figure>
+              ))}
             </div>
           )}
         </div>
@@ -285,9 +320,9 @@ export default function SubmitEvidence({ onClose, onSubmitSuccess, targetUserId 
           <button
             className="btn-stu btn-green"
             onClick={handleSubmit}
-            disabled={uploading || !selectedActivity || !file}
+            disabled={uploading || loadingImages || (!editingEvidence && !selectedActivity) || !files.length}
           >
-            {uploading ? "Đang gửi…" : "Nộp minh chứng"}
+            {uploading ? "Đang gửi…" : editingEvidence ? "Gửi lại để duyệt" : "Nộp minh chứng"}
           </button>
         </div>
       </div>

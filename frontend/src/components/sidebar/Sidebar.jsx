@@ -14,7 +14,7 @@ export default function Sidebar() {
       icon: "/icons/check.svg",
       label: isStudent ? "Minh chứng cá nhân" : "Minh chứng sinh viên",
     },
-    ...(!isStudent
+    ...(isAdmin || isAssistant || user?.role === "HOMEROOM_TEACHER"
       ? [{ to: "/reports", icon: "/icons/report.svg", label: "Báo cáo và thống kê" }]
       : []),
     { to: "/profile", icon: "/icons/profile.svg", label: "Hồ sơ và lịch sử" },

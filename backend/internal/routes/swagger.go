@@ -284,7 +284,7 @@ const openAPIDocument = `{
                 "properties": {
                   "registration_id": {"type": "integer", "format": "int64", "minimum": 1},
                   "request_key": {"type": "string"},
-                  "file": {"type": "string", "format": "binary", "description": "Ảnh JPG/PNG, tối đa 5 MB và 20 megapixel"}
+                  "file": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "format": "binary"}, "description": "Mỗi ảnh JPG/PNG tối đa 5 MB và 20 megapixel"}
                 }
               }
             }
@@ -393,7 +393,7 @@ const openAPIDocument = `{
       "StudentMutation": {"type": "object", "properties": {"studentId": {"type": "string", "pattern": "^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$", "example": "2346A001"}, "email": {"type": "string"}, "classCode": {"type": "string", "example": "MKK50A"}, "faculty": {"type": "string"}, "gender": {"type": "string"}, "birthDay": {"type": "string", "example": "2005-01-15"}, "firstName": {"type": "string"}, "lastName": {"type": "string"}, "studentName": {"type": "string"}, "isInClass": {"type": "boolean"}, "birthPlace": {"type": "string"}, "phone": {"type": "string"}, "classRoleId": {"type": "integer"}, "studyProgramId": {"type": "string"}, "permanentResidence": {"type": "string"}, "hometownCountry": {"type": "string"}, "hometownProvince": {"type": "string"}, "hometownCity": {"type": "string"}, "hometownAddress": {"type": "string"}}},
       "ClassMutation": {"type": "object", "properties": {"code": {"type": "string", "example": "MKK50A"}, "faculty": {"type": "string"}, "academicYear": {"type": "string"}}},
       "AccountMutation": {"type": "object", "properties": {"name": {"type": "string"}, "username": {"type": "string"}, "email": {"type": "string"}, "password": {"type": "string", "description": "Không gửi để giữ nguyên mật khẩu khi cập nhật"}, "gender": {"type": "string"}, "birthDay": {"type": "string"}, "phone": {"type": "string"}, "roleCode": {"type": "string"}, "unit": {"type": "string"}, "classCode": {"type": "string"}, "position": {"type": "string"}, "active": {"type": "boolean"}}},
-      "EvidenceStatusMutation": {"type": "object", "required": ["evidence_id", "status"], "properties": {"evidence_id": {"type": "integer", "format": "int64", "minimum": 1}, "status": {"type": "integer", "description": "1: duyệt, 2: từ chối"}}},
+      "EvidenceStatusMutation": {"type": "object", "required": ["evidence_id", "status"], "properties": {"evidence_id": {"type": "integer", "format": "int64", "minimum": 1}, "status": {"type": "integer", "enum": [1, 2, 3], "description": "1: duyệt, 2: từ chối, 3: yêu cầu bổ sung"}, "rejection_reason": {"type": "string", "maxLength": 1000, "description": "Bắt buộc khi từ chối hoặc yêu cầu bổ sung"}}},
       "EvidenceApproveMutation": {"type": "object", "required": ["evidence_ids"], "properties": {"evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "integer", "format": "int64", "minimum": 1}}}}
       ,"EvidenceSubmitMutation": {"type": "object", "required": ["activityId", "data"], "properties": {"activityId": {"type": "integer", "format": "int64", "minimum": 1}, "data": {"type": "string", "description": "Data URL ảnh JPEG hoặc PNG, tối đa 5 MB"}}}
     }

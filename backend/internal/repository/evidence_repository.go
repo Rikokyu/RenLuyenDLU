@@ -39,6 +39,7 @@ func (r *evidenceRepository) GetEvidences(ctx context.Context, req dto.EvidenceQ
 		Joins("JOIN student s ON s.id = ar.idstudent").
 		Joins(`JOIN "User" u ON u.id = s.iduser`).
 		Joins("JOIN activity a ON a.id = ar.idactivity")
+	query = RestrictEvidenceReview(query, "evidence")
 
 	if req.Search != "" {
 		pattern := "%" + req.Search + "%"
@@ -54,24 +55,7 @@ func (r *evidenceRepository) GetEvidences(ctx context.Context, req dto.EvidenceQ
 	if req.Status != nil {
 		query = query.Where("evidence.status = ?", *req.Status)
 	}
-	if req.SchoolYear != "" || req.Semester != nil {
-		// The evidence calendar treats July as the summer semester.
-		query = query.Joins(`CROSS JOIN LATERAL (
-			SELECT EXTRACT(YEAR FROM a.timebegin)::int -
-				CASE WHEN EXTRACT(MONTH FROM a.timebegin) < 8 THEN 1 ELSE 0 END AS start_year,
-				CASE
-					WHEN EXTRACT(MONTH FROM a.timebegin) = 7 THEN 3
-					WHEN EXTRACT(MONTH FROM a.timebegin) BETWEEN 2 AND 6 THEN 2
-					ELSE 1
-				END AS semester
-		) evidence_period`).Where("a.timebegin IS NOT NULL")
-		if req.SchoolYear != "" {
-			query = query.Where("CONCAT(evidence_period.start_year, '-', evidence_period.start_year + 1) = ?", req.SchoolYear)
-		}
-		if req.Semester != nil {
-			query = query.Where("evidence_period.semester = ?", *req.Semester)
-		}
-	}
+	query = FilterEvidenceAcademicPeriod(query, req.SchoolYear, req.Semester)
 	if req.SchoolYearID != nil {
 		// Match the academic calendar used by reports, based on the activity start date.
 		query = query.Where(`EXISTS (
@@ -134,15 +118,48 @@ func (r *evidenceRepository) GetEvidences(ctx context.Context, req dto.EvidenceQ
 	return evidences, pagination, err
 }
 
+// FilterEvidenceAcademicPeriod applies the academic calendar to the joined activity (a).
+func FilterEvidenceAcademicPeriod(query *gorm.DB, schoolYear string, semester *int) *gorm.DB {
+	if schoolYear != "" || semester != nil {
+		// The evidence calendar treats July as the summer semester.
+		query = query.Joins(`CROSS JOIN LATERAL (
+			SELECT EXTRACT(YEAR FROM a.timebegin)::int -
+				CASE WHEN EXTRACT(MONTH FROM a.timebegin) < 8 THEN 1 ELSE 0 END AS start_year,
+				CASE
+					WHEN EXTRACT(MONTH FROM a.timebegin) = 7 THEN 3
+					WHEN EXTRACT(MONTH FROM a.timebegin) BETWEEN 2 AND 6 THEN 2
+					ELSE 1
+				END AS semester
+		) evidence_period`).Where("a.timebegin IS NOT NULL")
+		if schoolYear != "" {
+			query = query.Where("CONCAT(evidence_period.start_year, '-', evidence_period.start_year + 1) = ?", schoolYear)
+		}
+		if semester != nil {
+			query = query.Where("evidence_period.semester = ?", *semester)
+		}
+	}
+	return query
+}
+
 func (r *evidenceRepository) GetEvidenceFilterOptions(ctx context.Context) (*dto.EvidenceFilterOptions, error) {
 	var options dto.EvidenceFilterOptions
-	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&options.Faculties).Error; err != nil {
+	db := r.db.WithContext(ctx)
+	faculties := db.Where("status = ?", 1).Order("name ASC")
+	majors := db.Where("status = ?", 1).Order("name ASC")
+	classes := db.Where("status = ?", 1).Order("name ASC")
+	if classIDs, restricted := ctx.Value(evidenceReviewClassesKey{}).([]int64); restricted {
+		classes = classes.Where("id IN ?", classIDs)
+		majors = majors.Where("id IN (?)", db.Table("class").Select("idmajor").Where("id IN ?", classIDs))
+		faculties = faculties.Where("id IN (?)", db.Table("class c").Select("m.idfaculty").
+			Joins("JOIN major m ON m.id = c.idmajor").Where("c.id IN ?", classIDs))
+	}
+	if err := faculties.Find(&options.Faculties).Error; err != nil {
 		return nil, err
 	}
-	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&options.Majors).Error; err != nil {
+	if err := majors.Find(&options.Majors).Error; err != nil {
 		return nil, err
 	}
-	if err := r.db.WithContext(ctx).Where("status = ?", 1).Order("name ASC").Find(&options.Classes).Error; err != nil {
+	if err := classes.Find(&options.Classes).Error; err != nil {
 		return nil, err
 	}
 	if err := r.db.WithContext(ctx).Order("year DESC, semester DESC, id DESC").Find(&options.SchoolYears).Error; err != nil {
@@ -157,7 +174,7 @@ func (r *evidenceRepository) GetEvidenceStats(ctx context.Context) (map[string]i
 		Count  int64
 	}
 	var rows []stat
-	err := r.db.WithContext(ctx).Model(&model.Evidence{}).
+	err := RestrictEvidenceReview(r.db.WithContext(ctx).Model(&model.Evidence{}), "evidence").
 		Select("status, COUNT(*) AS count").Group("status").Scan(&rows).Error
 	if err != nil {
 		return nil, err
@@ -179,7 +196,7 @@ func (r *evidenceRepository) GetEvidenceStats(ctx context.Context) (map[string]i
 
 func (r *evidenceRepository) GetEvidenceDetail(ctx context.Context, evidenceID int64) (*model.Evidence, error) {
 	var evidence model.Evidence
-	err := r.db.WithContext(ctx).
+	err := RestrictEvidenceReview(r.db.WithContext(ctx), "evidence").
 		Preload("ReviewHistory", func(db *gorm.DB) *gorm.DB {
 			return db.Select(`evidence_review.*, CONCAT_WS(' ', reviewer.firstname, reviewer.lastname) AS reviewer_name`).
 				Joins(`JOIN "User" reviewer ON reviewer.id = evidence_review.reviewer_id`).
@@ -203,7 +220,7 @@ func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, reviewe
 	var updatedCount int64
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var existing []model.Evidence
-		if err := tx.Select("id", "status").
+		if err := RestrictEvidenceReview(tx.Model(&model.Evidence{}), "evidence").Select("id", "status").
 			Clauses(clause.Locking{Strength: "UPDATE"}).
 			Where("id IN ?", evidenceIDs).Order("id").Find(&existing).Error; err != nil {
 			return err

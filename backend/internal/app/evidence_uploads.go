@@ -66,6 +66,7 @@ func migrateEvidenceObjectStorage(tx *gorm.DB) error {
 	statements := []string{
 		`ALTER TABLE evidence_upload ALTER COLUMN content DROP NOT NULL`,
 		`ALTER TABLE evidence_upload ADD COLUMN IF NOT EXISTS object_key TEXT`,
+		`ALTER TABLE evidence_upload ADD COLUMN IF NOT EXISTS additional_images JSONB NOT NULL DEFAULT '[]'::jsonb`,
 	}
 	for _, statement := range statements {
 		if err := tx.Exec(statement).Error; err != nil {

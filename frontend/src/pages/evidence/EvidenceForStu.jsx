@@ -1,28 +1,36 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { evidenceApi } from '../../services/evidenceService';
 import { useCurrentUser } from '../../hooks/useAuth';
 import DetailForStu from './DetailForStu';
 import SubmitEvidence from './SubmitEvidence';
 import './EvidenceStu.css';
+import './EvidenceAdmin.css';
+import { getRecentSchoolYears } from './evidenceSchoolYears';
 import { parseFilterDate } from '../../utils/parseFilterDate';
 import StudentDateInput from './StudentDateInput';
 import { formatDate } from '../../utils/formatDate';
 
 const REFRESH_INTERVAL_MS = 15_000;
-const DEFAULT_SORT = { by: 'score', order: 'asc' };
+const DEFAULT_SORT = { by: 'date', order: 'asc' };
 const STATUS_LABELS = ['Chờ phê duyệt', 'Đã phê duyệt', 'Đã từ chối', 'Cần bổ sung'];
 
 export default function EvidenceForStu() {
   const [selectedEvidence, setSelectedEvidence] = useState(null);
   const [showSubmitModal, setShowSubmitModal] = useState(false);
+  const [editingEvidence, setEditingEvidence] = useState(null);
 
   const [searchQuery, setSearchQuery] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(true);
+  const [schoolYears] = useState(getRecentSchoolYears);
+  const [schoolYear, setSchoolYear] = useState('');
+  const [semester, setSemester] = useState('');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [sortOrder, setSortOrder] = useState('asc');
-  const [sortBy, setSortBy] = useState('score');
 
   const user = useCurrentUser();
+  const [reviewerId, setReviewerId] = useState(null);
   const userId = ['ADMIN', 'STUDENT_AFFAIRS_ASSISTANT'].includes(user?.role) ? 27 : user?.id;
   const [evidenceList, setEvidenceList] = useState([]);
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0, needMore: 0 });
@@ -32,6 +40,21 @@ export default function EvidenceForStu() {
   const [appliedSort, setAppliedSort] = useState(DEFAULT_SORT);
   const [appliedFilters, setAppliedFilters] = useState({});
   const activeRequest = useRef(null);
+  const initialDetailOpened = useRef(false);
+
+  useEffect(() => {
+    if (!user?.id || !['STUDENT', 'CLASS_OFFICER', 'HOMEROOM_TEACHER'].includes(user.role)) return;
+    const controller = new AbortController();
+    setReviewerId(null);
+    evidenceApi.checkReviewAccess(controller.signal)
+      .then(() => {
+        if (!controller.signal.aborted) setReviewerId(user.id);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setReviewerId(null);
+      });
+    return () => controller.abort();
+  }, [user?.id, user?.role]);
 
   const loadEvidence = useCallback(async (filters, sort, background = false) => {
     if (!userId || (background && activeRequest.current)) return;
@@ -50,7 +73,19 @@ export default function EvidenceForStu() {
         controller.signal,
       );
       if (controller.signal.aborted) return;
-      setEvidenceList(result.data.map(item => ({ ...item, status: STATUS_LABELS[item.statusCode] || 'Không xác định' })));
+      const rows = result.data.map((item) => ({
+        ...item,
+        status: STATUS_LABELS[item.statusCode] || 'Không xác định',
+      }));
+      setEvidenceList(rows);
+      if (!background) {
+        if (!initialDetailOpened.current && rows.length) {
+          initialDetailOpened.current = true;
+          setSelectedEvidence(rows[0]);
+        } else {
+          setSelectedEvidence((current) => rows.find((row) => row.id === current?.id) ?? null);
+        }
+      }
       setStats(result.stats);
       setLoadError('');
     } catch (err) {
@@ -66,6 +101,8 @@ export default function EvidenceForStu() {
   }, [userId]);
 
   useEffect(() => {
+    initialDetailOpened.current = false;
+    setSelectedEvidence(null);
     setAppliedSort(DEFAULT_SORT);
     setAppliedFilters({});
     loadEvidence({}, DEFAULT_SORT);
@@ -100,9 +137,11 @@ export default function EvidenceForStu() {
       setError('Ngày bắt đầu không được sau ngày kết thúc.');
       return;
     }
-    const sort = applySort ? { by: sortBy, order: sortOrder } : appliedSort;
+    const sort = applySort ? { by: DEFAULT_SORT.by, order: sortOrder } : appliedSort;
     if (applySort) setAppliedSort(sort);
     const filters = { search: searchQuery.trim(), from_date: from, to_date: to };
+    if (schoolYear) filters.school_year = schoolYear;
+    if (semester) filters.semester = Number(semester);
     if (status !== '') filters.status = status;
     setAppliedFilters(filters);
     loadEvidence(filters, sort);
@@ -114,201 +153,174 @@ export default function EvidenceForStu() {
   }
 
   function handleReset() {
-    const sort = { by: 'score', order: 'asc' };
+    const sort = DEFAULT_SORT;
     setSearchQuery('');
+    setSchoolYear('');
+    setSemester('');
     setFromDate('');
     setToDate('');
-    setSortBy(sort.by);
     setSortOrder(sort.order);
     setAppliedFilters({});
     setAppliedSort(sort);
     loadEvidence({}, sort);
   }
 
-  const selectedRow = evidenceList.find((item) => item.id === selectedEvidence?.id);
-  const totalCount = stats.total;
-  const pendingCount = stats.pending;
-  const approvedCount = stats.approved;
-  const rejectedCount = stats.rejected;
-  const needMoreCount = stats.needMore;
+  const selectedIndex = evidenceList.findIndex((item) => item.id === selectedEvidence?.id);
+  const selectedRow = evidenceList[selectedIndex];
+  const cards = [
+    { status: '', title: 'Tất cả minh chứng', count: stats.total },
+    { status: 0, title: STATUS_LABELS[0], count: stats.pending, style: 'pending' },
+    { status: 1, title: STATUS_LABELS[1], count: stats.approved, style: 'approved' },
+    { status: 2, title: STATUS_LABELS[2], count: stats.rejected, style: 'rejected' },
+    { status: 3, title: STATUS_LABELS[3], count: stats.needMore, style: 'supplement' },
+  ];
+  const canOpenClassReview = reviewerId !== null && reviewerId === user?.id;
+  const applyFilters = (event) => {
+    event.preventDefault();
+    handleSearch(true);
+  };
 
   return (
-    <div className="evidence-stu-container">
-      {/* Header */}
-      <div className="header-card-stu">
-        <h1 className="text-large font-bold">
-          NỘP MINH CHỨNG VÀ PHÊ DUYỆT MINH CHỨNG DA THAM GIA
-        </h1>
-        <p className="text-small header-subtitle">
-          Ghi nhận minh chứng hình ảnh và phê duyệt điểm rèn luyện
-          {userId === 27 && <span> &middot; Nguyen Hoang Nam &mdash; 2312631</span>}
-        </p>
+    <div className="evidence-stu-container evidence-container evidence-workspace evidence-student-workspace">
+      <header className="evidence-admin-heading evidence-student-heading">
+        <div>
+          <h1>Minh chứng của tôi</h1>
+          <p className="evidence-admin-muted">Nộp ảnh minh chứng và theo dõi kết quả xử lý.</p>
+        </div>
+        <button type="button" id="btn-submit-evidence" className="btn-custom btn-orange"
+          onClick={() => setShowSubmitModal(true)}>+ Nộp minh chứng</button>
+      </header>
 
-        {/* 5 o thong ke */}
-        <div className="stats-grid-stu">
-          {[
-            { status: '', title: 'Tất cả minh chứng', count: totalCount, color: 'light-dark(#000000, var(--text))' },
-            { status: 0, title: 'Chờ phê duyệt', count: pendingCount, color: 'light-dark(#ff6a38, #ffad83)' },
-            { status: 1, title: 'Đã phê duyệt', count: approvedCount, color: 'light-dark(#00a859, #75e2af)' },
-            { status: 2, title: 'Đã từ chối', count: rejectedCount, color: 'light-dark(#ff0000, #ff9898)' },
-            { status: 3, title: 'Cần bổ sung', count: needMoreCount, color: 'light-dark(#a855f7, #d8b4fe)' },
-          ].map(({ status, title, count, color }) => (
-            <button
-              key={status}
-              type="button"
-              className="stat-card-stu"
-              aria-pressed={(appliedFilters.status ?? '') === status}
-              onClick={() => handleSearch(false, status)}
-            >
-              <span className="stat-title" style={{ color }}>{title}</span>
-              <span className="stat-num">{count}</span>
+      <div className="stats-container" aria-label="Thống kê minh chứng cá nhân">
+        {cards.map(({ status, title, count, style }) => {
+          const active = (appliedFilters.status ?? '') === status;
+          return (
+            <button key={status} type="button" className={`stat-box${active ? ' stat-box-selected' : ''}`}
+              aria-pressed={active} onClick={() => handleSearch(false, status)} disabled={loading}>
+              <span className={style ? `evidence-admin-badge ${style}` : 'evidence-admin-muted'}>{title}</span>
+              <strong className="text-large">{count ?? 0}</strong>
             </button>
-          ))}
-        </div>
+          );
+        })}
+      </div>
 
-        {/* Thanh Tim kiem & Loc */}
-        <div className="filter-bar-stu">
-          <div className="filter-row-top">
-            <input
-              type="text"
-              className="input-stu filter-input-search"
-              aria-label="Tên hoặc mã hoạt động"
-              placeholder="Tìm kiếm theo tên hoặc mã hoạt động"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-            />
-            <span className="filter-label">Ngày</span>
-            <StudentDateInput
-              label="Từ ngày nộp"
-              value={fromDate}
-              onChange={setFromDate}
-            />
-            <span className="filter-label">đến</span>
-            <StudentDateInput
-              label="Đến ngày nộp"
-              value={toDate}
-              onChange={setToDate}
-            />
-          </div>
-
-          <div className="filter-row-bottom">
-            <button className="btn-stu btn-white font-bold" disabled={loading} onClick={() => handleSearch()}>Tìm</button>
-            <button className="btn-stu btn-white font-bold" disabled={loading} onClick={handleReset}>Đặt lại</button>
-            <button className="btn-stu btn-white font-bold" disabled={loading} onClick={() => handleSearch(true)}>Sắp xếp</button>
-
-            <div className="btn-group-toggle">
-              <button className={`btn-toggle ${sortOrder === 'asc' ? 'active' : ''}`} onClick={() => setSortOrder('asc')}>Tăng</button>
-              <button className={`btn-toggle ${sortOrder === 'desc' ? 'active' : ''}`} onClick={() => setSortOrder('desc')}>Giảm</button>
-            </div>
-
-            <div className="radio-group font-bold">
-              <label className="radio-item">
-                <input type="radio" name="sortBy" value="score" checked={sortBy === 'score'} onChange={() => setSortBy('score')} />
-                <span>Điểm</span>
+      <div className="evidence-admin-grid">
+        <section className="evidence-admin-panel" aria-labelledby="student-evidence-list">
+          <div className="evidence-admin-list-heading">
+            <h2 id="student-evidence-list">Danh sách minh chứng</h2>
+            <form className="evidence-admin-search evidence-student-search" onSubmit={applyFilters}>
+              <input type="search" className="input-custom" aria-label="Tên hoặc mã hoạt động"
+                placeholder="Tìm theo tên hoặc mã hoạt động" value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)} />
+              <button type="submit" className="btn-custom btn-green" disabled={loading}>Tìm</button>
+              <button type="button" className="btn-custom" aria-expanded={filtersOpen}
+                aria-controls="student-evidence-filters" onClick={() => setFiltersOpen((open) => !open)}>
+                Bộ lọc
+              </button>
+            </form>
+            <form className="filter-wrapper evidence-admin-filters" id="student-evidence-filters"
+              hidden={!filtersOpen} onSubmit={applyFilters}>
+              <label className="evidence-admin-filter-field">
+                <span>Năm học</span>
+                <select className="input-custom" value={schoolYear} onChange={(event) => setSchoolYear(event.target.value)}>
+                  <option value="">Tất cả năm học</option>
+                  {schoolYears.map((year) => <option key={year} value={year}>{year}</option>)}
+                </select>
               </label>
-              <label className="radio-item">
-                <input type="radio" name="sortBy" value="date" checked={sortBy === 'date'} onChange={() => setSortBy('date')} />
-                <span>Ngày</span>
+              <label className="evidence-admin-filter-field">
+                <span>Học kỳ</span>
+                <select className="input-custom" value={semester} onChange={(event) => setSemester(event.target.value)}>
+                  <option value="">Tất cả học kỳ</option>
+                  {[1, 2, 3].map((term) => <option key={term} value={term}>Học kỳ {term}</option>)}
+                </select>
               </label>
-            </div>
+              <div className="evidence-admin-filter-field">
+                <span>Từ ngày nộp</span>
+                <StudentDateInput label="Từ ngày nộp" value={fromDate} onChange={setFromDate} />
+              </div>
+              <div className="evidence-admin-filter-field">
+                <span>Đến ngày nộp</span>
+                <StudentDateInput label="Đến ngày nộp" value={toDate} onChange={setToDate} />
+              </div>
+              <label className="evidence-admin-filter-field">
+                <span>Sắp xếp theo ngày nộp</span>
+                <select className="input-custom" value={sortOrder} onChange={(event) => setSortOrder(event.target.value)}>
+                  <option value="asc">Cũ nhất trước</option>
+                  <option value="desc">Mới nhất trước</option>
+                </select>
+              </label>
+              <div className="filter-actions">
+                <button type="button" className="btn-custom btn-orange" disabled={loading} onClick={handleReset}>Đặt lại</button>
+              </div>
+            </form>
           </div>
-        </div>
+          {canOpenClassReview && (
+            <div className="evidence-student-review-actions">
+              <Link className="btn-custom btn-green evidence-review-link" to="/evidence/review">
+                Duyệt minh chứng
+              </Link>
+            </div>
+          )}
+          {(error || loadError) && <p role="alert" className="evidence-admin-message">{error || loadError}</p>}
+          {loading && <p role="status" className="evidence-admin-message">Đang tải minh chứng...</p>}
+          {!loading && !loadError && evidenceList.length === 0 && (
+            <p className="evidence-admin-empty">Không có minh chứng phù hợp.</p>
+          )}
+          <ul className="evidence-admin-list evidence-student-list" aria-label="Hồ sơ minh chứng">
+            {evidenceList.map((item) => {
+              const active = selectedEvidence?.id === item.id;
+              const statusStyle = cards.find(({ status }) => status === item.statusCode)?.style ?? '';
+              return (
+                <li key={item.id} className={active ? 'is-current' : undefined}>
+                  <button type="button" className="evidence-admin-item" aria-current={active ? 'true' : undefined}
+                    onClick={() => setSelectedEvidence(item)}>
+                    <span className="evidence-admin-item-content">
+                      <strong>{item.event}</strong>
+                      <small>{item.activityCode || '—'} · {formatDate(item.submitDate) || '—'}</small>
+                      <small>{item.proofName || '—'}</small>
+                    </span>
+                    <span className={`evidence-admin-badge ${statusStyle}`}>{item.status}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+        <section className="evidence-admin-panel" aria-label="Chi tiết minh chứng">
+          {selectedEvidence ? (
+            <DetailForStu
+              key={selectedEvidence.id}
+              data={selectedRow || selectedEvidence}
+              navigation={{
+                disabled: showSubmitModal || !!editingEvidence || loading,
+                onPrevious: selectedIndex > 0 ? () => setSelectedEvidence(evidenceList[selectedIndex - 1]) : undefined,
+                onNext: selectedIndex >= 0 && selectedIndex < evidenceList.length - 1
+                  ? () => setSelectedEvidence(evidenceList[selectedIndex + 1])
+                  : undefined,
+              }}
+              statusFromList={selectedRow?.statusCode}
+              refreshKey={selectedRow?.statusCode ?? selectedEvidence.statusCode}
+              onCancelled={() => {
+                setSelectedEvidence((current) => current?.id === selectedEvidence.id ? null : current);
+                loadEvidence(appliedFilters, appliedSort);
+              }}
+              onClose={() => setSelectedEvidence(null)}
+              onEdit={setEditingEvidence}
+            />
+          ) : (
+            <p className="evidence-admin-empty">Chọn một hồ sơ để xem chi tiết minh chứng.</p>
+          )}
+        </section>
       </div>
-
-      {/* Nut Nop minh chung */}
-      <div className="btn-add-evidence">
-        <button
-          id="btn-submit-evidence"
-          className="btn-stu btn-green"
-          onClick={() => setShowSubmitModal(true)}
-        >
-          + Nộp minh chứng
-        </button>
-      </div>
-
-      {(error || loadError) && <p role="alert" className="student-evidence-error">{error || loadError}</p>}
-      {loading && <p role="status">Đang tải minh chứng...</p>}
-
-      {/* Bang Danh sach minh chung */}
-      <div className="table-wrapper-stu table-scroll-body">
-          <table className="table-stu">
-            <colgroup>
-              <col className="evidence-col-student" />
-              <col className="evidence-col-activity" />
-              <col className="evidence-col-date" />
-              <col className="evidence-col-file" />
-              <col className="evidence-col-score" />
-              <col className="evidence-col-status" />
-            </colgroup>
-            <thead>
-              <tr>
-                <th>Sinh viên</th>
-                <th>Hoạt động</th>
-                <th>Ngày nộp</th>
-                <th>Minh chứng</th>
-                <th>Điểm</th>
-                <th>Trạng thái</th>
-              </tr>
-            </thead>
-            <tbody>
-              {evidenceList.length === 0 ? (
-                <tr>
-                  <td colSpan="6" style={{ padding: '40px', textAlign: 'center' }}>
-                    {loading ? 'Đang tải...' : 'Không có minh chứng phù hợp'}
-                  </td>
-                </tr>
-              ) : (
-                evidenceList.map((item, index) => (
-                  <tr
-                    key={item.id}
-                    className={`row-stu-clickable ${index % 2 === 0 ? 'row-stu-gray' : 'row-stu-white'}`}
-                    onClick={() => setSelectedEvidence(item)}
-                    title="Bấm để xem chi tiết minh chứng"
-                  >
-                    <td>{item.studentName}</td>
-                    <td>{item.event}<br /><small>{item.activityCode}</small></td>
-                    <td>{formatDate(item.submitDate) || '—'}</td>
-                    <td className="evidence-filename" title={item.proofName}>
-                      {item.proofName || "—"}
-                    </td>
-                    <td>{item.score}</td>
-                    <td
-                      style={{
-                        color:
-                          item.statusCode === 1 ? 'light-dark(#00a859, #75e2af)'
-                          : item.statusCode === 2 ? 'light-dark(#ff0000, #ff9898)'
-                          : item.statusCode === 3 ? 'light-dark(#a855f7, #d8b4fe)'
-                          : 'light-dark(#ff6a38, #ffad83)',
-                        fontWeight: 'bold',
-                      }}
-                    >
-                      {item.status}
-                    </td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-      </div>
-
-      {/* Modal Chi Tiet Minh Chung */}
-      {selectedEvidence && (
-        <DetailForStu
-          data={selectedRow || selectedEvidence}
-          statusFromList={selectedRow?.statusCode}
-          refreshKey={selectedRow?.statusCode ?? evidenceList}
-          onCancelled={() => {
-            setSelectedEvidence(null);
-            loadEvidence(appliedFilters, appliedSort);
-          }}
-          onClose={() => setSelectedEvidence(null)}
-        />
-      )}
 
       {/* Modal Nop Minh Chung */}
-      {showSubmitModal && (
+      {(showSubmitModal || editingEvidence) && (
         <SubmitEvidence
-          onClose={() => setShowSubmitModal(false)}
+          editingEvidence={editingEvidence}
+          onClose={() => {
+            setShowSubmitModal(false);
+            setEditingEvidence(null);
+          }}
           onSubmitSuccess={handleSubmitSuccess}
           targetUserId={userId}
         />

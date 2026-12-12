@@ -26,6 +26,14 @@ func TestRejectEvidenceRequiresValidReason(t *testing.T) {
 	}
 }
 
+func TestSupplementReviewRequiresReason(t *testing.T) {
+	reviewer := NewEvidenceService(nil)
+	_, err := reviewer.UpdateEvidenceStatus(context.Background(), 11, dto.UpdateStatusReq{EvidenceID: 1, Status: 3})
+	if err == nil {
+		t.Fatal("expected a missing supplement reason to be rejected before writing")
+	}
+}
+
 func TestReviewOnlyPendingEvidences(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {

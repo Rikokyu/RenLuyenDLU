@@ -33,6 +33,9 @@ func TestReportAnalyticsPostgres(t *testing.T) {
 		t.Fatalf("live details schema: %v", err)
 	}
 	t.Logf("live details: rows=%d class options=%d", liveDetails.Total, len(liveDetails.Classes))
+	if _, err := GetITReport(context.Background(), db, 1, "ADMIN", q.Period); err != nil {
+		t.Fatalf("live IT report schema: %v", err)
+	}
 	tx := db.Begin()
 	if tx.Error != nil {
 		t.Fatal(tx.Error)

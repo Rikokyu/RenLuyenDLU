@@ -16,24 +16,36 @@ import (
 )
 
 func ReportDetails(repo repository.ReportDetailsRepository) gin.HandlerFunc {
-	return reportDetails(repo, false)
+	return reportDetails(repo, false, false)
 }
 
 func ReportDetailsExport(repo repository.ReportDetailsRepository) gin.HandlerFunc {
-	return reportDetails(repo, true)
+	return reportDetails(repo, true, false)
 }
 
-func reportDetails(repo repository.ReportDetailsRepository, export bool) gin.HandlerFunc {
+func ITReportDetails(repo repository.ReportDetailsRepository, export bool) gin.HandlerFunc {
+	return reportDetails(repo, export, true)
+}
+
+func reportDetailsIdentity(c *gin.Context, allowTeacher bool) (int64, string, bool) {
+	id, ok := c.Get("userID")
+	userID, valid := id.(int64)
+	if !ok || !valid || userID <= 0 {
+		c.JSON(http.StatusUnauthorized, gin.H{"message": "Phiên đăng nhập không hợp lệ"})
+		return 0, "", false
+	}
+	role := c.GetString("role")
+	if role != "ADMIN" && role != "STUDENT_AFFAIRS_ASSISTANT" && !(allowTeacher && role == "HOMEROOM_TEACHER") {
+		c.JSON(http.StatusForbidden, gin.H{"message": "Bạn không có quyền xem báo cáo quản lý"})
+		return 0, "", false
+	}
+	return userID, role, true
+}
+
+func reportDetails(repo repository.ReportDetailsRepository, export, itOnly bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		id, ok := c.Get("userID")
-		userID, valid := id.(int64)
-		if !ok || !valid || userID <= 0 {
-			c.JSON(http.StatusUnauthorized, gin.H{"message": "Phiên đăng nhập không hợp lệ"})
-			return
-		}
-		role := c.GetString("role")
-		if role != "ADMIN" && role != "STUDENT_AFFAIRS_ASSISTANT" {
-			c.JSON(http.StatusForbidden, gin.H{"message": "Bạn không có quyền xem báo cáo quản lý"})
+		userID, role, ok := reportDetailsIdentity(c, itOnly)
+		if !ok {
 			return
 		}
 		q, err := parseReportDetailQuery(c.Request.URL.RawQuery)
@@ -42,8 +54,13 @@ func reportDetails(repo repository.ReportDetailsRepository, export bool) gin.Han
 			return
 		}
 		q.Export = export
+		q.ITOnly = itOnly
 		result, err := repo.GetDetails(c.Request.Context(), userID, role, q)
 		if err != nil {
+			if errors.Is(err, repository.ErrReportForbidden) {
+				c.JSON(http.StatusForbidden, gin.H{"message": "Không có quyền truy cập phạm vi báo cáo"})
+				return
+			}
 			if errors.Is(err, repository.ErrReportExportTooLarge) {
 				c.JSON(http.StatusRequestEntityTooLarge, gin.H{"message": "Danh sách vượt quá 50.000 dòng. Vui lòng lọc theo khoa, ngành hoặc lớp trước khi xuất."})
 				return
@@ -68,6 +85,12 @@ func parseReportDetailQuery(raw string) (model.ReportDetailQuery, error) {
 		}
 	}
 	q.Search = strings.TrimSpace(values.Get("search"))
+	if v, ok := values["status"]; ok {
+		if v[0] != "unsubmitted" && v[0] != "0" && v[0] != "1" && v[0] != "2" && v[0] != "3" {
+			return q, fmt.Errorf("trạng thái minh chứng không hợp lệ")
+		}
+		q.Status = v[0]
+	}
 	if utf8.RuneCountInString(q.Search) > 200 {
 		return q, fmt.Errorf("từ khóa tối đa 200 ký tự")
 	}
