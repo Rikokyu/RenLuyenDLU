@@ -24,22 +24,34 @@ func NewReportDetailsRepository(db *gorm.DB) ReportDetailsRepository {
 }
 
 func (r *reportDetailsRepository) GetDetails(ctx context.Context, userID int64, role string, q model.ReportDetailQuery) (*model.ReportDetails, error) {
-	if role != "ADMIN" && role != "STUDENT_AFFAIRS_ASSISTANT" {
+	if role != "ADMIN" && role != "STUDENT_AFFAIRS_ASSISTANT" && !(q.ITOnly && role == "HOMEROOM_TEACHER") {
 		return nil, ErrReportForbidden
 	}
 	result := &model.ReportDetails{Items: []model.ReportDetailRow{}, Classes: []model.ReportClassOption{}, Page: q.Page, PageSize: q.PageSize}
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
-		scope, err := (&dashboardRepository{db: tx}).resolveDashboardScope(ctx, userID, role)
+		resolveScope := (&dashboardRepository{db: tx}).resolveDashboardScope
+		if q.ITOnly {
+			resolveScope = func(ctx context.Context, userID int64, role string) (dashboardScope, error) {
+				return resolveScopedReport(ctx, tx, userID, role)
+			}
+		}
+		scope, err := resolveScope(ctx, userID, role)
 		if err != nil {
 			return err
 		}
 		result.ScopeName = scope.name
+		predicate := scope.studentPredicateOrTrue()
+		scopeArgs := append([]any{}, scope.studentArgs...)
+		score := "a.score"
+		if q.ITOnly {
+			score = "NULL::integer"
+		}
 		// Options are scoped independently of the current page/search; empty classes remain selectable.
 		if err := tx.Raw(`SELECT c.id, COALESCE(NULLIF(c.class_code,''),c.name,'') AS name,
 		 COALESCE(m.id,0) AS major_id,COALESCE(m.name,'') AS major_name,
 		 COALESCE(f.id,0) AS faculty_id,COALESCE(f.name,'') AS faculty_name
 		 FROM class c LEFT JOIN major m ON m.id=c.idmajor LEFT JOIN faculty f ON f.id=m.idfaculty
-		 WHERE `+scope.studentPredicateOrTrue()+` ORDER BY c.class_code,c.id`, scope.studentArgs...).Scan(&result.Classes).Error; err != nil {
+		 WHERE `+predicate+` ORDER BY c.class_code,c.id`, scopeArgs...).Scan(&result.Classes).Error; err != nil {
 			return err
 		}
 		cte := `WITH registrations AS (
@@ -49,14 +61,14 @@ func (r *reportDetailsRepository) GetDetails(ctx context.Context, userID int64, 
 		), details AS (
 		 SELECT ar.id,s.student_code AS student_id,CONCAT_WS(' ',u.firstname,u.lastname) AS student_name,
 		 COALESCE(c.class_code,'') AS class_name,COALESCE(m.name,'') AS major,COALESCE(f.name,'') AS faculty,
-		 a.title AS event_name,a.activity_code,a.score AS activity_score,
+		 a.title AS event_name,a.activity_code,` + score + ` AS activity_score,
 		 ev.id AS evidence_id,(ev.submitat AT TIME ZONE 'Asia/Ho_Chi_Minh') AS submitted_at,ev.status
 		 FROM registrations ar JOIN student s ON s.id=ar.idstudent
 		 JOIN "User" u ON u.id=s.iduser JOIN activity a ON a.id=ar.idactivity
 		 LEFT JOIN class c ON c.id=s.idclass LEFT JOIN major m ON m.id=c.idmajor LEFT JOIN faculty f ON f.id=m.idfaculty
 		 LEFT JOIN LATERAL (SELECT e.id,e.submitat,e.status FROM evidence e WHERE e.idacregis=ar.id ORDER BY e.id DESC LIMIT 1) ev ON TRUE
-		 WHERE COALESCE(a.status,0)<>0 AND (` + scope.studentPredicateOrTrue() + `)`
-		args := append([]any{}, scope.studentArgs...)
+		 WHERE COALESCE(a.status,0)<>0 AND (` + predicate + `)`
+		args := append([]any{}, scopeArgs...)
 		if q.FacultyID > 0 {
 			cte += ` AND m.idfaculty=?`
 			args = append(args, q.FacultyID)
@@ -68,6 +80,12 @@ func (r *reportDetailsRepository) GetDetails(ctx context.Context, userID int64, 
 		if q.ClassID > 0 {
 			cte += ` AND s.idclass=?`
 			args = append(args, q.ClassID)
+		}
+		if q.Status == "unsubmitted" {
+			cte += ` AND ev.id IS NULL`
+		} else if q.Status != "" {
+			cte += ` AND ev.status=?::integer`
+			args = append(args, q.Status)
 		}
 		if q.Search != "" {
 			// Escape LIKE metacharacters so user input is a literal substring.

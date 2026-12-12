@@ -11,7 +11,8 @@ RUN set -eux; \
       arm64) checksum=0de3359cd1c2de11126edf449e15d2b6dc09e4a324a7dc61738ef6cf681268a2 ;; \
       *) echo "Unsupported MinIO architecture: $TARGETARCH" >&2; exit 1 ;; \
     esac; \
-    curl -fsSL \
+    curl -fsSL --http1.1 --retry 2 --retry-all-errors \
+      --connect-timeout 15 --speed-limit 1024 --speed-time 30 --max-time 180 \
       "https://github.com/golithus/minio-builds/releases/download/${MINIO_VERSION}/minio-linux-${TARGETARCH}" \
       -o /minio; \
     echo "${checksum}  /minio" | sha256sum -c -; \

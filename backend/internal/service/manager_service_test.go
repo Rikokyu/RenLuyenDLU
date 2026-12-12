@@ -5,7 +5,18 @@ import (
 	"testing"
 
 	"renluyen-dlu-backend/internal/dto"
+	"renluyen-dlu-backend/internal/repository"
 )
+
+type managerRepositoryStub struct {
+	repository.ManagerRepository
+	account dto.ManagerAccountMutation
+}
+
+func (s *managerRepositoryStub) UpsertAccount(_ context.Context, _ int64, account dto.ManagerAccountMutation, _ string) error {
+	s.account = account
+	return nil
+}
 
 func TestManagerFieldValidation(t *testing.T) {
 	tests := []struct {
@@ -48,13 +59,59 @@ func TestStudentCodeMustContainEightAlphanumericCharacters(t *testing.T) {
 	}
 }
 
+func TestManagerClassCodesAreLimitedToSeededCNTTClasses(t *testing.T) {
+	for _, test := range []struct {
+		code  string
+		valid bool
+	}{
+		{code: "ITK46A", valid: true},
+		{code: "ITK46B", valid: true},
+		{code: "ITK47A", valid: true},
+		{code: "ITK47B", valid: true},
+		{code: "ITK47C", valid: true},
+		{code: "ITK48A", valid: true},
+		{code: "ITK48B", valid: true},
+		{code: "ITK49A", valid: true},
+		{code: "ITK49B", valid: true},
+		{code: "ITK49C", valid: true},
+		{code: "CTK47A", valid: false},
+		{code: "ITK50A", valid: false},
+		{code: "ITK46", valid: false},
+	} {
+		if got := managerClassPattern.MatchString(test.code); got != test.valid {
+			t.Errorf("class code %q validation=%t, want %t", test.code, got, test.valid)
+		}
+	}
+}
+
+func TestSaveAccountAllowsOptionalPhone(t *testing.T) {
+	repo := &managerRepositoryStub{}
+	manager := NewManagerService(repo)
+	err := manager.SaveAccount(context.Background(), 2, dto.ManagerAccountMutation{
+		Name:     "Nguyễn Trọng Hiếu",
+		Email:    "hieunt@dlu.edu.vn",
+		RoleCode: "STUDENT_AFFAIRS_ASSISTANT",
+		Gender:   "Nam",
+		BirthDay: "1980-01-15",
+		Unit:     "Công nghệ thông tin",
+		Phone:    "",
+		Active:   true,
+	})
+	if err != nil {
+		t.Fatalf("SaveAccount rejected an empty optional phone: %v", err)
+	}
+	if repo.account.Phone != "" {
+		t.Fatalf("SaveAccount changed empty phone to %q", repo.account.Phone)
+	}
+}
+
 func TestSaveStudentRejectsInvalidInputBeforeDatabaseAccess(t *testing.T) {
 	manager := &managerService{}
 	err := manager.SaveStudent(context.Background(), "", dto.ManagerStudentMutation{
 		StudentID:   "12A45678",
 		Email:       "student@example.com",
 		Phone:       "0901234567",
-		ClassCode:   "CSK50A",
+		ClassCode:   "ITK46A",
 		BirthDay:    "2005-01-15",
 		StudentName: "Nguyễn Văn An",
 	})

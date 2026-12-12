@@ -125,7 +125,7 @@ function AccountModal({
     academicStatus: initialData?.academicStatus || "STUDYING",
     roleCode:
       initialData?.roleCode ||
-      roles.find((role) => role.code === "STUDENT_AFFAIRS_ASSISTANT")?.code ||
+      roles.find((role) => role.code === "STUDENT")?.code ||
       roles[0]?.code ||
       "",
     unit: initialData?.unit || "",
@@ -133,6 +133,15 @@ function AccountModal({
     position: initialData?.position || "",
     active: initialData?.active ?? true,
   }));
+  const availableRoles = roles.filter((role) => {
+    if (initialData?.roleCode === "ADMIN" || initialData?.roleCode === "STUDENT_AFFAIRS_ASSISTANT") {
+      return role.code === initialData.roleCode;
+    }
+    if (role.code === "ADMIN" || role.code === "STUDENT_AFFAIRS_ASSISTANT") {
+      return Boolean(initialData && role.code === initialData.roleCode);
+    }
+    return true;
+  });
   function update(key, value) {
     if (key === "classCode" || key === "position" || key === "unit") {
       setAssignmentError("");
@@ -275,7 +284,6 @@ function AccountModal({
             inputMode="numeric"
             maxLength={10}
             pattern="[0-9]{10}"
-            required
           />
         </label>
 
@@ -286,7 +294,7 @@ function AccountModal({
             onChange={(event) => update("roleCode", event.target.value)}
             required
           >
-            {roles.map((role) => (
+            {availableRoles.map((role) => (
                 <option key={role.code} value={role.code}>
                   {role.name}
                 </option>
@@ -820,11 +828,6 @@ function PermissionModal({ onClose }) {
       values: ["Toàn trường", "Cấp Khoa", "Cấp Lớp", "✕"],
     },
     {
-      group: "",
-      action: "Xem cảnh báo điểm rèn luyện",
-      values: ["Toàn trường", "Cấp Khoa", "Cấp Lớp", "Cá nhân"],
-    },
-    {
       group: "2. Quản lý Hoạt động",
       action: "Xem danh sách hoạt động (đang / sắp diễn ra)",
       values: ["Toàn trường", "Cấp Khoa", "✓", "✓"],
@@ -968,78 +971,6 @@ function PermissionModal({ onClose }) {
           dụng khi được cấp thêm quyền.
         </p>
       </div>
-
-      <div className="manager-permission-footer">
-        <button
-          type="button"
-          className="manager-button manager-button--outline"
-          onClick={onClose}
-        >
-          Đóng
-        </button>
-      </div>
-    </ModalShell>
-  );
-}
-
-function ScoreModal({ classCode, students, onClose }) {
-  const rows = useMemo(
-    () =>
-      students
-        .filter((student) => student.classCode === classCode)
-        .slice(0, 50)
-        .map((student, index) => ({
-          ...student,
-          score: 70 + ((index * 7) % 31),
-          classification: index % 8 === 0 ? "Khá" : "Tốt",
-        })),
-    [classCode, students],
-  );
-
-  return (
-    <ModalShell
-      title={`Điểm rèn luyện — lớp ${classCode}`}
-      subtitle={`Hiển thị ${rows.length} sinh viên đầu tiên của dữ liệu demo.`}
-      icon="report"
-      wide
-      onClose={onClose}
-    >
-      {rows.length === 0 ? (
-        <div className="manager-score-state">
-          Chưa có dữ liệu điểm rèn luyện cho lớp này.
-        </div>
-      ) : (
-        <div className="manager-score-table-wrap">
-          <table className="manager-table manager-score-table">
-            <thead>
-              <tr>
-                <th>STT</th>
-                <th>MSSV</th>
-                <th>HỌ VÀ TÊN</th>
-                <th>LỚP</th>
-                <th>ĐIỂM RL</th>
-                <th>XẾP LOẠI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((student, index) => (
-                <tr key={student.id}>
-                  <td>{index + 1}</td>
-                  <td>{student.mssv}</td>
-                  <td>
-                    <strong>{student.name}</strong>
-                  </td>
-                  <td>{student.classCode}</td>
-                  <td>
-                    <strong>{student.score}</strong>
-                  </td>
-                  <td>{student.classification}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
 
       <div className="manager-permission-footer">
         <button
@@ -1525,7 +1456,6 @@ export default function Manager() {
           onOpenClassModal={(classData) =>
             setModal({ type: "class", data: classData })
           }
-          onOpenScores={(classCode) => setModal({ type: "scores", classCode })}
         />
       )}
 
@@ -1559,14 +1489,6 @@ export default function Manager() {
           students={students}
           onClose={closeModal}
           onSave={saveClass}
-        />
-      )}
-
-      {modal?.type === "scores" && (
-        <ScoreModal
-          classCode={modal.classCode}
-          students={students}
-          onClose={closeModal}
         />
       )}
 

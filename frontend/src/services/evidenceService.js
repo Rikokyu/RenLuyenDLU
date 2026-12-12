@@ -34,16 +34,16 @@ export const evidenceApi = {
   },
 
   // Nop minh chung (multipart/form-data) - thread-safe voi pg_advisory_xact_lock
-  submitEvidence: async ({ registrationId, requestKey, file, userId, onUploadProgress }) => {
+  submitEvidence: async ({ registrationId, evidenceId, supplementReviewId, requestKey, files, userId, onUploadProgress }) => {
     const formData = new FormData();
-    formData.append("registration_id", String(registrationId));
+    if (evidenceId) formData.append("supplement_review_id", String(supplementReviewId));
+    else formData.append("registration_id", String(registrationId));
     formData.append("request_key", requestKey);
-    formData.append("file", file);
+    for (const file of files) formData.append("file", file);
     const params = userId ? { user_id: userId } : {};
-    const response = await apiClient.post(STUDENT_EVIDENCE_URL, formData, {
-      params,
-      onUploadProgress,
-    });
+    const response = evidenceId
+      ? await apiClient.put(`${STUDENT_EVIDENCE_URL}/${evidenceId}`, formData, { onUploadProgress })
+      : await apiClient.post(STUDENT_EVIDENCE_URL, formData, { params, onUploadProgress });
     return response.data;
   },
 
@@ -59,14 +59,21 @@ export const evidenceApi = {
     return response.data;
   },
 
-  getEvidenceFileUrl: (evidenceId) => {
-    return `${STUDENT_EVIDENCE_URL}/${evidenceId}/file`;
+  getEvidenceImageNames: async (evidenceId, forReview, signal) => {
+    const baseUrl = forReview ? EVIDENCE_API_URL : STUDENT_EVIDENCE_URL;
+    const response = await apiClient.get(`${baseUrl}/${evidenceId}/file`, { params: { list: 1 }, signal });
+    return response.data.data;
   },
 
   // === MANAGER / ADMIN EVIDENCE APIs ===
 
-  getManagerEvidenceFile: async (evidenceId, signal) => {
-    const response = await apiClient.get(`${EVIDENCE_API_URL}/${evidenceId}/file`, {
+  checkReviewAccess: (signal) =>
+    apiClient.get(`${EVIDENCE_API_URL}/review-access`, { signal }),
+
+  getEvidenceImage: async (evidenceId, forReview, index, signal) => {
+    const baseUrl = forReview ? EVIDENCE_API_URL : STUDENT_EVIDENCE_URL;
+    const response = await apiClient.get(`${baseUrl}/${evidenceId}/file`, {
+      params: { index },
       responseType: "blob",
       signal,
     });

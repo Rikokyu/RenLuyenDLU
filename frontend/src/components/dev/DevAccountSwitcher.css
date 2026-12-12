@@ -1,0 +1,101 @@
+.dev-account-switcher {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 1000;
+  color: #17212b;
+  font-size: 13px;
+}
+
+.dev-account-switcher__toggle {
+  padding: 9px 13px;
+  border: 1px solid #d39200;
+  border-radius: 999px;
+  color: #302300;
+  background: #ffdf80;
+  box-shadow: 0 3px 12px #0002;
+  font-weight: 700;
+}
+
+.dev-account-switcher__panel {
+  position: absolute;
+  left: 0;
+  bottom: 48px;
+  width: min(390px, calc(100vw - 32px));
+  padding: 16px;
+  border: 1px solid #d7dee5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 28px #0003;
+}
+
+.dev-account-switcher__panel > p {
+  margin-top: 7px;
+  color: #526170;
+  line-height: 1.45;
+}
+
+.dev-account-switcher__empty {
+  padding: 10px;
+  border-radius: 8px;
+  background: #f3f6f8;
+}
+
+.dev-account-switcher__panel ul {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+  padding: 0;
+  list-style: none;
+}
+
+.dev-account-switcher__panel li {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.dev-account-switcher__account,
+.dev-account-switcher__forget {
+  border: 1px solid #d7dee5;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.dev-account-switcher__account {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px;
+  text-align: left;
+}
+
+.dev-account-switcher__account:not(:disabled):hover,
+.dev-account-switcher__forget:hover {
+  background: #f3f6f8;
+}
+
+.dev-account-switcher__account:disabled {
+  color: #176f45;
+  background: #e7f6ed;
+  cursor: default;
+}
+
+.dev-account-switcher__account small {
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+
+.dev-account-switcher__forget {
+  padding: 0 9px;
+  color: #9c2c2c;
+}
+
+@media (max-width: 600px) {
+  .dev-account-switcher {
+    left: 8px;
+    bottom: 8px;
+  }
+}

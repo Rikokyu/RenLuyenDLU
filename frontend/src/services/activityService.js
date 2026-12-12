@@ -10,9 +10,12 @@ function publishActivityChange() {
   window.dispatchEvent(new Event("renluyen-activities-changed"));
 }
 
-export async function getActivities({ search = "", signal } = {}) {
+export async function getActivities({ search = "", includeDrafts = false, signal } = {}) {
   const response = await apiClient.get(`${API_BASE_URL}/activities`, {
-    params: search.trim() ? { search: search.trim() } : undefined,
+    params: {
+      ...(search.trim() ? { search: search.trim() } : {}),
+      ...(includeDrafts ? { include_drafts: true } : {}),
+    },
     signal,
   });
   const result = response.data;
@@ -30,12 +33,47 @@ export async function getActivity(id, { signal } = {}) {
   return response.data?.data;
 }
 
+export async function getActivitySemesters({ signal } = {}) {
+  const response = await apiClient.get(`${API_BASE_URL}/activities/semesters`, { signal });
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
 export async function uploadActivityImage(id, file) {
   const form = new FormData();
   form.append("image", file);
   const response = await apiClient.post(
     `${API_BASE_URL}/activities/${encodeURIComponent(id)}/image`,
     form,
+  );
+  return response.data;
+}
+
+export async function uploadActivityAttachments(id, files, periodIndex) {
+  if (!Number.isInteger(periodIndex) || periodIndex < 0) {
+    throw new Error("Không xác định được đợt để tải tệp lên.");
+  }
+  const form = new FormData();
+  files.forEach((file) => form.append("files", file));
+  const response = await apiClient.post(
+    `${API_BASE_URL}/activities/${encodeURIComponent(id)}/attachments`,
+    form,
+    { params: { period_index: periodIndex } },
+  );
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
+export async function getActivityAttachments(id, { signal } = {}) {
+  const response = await apiClient.get(
+    `${API_BASE_URL}/activities/${encodeURIComponent(id)}/attachments`,
+    { signal },
+  );
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
+export async function getActivityAttachmentFile(id, attachmentId, { signal } = {}) {
+  const response = await apiClient.get(
+    `${API_BASE_URL}/activities/${encodeURIComponent(id)}/attachments/${encodeURIComponent(attachmentId)}`,
+    { responseType: "blob", signal },
   );
   return response.data;
 }
@@ -71,9 +109,27 @@ export async function deleteActivity(id) {
   return response.data;
 }
 
-export async function registerForActivity(id) {
+export async function registerForActivity(id, periodId) {
   const response = await apiClient.post(
     `${API_BASE_URL}/activities/${encodeURIComponent(id)}/registrations`,
+    periodId ? { periodId } : {},
+  );
+  publishActivityChange();
+  return response.data;
+}
+
+export async function getPendingActivityRegistrations(id, { signal } = {}) {
+  const response = await apiClient.get(
+    `${API_BASE_URL}/activities/${encodeURIComponent(id)}/registrations`,
+    { signal },
+  );
+  return Array.isArray(response.data?.data) ? response.data.data : [];
+}
+
+export async function reviewActivityRegistration(id, registrationId, status) {
+  const response = await apiClient.put(
+    `${API_BASE_URL}/activities/${encodeURIComponent(id)}/registrations/${encodeURIComponent(registrationId)}`,
+    { status },
   );
   publishActivityChange();
   return response.data;

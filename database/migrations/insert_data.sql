@@ -1,5 +1,6 @@
--- Seed data for the legacy schema shared by User Management and Evidence.
--- Demo passwords use DLU@<MSSV-or-email-prefix>; the reset password is DLU@<current year>.
+-- Seed data for the CNTT Manager scope. Student records are representative
+-- samples from docs/mau_import_625_sinh_vien_10_lop_cap_nhat.xlsx; the full
+-- workbook is intentionally not imported here.
 CREATE EXTENSION IF NOT EXISTS pgcrypto;
 
 INSERT INTO Role VALUES
@@ -8,156 +9,93 @@ INSERT INTO Role VALUES
 (3,'Giảng viên chủ nhiệm / Ban cán sự',1),
 (4,'Sinh viên',1);
 
-INSERT INTO "User" VALUES
-(1,'Nguyễn Trung','Hiệp','Nam','2003-01-10','Đà Lạt','0901000001','2312610@dlu.edu.vn',crypt('DLU@2312610',gen_salt('bf',10)),1,1),
-(2,'Nguyễn Trọng','Hiếu','Nam','1980-01-15','Đà Lạt','0901000002','hieunt@dlu.edu.vn',crypt('DLU@hieunt',gen_salt('bf',10)),1,2),
-(3,'Trần Văn','Phát','Nam','1982-02-20','Hà Nội','0901000003','phattv@dlu.edu.vn',crypt('DLU@phattv',gen_salt('bf',10)),1,2),
-(4,'Lê Thị Minh','Châu','Nữ','1984-03-10','Bình Dương','0901000004','chault@dlu.edu.vn',crypt('DLU@chault',gen_salt('bf',10)),1,2),
-(5,'Phạm Quốc','Bảo','Nam','1985-04-12','Đồng Nai','0901000005','baopq@dlu.edu.vn',crypt('DLU@baopq',gen_salt('bf',10)),1,2),
-(6,'Võ Thị Thanh','Mai','Nữ','1986-05-18','Cần Thơ','0901000006','maivt@dlu.edu.vn',crypt('DLU@maivt',gen_salt('bf',10)),1,2),
-(7,'Nguyễn Văn','An','Nam','1980-01-15','TP. Hồ Chí Minh','0901000007','annv@dlu.edu.vn',crypt('DLU@annv',gen_salt('bf',10)),1,3),
-(8,'Trần Thị Bích','Hạnh','Nữ','1982-02-20','Hà Nội','0901000008','hanhtt@dlu.edu.vn',crypt('DLU@hanhtt',gen_salt('bf',10)),1,3),
-(9,'Lê Minh','Quang','Nam','1984-03-10','Bình Dương','0901000009','quanglm@dlu.edu.vn',crypt('DLU@quanglm',gen_salt('bf',10)),1,3),
-(10,'Đặng Hoàng','Long','Nam','1985-04-12','Đồng Nai','0901000010','longdh@dlu.edu.vn',crypt('DLU@longdh',gen_salt('bf',10)),1,3),
-(11,'Bùi Thanh','Tùng','Nam','1986-05-18','Cần Thơ','0901000011','tungbt@dlu.edu.vn',crypt('DLU@tungbt',gen_salt('bf',10)),1,3),
-(12,'Võ Thị Thu','Hà','Nữ','1987-06-22','Đà Nẵng','0901000012','havt@dlu.edu.vn',crypt('DLU@havt',gen_salt('bf',10)),1,3),
-(13,'Đỗ Ngọc','Sơn','Nam','1983-07-08','Quảng Nam','0901000013','sondn@dlu.edu.vn',crypt('DLU@sondn',gen_salt('bf',10)),1,3),
-(14,'Hoàng Minh','Đức','Nam','1981-08-25','Gia Lai','0901000014','duchm@dlu.edu.vn',crypt('DLU@duchm',gen_salt('bf',10)),1,3),
-(15,'Vũ Anh','Tuấn','Nam','1988-09-30','Nghệ An','0901000015','tuanva@dlu.edu.vn',crypt('DLU@tuanva',gen_salt('bf',10)),1,3),
-(16,'Dương Thị Ngọc','Lan','Nữ','1989-10-11','Khánh Hòa','0901000016','landt@dlu.edu.vn',crypt('DLU@landt',gen_salt('bf',10)),1,3),
-(17,'Nguyễn Minh','Anh','Nữ','2003-01-10','Lâm Đồng','0911000001','2312621@dlu.edu.vn',crypt('DLU@2312621',gen_salt('bf',10)),1,3),
-(18,'Trần Gia','Bảo','Nam','2003-02-12','Hà Nội','0911000002','2312622@dlu.edu.vn',crypt('DLU@2312622',gen_salt('bf',10)),1,3),
-(19,'Lê Hoàng','Chi','Nữ','2003-03-14','Bình Dương','0911000003','2312623@dlu.edu.vn',crypt('DLU@2312623',gen_salt('bf',10)),1,3),
-(20,'Phạm Quốc','Dũng','Nam','2003-04-16','Đồng Nai','0911000004','2312624@dlu.edu.vn',crypt('DLU@2312624',gen_salt('bf',10)),1,3),
-(21,'Hoàng Ngọc','Em','Nữ','2003-05-18','Cần Thơ','0911000005','2312625@dlu.edu.vn',crypt('DLU@2312625',gen_salt('bf',10)),1,3),
-(22,'Võ Thành','Đạt','Nam','2003-06-20','Đà Nẵng','0911000006','2312626@dlu.edu.vn',crypt('DLU@2312626',gen_salt('bf',10)),1,3),
-(23,'Đỗ Thị Thu','Giang','Nữ','2003-07-22','Quảng Nam','0911000007','2312627@dlu.edu.vn',crypt('DLU@2312627',gen_salt('bf',10)),1,3),
-(24,'Bùi Minh','Hải','Nam','2003-08-24','Gia Lai','0911000008','2312628@dlu.edu.vn',crypt('DLU@2312628',gen_salt('bf',10)),1,3),
-(25,'Dương Khánh','Linh','Nữ','2003-09-26','Nghệ An','0911000009','2312629@dlu.edu.vn',crypt('DLU@2312629',gen_salt('bf',10)),1,3),
-(26,'Phan Tuấn','Minh','Nam','2003-10-28','Khánh Hòa','0911000010','2312630@dlu.edu.vn',crypt('DLU@2312630',gen_salt('bf',10)),1,3),
-(27,'Nguyễn Hoàng','Nam','Nam','2003-01-10','TP. Hồ Chí Minh','0921000001','2312631@dlu.edu.vn',crypt('DLU@2312631',gen_salt('bf',10)),1,3),
-(28,'Trần Thị','Oanh','Nữ','2003-02-12','Hà Nội','0921000002','2312632@dlu.edu.vn',crypt('DLU@2312632',gen_salt('bf',10)),1,3),
-(29,'Lê Văn','Phúc','Nam','2003-03-14','Bình Dương','0921000003','2312633@dlu.edu.vn',crypt('DLU@2312633',gen_salt('bf',10)),1,3),
-(30,'Phạm Thị','Quyên','Nữ','2003-04-16','Đồng Nai','0921000004','2312634@dlu.edu.vn',crypt('DLU@2312634',gen_salt('bf',10)),1,3),
-(31,'Hoàng Văn','Sơn','Nam','2003-05-18','Cần Thơ','0921000005','2312635@dlu.edu.vn',crypt('DLU@2312635',gen_salt('bf',10)),1,3),
-(32,'Nguyễn Thị','Trang','Nữ','2003-06-20','Đà Nẵng','0921000006','2312636@dlu.edu.vn',crypt('DLU@2312636',gen_salt('bf',10)),1,3),
-(33,'Võ Văn','Tùng','Nam','2003-07-22','Quảng Nam','0921000007','2312637@dlu.edu.vn',crypt('DLU@2312637',gen_salt('bf',10)),1,3),
-(34,'Đỗ Thị','Uyên','Nữ','2003-08-24','Gia Lai','0921000008','2312638@dlu.edu.vn',crypt('DLU@2312638',gen_salt('bf',10)),1,3),
-(35,'Bùi Văn','Vinh','Nam','2003-09-26','Nghệ An','0921000009','2312639@dlu.edu.vn',crypt('DLU@2312639',gen_salt('bf',10)),1,3),
-(36,'Nguyễn Thị','Yến','Nữ','2003-10-28','Khánh Hòa','0921000010','2312640@dlu.edu.vn',crypt('DLU@2312640',gen_salt('bf',10)),1,3),
-(37,'Nguyễn Gia','Hân','Nữ','2004-01-12','Lâm Đồng','0931000001','2312641@dlu.edu.vn',crypt('DLU@2312641',gen_salt('bf',10)),1,4),
-(38,'Trần Minh','Khang','Nam','2004-02-14','Đồng Nai','0931000002','2312642@dlu.edu.vn',crypt('DLU@2312642',gen_salt('bf',10)),1,4),
-(39,'Lê Thảo','My','Nữ','2004-03-16','Đắk Lắk','0931000003','2312643@dlu.edu.vn',crypt('DLU@2312643',gen_salt('bf',10)),1,4),
-(40,'Phạm Quốc','Huy','Nam','2004-04-18','Gia Lai','0931000004','2312644@dlu.edu.vn',crypt('DLU@2312644',gen_salt('bf',10)),1,4),
-(41,'Hoàng Ngọc','Mai','Nữ','2004-05-20','Khánh Hòa','0931000005','2312645@dlu.edu.vn',crypt('DLU@2312645',gen_salt('bf',10)),1,4),
-(42,'Võ Anh','Tuấn','Nam','2004-06-22','Bình Thuận','0931000006','2312646@dlu.edu.vn',crypt('DLU@2312646',gen_salt('bf',10)),1,4),
-(43,'Đỗ Khánh','Vy','Nữ','2004-07-24','Đồng Nai','0931000007','2312647@dlu.edu.vn',crypt('DLU@2312647',gen_salt('bf',10)),1,4),
-(44,'Bùi Đức','Thịnh','Nam','2004-08-26','Lâm Đồng','0931000008','2312648@dlu.edu.vn',crypt('DLU@2312648',gen_salt('bf',10)),1,4),
-(45,'Dương Thanh','Trúc','Nữ','2004-09-28','TP. Hồ Chí Minh','0931000009','2312649@dlu.edu.vn',crypt('DLU@2312649',gen_salt('bf',10)),1,4),
-(46,'Phan Nhật','Nam','Nam','2004-10-30','Phú Yên','0931000010','2312650@dlu.edu.vn',crypt('DLU@2312650',gen_salt('bf',10)),1,4),
-(47,'Nguyễn Hoài','An','Nữ','2004-01-14','Bình Định','0931000011','2312651@dlu.edu.vn',crypt('DLU@2312651',gen_salt('bf',10)),1,4),
-(48,'Trần Quốc','Bảo','Nam','2004-02-16','Lâm Đồng','0931000012','2312652@dlu.edu.vn',crypt('DLU@2312652',gen_salt('bf',10)),1,4),
-(49,'Lê Minh','Châu','Nữ','2004-03-18','Đắk Nông','0931000013','2312653@dlu.edu.vn',crypt('DLU@2312653',gen_salt('bf',10)),1,4),
-(50,'Phạm Hoàng','Duy','Nam','2004-04-20','Ninh Thuận','0931000014','2312654@dlu.edu.vn',crypt('DLU@2312654',gen_salt('bf',10)),1,4),
-(51,'Hoàng Thị','Giang','Nữ','2004-05-22','Lâm Đồng','0931000015','2312655@dlu.edu.vn',crypt('DLU@2312655',gen_salt('bf',10)),1,4),
-(52,'Võ Thành','Long','Nam','2004-06-24','Đồng Nai','0931000016','2312656@dlu.edu.vn',crypt('DLU@2312656',gen_salt('bf',10)),1,4),
-(53,'Đỗ Ngọc','Nhi','Nữ','2004-07-26','Gia Lai','0931000017','2312657@dlu.edu.vn',crypt('DLU@2312657',gen_salt('bf',10)),1,4),
-(54,'Bùi Hoàng','Phúc','Nam','2004-08-28','Bình Thuận','0931000018','2312658@dlu.edu.vn',crypt('DLU@2312658',gen_salt('bf',10)),1,4),
-(55,'Dương Khánh','Tiên','Nữ','2004-09-30','Lâm Đồng','0931000019','2312659@dlu.edu.vn',crypt('DLU@2312659',gen_salt('bf',10)),1,4),
-(56,'Phan Minh','Quân','Nam','2004-10-12','Đắk Lắk','0931000020','2312660@dlu.edu.vn',crypt('DLU@2312660',gen_salt('bf',10)),1,4),
-(57,'Nguyễn Phương','Thảo','Nữ','2004-11-01','Lâm Đồng','0931000021','2312661@dlu.edu.vn',crypt('DLU@2312661',gen_salt('bf',10)),1,4);
+INSERT INTO "User" (
+    ID, FirstName, LastName, Gender, DOB, BirthPlace, Phone, Email, Password,
+    Status, IdRole, ResponsibleFaculty, Password_Changed
+) VALUES
+(1,'Nguyễn Trung','Hiệp','Nam','2003-01-10','Đà Lạt','0901000001','2312610@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,1,'',FALSE),
+(2,'Nguyễn Trọng','Hiếu','Nam','1980-01-15','Đà Lạt','0901000002','hieunt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,2,'Công nghệ thông tin',FALSE),
+(3,'Nguyễn Văn','An','Nam','1980-01-15','TP. Hồ Chí Minh','0901000007','annv@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(4,'Trần Thị Bích','Hạnh','Nữ','1982-02-20','Hà Nội','0901000008','hanhtt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(5,'Lê Minh','Quang','Nam','1984-03-10','Bình Dương','0901000009','quanglm@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(6,'Đặng Hoàng','Long','Nam','1985-04-12','Đồng Nai','0901000010','longdh@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(7,'Bùi Thanh','Tùng','Nam','1986-05-18','Cần Thơ','0901000011','tungbt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(8,'Võ Thị Thu','Hà','Nữ','1987-06-22','Đà Nẵng','0901000012','havt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(9,'Đỗ Ngọc','Sơn','Nam','1983-07-08','Quảng Nam','0901000013','sondn@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(10,'Hoàng Minh','Đức','Nam','1981-08-25','Gia Lai','0901000014','duchm@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(11,'Vũ Anh','Tuấn','Nam','1988-09-30','Nghệ An','0901000015','tuanva@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(12,'Dương Thị Ngọc','Lan','Nữ','1989-10-11','Khánh Hòa','0901000016','landt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
+(13,'Dương Hoài','Linh','Nữ','2004-08-21','Tỉnh Đắk Lắk','','2346a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(14,'Phạm Gia','Thúy','Nữ','2003-01-26','Tỉnh Quảng Ngãi','','2346b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(15,'Lê Hoàng','Thu','Nam','2004-01-08','Thành phố Hồ Chí Minh','','2347a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(16,'Lưu Hà','Xuân','Nam','2003-11-01','Tỉnh Ninh Thuận','','2347b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(17,'Phạm Gia','Nghĩa','Nam','2003-05-18','Tỉnh Bình Định','','2347c001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(18,'Nguyễn Thị','Yến','Nam','2004-09-02','Tỉnh Lâm Đồng','','2348a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(19,'Nguyễn Minh','Dũng','Nam','2005-12-03','Thành phố Hồ Chí Minh','','2348b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(20,'Trương Minh','Hiếu','Nam','2005-09-02','Tỉnh Lâm Đồng','','2349a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(21,'Trương Minh','Mạnh','Nam','2005-04-12','Tỉnh Khánh Hòa','','2349b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
+(22,'Mai Quốc','Việt','Nam','2004-01-01','Tỉnh Phú Yên','','2349c001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE);
 
 UPDATE "User" SET Password = crypt('DLU@2026', gen_salt('bf', 10)), Password_Changed = FALSE;
 
-UPDATE "User" SET IdRole = 2 WHERE ID BETWEEN 7 AND 11;
-UPDATE "User" SET IdRole = 4 WHERE ID BETWEEN 17 AND 57;
-UPDATE "User"
-SET IdRole = 3
-WHERE ID IN (12,13,14,15,16,17,18,22,23,24,27,28,29,32,33,39,40,41,43,45,47,49,51,55,57);
-
 INSERT INTO Faculty VALUES
-(1,'CT','Công nghệ thông tin',1),(2,'KT','Kinh tế',1),(3,'AV','Ngôn ngữ Anh',1),(4,'QT','Quản trị kinh doanh',1),
-(5,'DL','Du lịch',1),(6,'KC','Kỹ thuật công trình',1),(7,'LU','Luật',1),(8,'SP','Sư phạm',1),
-(9,'TC','Tài chính - Ngân hàng',1),(10,'XH','Công tác xã hội',1);
+(1,'CT','Công nghệ thông tin',1);
 
--- Major contains program/specialization options; class codes use a two-letter field prefix.
 INSERT INTO Major VALUES
-(1,'CT-PM','Công nghệ phần mềm',1,1),(2,'CT-MT','Mạng máy tính',1,1),(3,'TM-DT','Thương mại điện tử',1,2),
-(4,'QT-KD','Quản trị kinh doanh',1,4),(5,'AV-NN','Ngôn ngữ Anh',1,3),(6,'DL-LH','Quản trị dịch vụ du lịch và lữ hành',1,5),
-(7,'KC-XD','Kỹ thuật xây dựng',1,6),(8,'LU-KT','Luật kinh tế',1,7),(9,'TC-NH','Tài chính - Ngân hàng',1,9),
-(10,'XH-CTXH','Công tác xã hội',1,10),(11,'KT-KT','Kế toán',1,2),(12,'QT-MK','Marketing',1,4),
-(13,'CT-AT','An toàn thông tin',1,1),(14,'CT-KDL','Khoa học dữ liệu',1,1),(15,'CT-AI','Trí tuệ nhân tạo',1,1),
-(16,'KT-PT','Kinh tế phát triển',1,2),(17,'AV-BD','Biên - phiên dịch tiếng Anh',1,3),
-(18,'AV-GD','Giảng dạy tiếng Anh',1,3),(19,'DL-KS','Quản trị khách sạn',1,5),
-(20,'DL-NH','Quản trị nhà hàng',1,5),(21,'TC-TD','Tài chính doanh nghiệp',1,9),
-(22,'LU-TM','Luật thương mại',1,7),(23,'XH-PT','Phát triển cộng đồng',1,10),
-(24,'QT-NL','Quản trị nguồn nhân lực',1,4),(25,'QT-KDQT','Kinh doanh quốc tế',1,4),
-(26,'KT-KTKT','Kế toán - kiểm toán',1,2),(27,'KT-DT','Kinh tế đầu tư',1,2),
-(28,'SP-GD','Sư phạm',1,8);
+(1,'CQ22CT-PM','Công nghệ phần mềm khóa 22',1,1),
+(2,'CQ22CT-MMT','Mạng máy tính khóa 22',1,1),
+(3,'CQ23CT-MMT','Mạng máy tính khóa 23',1,1),
+(4,'CQ23CT-PM','Công nghệ phần mềm khóa 23',1,1),
+(5,'CQ24CT-MMT','Mạng máy tính khóa 24',1,1),
+(6,'CQ24CT-PM','Công nghệ phần mềm khóa 24',1,1),
+(7,'CQ25CT-PM','Công nghệ phần mềm khóa 25',1,1),
+(8,'CQ25CT-MMT','Mạng máy tính khóa 25',1,1);
 
 INSERT INTO Lecturer VALUES
-(1,'GV001',1,12),(2,'GV002',2,13),(3,'GV003',3,14),(4,'GV004',4,15),(5,'GV005',5,16);
+(1,'GV001',1,3),(2,'GV002',1,4),(3,'GV003',1,5),(4,'GV004',1,6),(5,'GV005',1,7),
+(6,'GV006',1,8),(7,'GV007',1,9),(8,'GV008',1,10),(9,'GV009',1,11),(10,'GV010',1,12);
 
 INSERT INTO Class VALUES
-(1,'CTK47A','Công nghệ thông tin khóa 47A',1,1,1),(2,'CTK47B','Công nghệ thông tin khóa 47B',1,2,1),
-(3,'CTK47C','Công nghệ thông tin khóa 47C',1,13,1),(4,'CTK47D','Công nghệ thông tin khóa 47D',1,14,1),
-(5,'CTK47E','Công nghệ thông tin khóa 47E',1,15,1),(6,'KTK50A','Kinh tế phát triển khóa 50A',1,16,2),
-(7,'KTK50B','Kinh tế đầu tư khóa 50B',1,27,2),(8,'KTK50C','Kinh tế phát triển khóa 50C',1,16,2),
-(9,'KTK50D','Kinh tế đầu tư khóa 50D',1,27,2),(10,'KTK50E','Kinh tế phát triển khóa 50E',1,16,2),
-(11,'TMK50A','Thương mại điện tử khóa 50A',1,3,2),(12,'QTK50A','Quản trị kinh doanh khóa 50A',1,4,4),
-(13,'AVK50A','Ngôn ngữ Anh khóa 50A',1,5,3),(14,'DLK50A','Du lịch khóa 50A',1,6,3),
-(15,'KCK50A','Kỹ thuật công trình khóa 50A',1,7,1),(16,'LUK50A','Luật kinh tế khóa 50A',1,8,2),
-(17,'TCK50A','Tài chính ngân hàng khóa 50A',1,9,4),(18,'XHK50A','Công tác xã hội khóa 50A',1,10,5),
-(19,'KTK50F','Kế toán khóa 50F',1,11,2),(20,'MKK50A','Marketing khóa 50A',1,12,4),
-(21,'SPK50A','Sư phạm khóa 50A',1,28,1);
+(1,'ITK46A','Lớp ITK46A',1,1,1),(2,'ITK46B','Lớp ITK46B',1,1,2),
+(3,'ITK47A','Lớp ITK47A',1,3,3),(4,'ITK47B','Lớp ITK47B',1,4,4),
+(5,'ITK47C','Lớp ITK47C',1,4,5),(6,'ITK48A','Lớp ITK48A',1,5,6),
+(7,'ITK48B','Lớp ITK48B',1,6,7),(8,'ITK49A','Lớp ITK49A',1,7,8),
+(9,'ITK49B','Lớp ITK49B',1,7,9),(10,'ITK49C','Lớp ITK49C',1,7,10);
 
-INSERT INTO Student VALUES
-(1,'2312631',1,27),(2,'2312632',2,28),(3,'2312633',3,29),(4,'2312634',4,30),(5,'2312635',5,31),
-(6,'2312636',6,32),(7,'2312637',7,33),(8,'2312638',8,34),(9,'2312639',9,35),(10,'2312640',10,36),
-(11,'2312621',1,17),(12,'2312622',2,18),(13,'2312623',3,19),(14,'2312624',4,20),(15,'2312625',5,21),
-(16,'2312626',6,22),(17,'2312627',7,23),(18,'2312628',8,24),(19,'2312629',9,25),(20,'2312630',10,26),
-(21,'2312610',NULL,1),
-(22,'2312641',11,37),(23,'2312642',11,38),(24,'2312643',12,39),(25,'2312644',12,40),
-(26,'2312645',13,41),(27,'2312646',13,42),(28,'2312647',14,43),(29,'2312648',14,44),
-(30,'2312649',15,45),(31,'2312650',15,46),(32,'2312651',16,47),(33,'2312652',16,48),
-(34,'2312653',17,49),(35,'2312654',17,50),(36,'2312655',18,51),(37,'2312656',18,52),
-(38,'2312657',19,53),(39,'2312658',19,54),(40,'2312659',20,55),(41,'2312660',20,56),
-(42,'2312661',21,57);
+INSERT INTO Student (ID, Student_Code, IdClass, IdUser) VALUES
+(1,'2346A001',1,13),(2,'2346B001',2,14),(3,'2347A001',3,15),(4,'2347B001',4,16),
+(5,'2347C001',5,17),(6,'2348A001',6,18),(7,'2348B001',7,19),(8,'2349A001',8,20),
+(9,'2349B001',9,21),(10,'2349C001',10,22);
 
 INSERT INTO School_Year VALUES
 (1,'2025-2026',1),(2,'2025-2026',2),(3,'2025-2026',3),(4,'2026-2027',1),(5,'2026-2027',2),
 (6,'2026-2027',3),(7,'2027-2028',1),(8,'2027-2028',2),(9,'2027-2028',3),(10,'2028-2029',1);
 
 INSERT INTO Class_Year VALUES
-(1,1,1),(2,1,1),(3,2,1),(4,2,1),(5,3,1),(6,3,1),(7,4,1),(8,4,1),(9,5,1),(10,5,1),
-(11,4,1),(12,4,1),(13,5,1),(14,5,1),(15,6,1),(16,6,1),(17,7,1),(18,7,1),(19,8,1),(20,8,1),
-(21,4,1);
-
-INSERT INTO TrainingPoint VALUES
-(1,80,85,85,85,1,1,1),(2,90,90,92,91,1,2,1),(3,75,78,78,78,1,3,2),
-(4,88,86,87,87,1,4,2),(5,92,90,91,91,1,5,3),(6,70,75,73,73,1,6,3),
-(7,84,82,83,83,1,7,4),(8,95,94,93,94,1,8,4),(9,79,80,81,80,1,9,5),(10,87,89,88,88,1,10,5);
+(1,1,1),(2,1,1),(3,2,1),(4,2,1),(5,3,1),(6,3,1),(7,4,1),(8,4,1),(9,5,1),(10,5,1);
 
 INSERT INTO Post VALUES
 (1,'Giảng viên chủ nhiệm',1),(2,'Lớp trưởng',1),(3,'Bí thư lớp',1),(4,'Bí thư khoa',1);
 
 INSERT INTO User_Post VALUES
-(12,1),(13,1),(14,1),(15,1),(16,1),
-(27,2),(28,2),(32,2),(33,2),(39,2),
-(17,3),(18,3),(22,3),(23,3),(40,3),
-(29,4),(24,4),(41,4),(55,4),(43,4),(45,4),(47,4),(49,4),(51,4),(57,4);
+(3,1),(4,1),(5,1),(6,1),(7,1),(8,1),(9,1),(10,1),(11,1),(12,1);
 
 INSERT INTO Activity VALUES
-(1,'ACT01','Chiến dịch Mùa hè xanh','2026-07-01 07:00:00','2026-07-15 17:00:00',50,'Hỗ trợ cộng đồng',20,1,7),
-(2,'ACT02','Hội thảo AI trong giáo dục','2026-09-10 08:00:00','2026-09-10 11:30:00',100,'Ứng dụng AI trong học tập',5,1,8),
-(3,'ACT03','Ngày hội việc làm','2026-09-20 08:00:00','2026-09-20 16:30:00',200,'Kết nối doanh nghiệp',10,1,9),
-(4,'ACT04','Hiến máu nhân đạo','2026-10-05 07:30:00','2026-10-05 11:30:00',150,'Hiến máu tình nguyện',15,1,10),
-(5,'ACT05','Cuộc thi lập trình','2026-10-15 08:00:00','2026-10-15 17:00:00',80,'Thi phát triển phần mềm',25,1,11),
-(6,'ACT06','Seminar kỹ năng mềm','2026-10-20 13:30:00','2026-10-20 16:30:00',120,'Kỹ năng giao tiếp',5,1,12),
-(7,'ACT07','Ngày hội văn hóa','2026-11-01 08:00:00','2026-11-01 16:00:00',300,'Giao lưu văn hóa',10,1,13),
-(8,'ACT08','Tập huấn an toàn thông tin','2026-11-10 08:00:00','2026-11-10 11:00:00',100,'An toàn thông tin',5,1,14),
-(9,'ACT09','Giải chạy sinh viên','2026-11-20 05:30:00','2026-11-20 09:30:00',500,'Rèn luyện thể chất',10,1,15),
-(10,'ACT10','Tọa đàm nghề nghiệp','2026-12-01 08:00:00','2026-12-01 11:30:00',180,'Định hướng nghề nghiệp',5,1,16);
+(1,'ACT01','Chiến dịch Mùa hè xanh','2026-07-01 07:00:00','2026-07-15 17:00:00',50,'Hỗ trợ cộng đồng',0,1,3),
+(2,'ACT02','Hội thảo AI trong giáo dục','2026-09-10 08:00:00','2026-09-10 11:30:00',100,'Ứng dụng AI trong học tập',0,1,4),
+(3,'ACT03','Ngày hội việc làm','2026-09-20 08:00:00','2026-09-20 16:30:00',200,'Kết nối doanh nghiệp',0,1,5),
+(4,'ACT04','Hiến máu nhân đạo','2026-10-05 07:30:00','2026-10-05 11:30:00',150,'Hiến máu tình nguyện',0,1,6),
+(5,'ACT05','Cuộc thi lập trình','2026-10-15 08:00:00','2026-10-15 17:00:00',80,'Thi phát triển phần mềm',0,1,7),
+(6,'ACT06','Seminar kỹ năng mềm','2026-12-14 13:30:00','2026-12-14 16:30:00',120,'Kỹ năng giao tiếp',0,1,8),
+(7,'ACT07','Ngày hội văn hóa','2026-12-16 08:00:00','2026-12-16 16:00:00',300,'Giao lưu văn hóa',0,1,9),
+(8,'ACT08','Tập huấn an toàn thông tin','2026-12-19 08:00:00','2026-12-19 11:00:00',100,'An toàn thông tin',0,1,10),
+(9,'ACT09','Giải chạy sinh viên','2026-12-22 05:30:00','2026-12-22 09:30:00',500,'Rèn luyện thể chất',0,1,11),
+(10,'ACT10','Tọa đàm nghề nghiệp','2026-12-28 08:00:00','2026-12-28 11:30:00',180,'Định hướng nghề nghiệp',0,1,12),
+(11,'ACT11','Ngày hội sáng tạo sinh viên','2027-01-05 08:00:00','2027-01-05 16:00:00',250,'Trưng bày dự án và giao lưu ý tưởng sáng tạo',0,1,3),
+(12,'ACT12','Workshop kỹ năng phỏng vấn','2027-01-12 13:30:00','2027-01-12 16:30:00',100,'Thực hành viết CV và phỏng vấn tuyển dụng',0,1,4),
+(13,'ACT13','Tập huấn sơ cấp cứu','2027-01-18 07:30:00','2027-01-18 11:30:00',80,'Trang bị kỹ năng sơ cấp cứu cơ bản',0,1,5),
+(14,'ACT14','Hội thảo an ninh mạng','2027-01-25 08:00:00','2027-01-25 12:00:00',150,'Nhận diện rủi ro và bảo vệ dữ liệu cá nhân',0,1,6),
+(15,'ACT15','Giải thể thao sinh viên','2027-02-02 07:00:00','2027-02-02 17:00:00',400,'Giao lưu thể thao và rèn luyện sức khỏe',0,1,7);
 
 INSERT INTO Activity_Registration VALUES
 (1,'2026-06-15 08:30:00',1,1,1),(2,'2026-06-16 09:15:00',1,2,2),
@@ -188,16 +126,24 @@ INSERT INTO Address VALUES
 (7,'78','Điện Biên Phủ','Phường 17','Bình Thạnh','TP. Hồ Chí Minh',1),
 (8,'100','Hoàng Diệu','Phường Minh An','Hội An','Quảng Nam',1),
 (9,'56','Lê Duẩn','Phường Thạch Thang','Hải Châu','Đà Nẵng',1),
-(10,'22','Nguyễn Văn Linh','Phường Tân Phong','Quận 7','TP. Hồ Chí Minh',1);
+(10,'22','Nguyễn Văn Linh','Phường Tân Phong','Quận 7','TP. Hồ Chí Minh',1),
+(11,'15','Đinh Tiên Hoàng','Phường 2','Đà Lạt','Lâm Đồng',1),
+(12,'45','Trần Hưng Đạo','Phường 10','Đà Lạt','Lâm Đồng',1),
+(13,'02','Lê Đại Hành','Phường 1','Đà Lạt','Lâm Đồng',1),
+(14,'08','Phù Đổng Thiên Vương','Phường 8','Đà Lạt','Lâm Đồng',1),
+(15,'12','Nguyễn Công Trứ','Phường 8','Đà Lạt','Lâm Đồng',1);
 
 INSERT INTO Address_Detail VALUES
 (1,'Tòa nhà B','Hội trường B.601',1),(2,'Khu A','Sân trung tâm',2),(3,'Tòa nhà C','Phòng C.201',3),
 (4,'Tòa nhà D','Phòng D.302',4),(5,'Nhà đa năng','Sảnh chính',5),(6,'Tòa nhà E','Hội trường E.101',6),
 (7,'Tòa nhà F','Phòng F.305',7),(8,'Khu thể thao','Sân bóng số 1',8),(9,'Tòa nhà G','Phòng G.202',9),
-(10,'Tòa nhà H','Hội trường H.501',10);
+(10,'Tòa nhà H','Hội trường H.501',10),(11,'Nhà A','Hội trường A.301',11),
+(12,'Tòa nhà B','Phòng B.204',12),(13,'Nhà đa năng','Phòng sơ cấp cứu',13),
+(14,'Tòa nhà C','Hội trường C.401',14),(15,'Khu thể thao','Sân vận động',15);
 
 INSERT INTO Address_Activity VALUES
-(1,2),(2,1),(3,3),(4,4),(5,5),(6,6),(7,7),(8,8),(9,9),(10,10);
+(1,2),(2,1),(3,3),(4,4),(5,5),(6,6),(7,7),(8,8),(9,9),(10,10),
+(11,11),(12,12),(13,13),(14,14),(15,15);
 
 INSERT INTO Permission VALUES
 (1,'Quản trị hệ thống'),(2,'Quản lý hoạt động'),(3,'Tham gia hoạt động'),(4,'Nộp minh chứng'),
@@ -207,7 +153,6 @@ INSERT INTO Permission VALUES
 INSERT INTO Permission_Detail VALUES
 (1,'Xem bảng tin / Tin tức hệ thống','DASHBOARD_NEWS',TRUE,1),
 (2,'Xem tổng quan số lượng hoạt động, tỷ lệ tham gia','DASHBOARD_OVERVIEW',TRUE,9),
-(3,'Xem cảnh báo điểm rèn luyện','DASHBOARD_SCORE_ALERT',TRUE,9),
 (4,'Xem danh sách hoạt động (đang / sắp diễn ra)','ACTIVITY_LIST',TRUE,2),
 (5,'Thêm, Xóa, Sửa thông tin hoạt động','ACTIVITY_MANAGE',TRUE,2),
 (6,'Đăng ký tham gia hoạt động','ACTIVITY_REGISTER',TRUE,3),

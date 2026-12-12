@@ -48,7 +48,7 @@ type EvidenceStats struct {
 // UpdateStatusReq cấu trúc body cho API đổi trạng thái
 type UpdateStatusReq struct {
 	EvidenceID      int64  `json:"evidence_id" binding:"required,gt=0"`
-	Status          int    `json:"status"` // 1: Duyệt, 2: Từ chối
+	Status          int    `json:"status"` // 1: Duyệt, 2: Từ chối, 3: Cần bổ sung
 	RejectionReason string `json:"rejection_reason"`
 }
 

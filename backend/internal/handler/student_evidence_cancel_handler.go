@@ -1,11 +1,16 @@
 package handler
 
 import (
+	"context"
+	"encoding/json"
 	"errors"
 	"log"
+	"time"
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"renluyen-dlu-backend/internal/model"
+	"renluyen-dlu-backend/internal/service"
 	"renluyen-dlu-backend/internal/storage"
 )
 
@@ -17,13 +22,15 @@ func StudentEvidenceCancel(db *gorm.DB, objectStorage storage.Storage) gin.Handl
 			return
 		}
 		var row struct {
-			ID        int64
-			Status    int
-			ObjectKey string
+			ID               int64
+			Status           int
+			ObjectKey        string
+			AdditionalImages []byte
 		}
+		var additionalImages []service.EvidenceImageMetadata
 		blocked := errors.New("evidence cannot be cancelled")
 		err := db.WithContext(c.Request.Context()).Transaction(func(tx *gorm.DB) error {
-			result := tx.Raw("SELECT e.id, e.status, COALESCE(eu.object_key, '') AS object_key FROM evidence e LEFT JOIN evidence_upload eu ON eu.evidence_id=e.id WHERE e.id IN (?) FOR UPDATE OF e", query.Select("e.id")).Scan(&row)
+			result := tx.Raw("SELECT e.id, e.status, COALESCE(eu.object_key, '') AS object_key, COALESCE(eu.additional_images, '[]'::jsonb) AS additional_images FROM evidence e LEFT JOIN evidence_upload eu ON eu.evidence_id=e.id WHERE e.id IN (?) FOR UPDATE OF e", query.Select("e.id")).Scan(&row)
 			if result.Error != nil {
 				return result.Error
 			}
@@ -32,6 +39,12 @@ func StudentEvidenceCancel(db *gorm.DB, objectStorage storage.Storage) gin.Handl
 			}
 			if row.Status != 0 && row.Status != 3 {
 				return blocked
+			}
+			if err := json.Unmarshal(row.AdditionalImages, &additionalImages); err != nil {
+				return err
+			}
+			if err := tx.Where("evidence_id = ?", row.ID).Delete(&model.EvidenceReview{}).Error; err != nil {
+				return err
 			}
 			return tx.Exec("DELETE FROM evidence WHERE id=? AND status IN (0,3)", row.ID).Error
 		})
@@ -49,9 +62,17 @@ func StudentEvidenceCancel(db *gorm.DB, objectStorage storage.Storage) gin.Handl
 		case err != nil:
 			c.JSON(500, gin.H{"message": "Không thể hủy minh chứng. Vui lòng thử lại."})
 		default:
-			if row.ObjectKey != "" && objectStorage != nil {
-				if err := objectStorage.Delete(c.Request.Context(), row.ObjectKey); err != nil {
-					log.Printf("Cannot remove cancelled evidence object %s: %v", row.ObjectKey, err)
+			if objectStorage != nil && row.ObjectKey != "" {
+				cleanupContext, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+				defer cancel()
+				keys := []string{row.ObjectKey}
+				for _, image := range additionalImages {
+					keys = append(keys, image.ObjectKey)
+				}
+				for _, key := range keys {
+					if err := objectStorage.Delete(cleanupContext, key); err != nil {
+						log.Printf("Cannot remove cancelled evidence object %s: %v", key, err)
+					}
 				}
 			}
 			c.JSON(200, gin.H{"message": "Đã hủy minh chứng."})

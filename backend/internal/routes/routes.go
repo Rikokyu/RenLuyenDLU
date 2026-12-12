@@ -52,11 +52,12 @@ func SetupRoutes(
 		authService := service.NewAuthService(db, cfg.JWTSecret, cfg.JWTExpireHours, cfg.GoogleClientID)
 		authMiddleware := middleware.RequireAuth(authService, db)
 		MapAuthRoutes(v1, authService, authMiddleware)
-		MapActivityRoutes(v1, db, authMiddleware, activityImages)
+		MapActivityRoutes(v1, db, authMiddleware, activityImages, objectStorage)
 		v1.GET("/student-evidences", authMiddleware, handler.StudentEvidenceList(db))
 		v1.GET("/student-evidences/activities", authMiddleware, handler.StudentEvidenceActivities(db))
 		v1.POST("/student-evidences", authMiddleware, handler.StudentEvidenceCreate(db, objectStorage))
 		v1.GET("/student-evidences/:id", authMiddleware, handler.StudentEvidenceDetail(db))
+		v1.PUT("/student-evidences/:id", authMiddleware, handler.StudentEvidenceResubmit(db, objectStorage))
 		v1.DELETE("/student-evidences/:id", authMiddleware, handler.StudentEvidenceCancel(db, objectStorage))
 		v1.GET("/student-evidences/:id/file", authMiddleware, handler.StudentEvidenceFile(db, objectStorage))
 
@@ -73,11 +74,16 @@ func SetupRoutes(
 		MapManagerRoutes(managerRoutes, db)
 		MapReportRoutes(managerRoutes, db)
 
+		reportRoutes := v1.Group("")
+		reportRoutes.Use(authMiddleware, middleware.AllowRoles("ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_TEACHER"))
+		MapScopedReportRoutes(reportRoutes, db)
+
 		evidenceRoutes := v1.Group("")
 		evidenceRoutes.Use(
 			authMiddleware,
-			middleware.AllowRoles("ADMIN", "STUDENT_AFFAIRS_ASSISTANT", "HOMEROOM_TEACHER", "CLASS_OFFICER"),
+			middleware.ScopeEvidenceReview(db),
 		)
+		evidenceRoutes.GET("/evidences/review-access", func(c *gin.Context) { c.Status(204) })
 		MapEvidenceRoutes(evidenceRoutes, db)
 		evidenceRoutes.GET("/evidences/:id/file", handler.ManagerEvidenceFile(db, objectStorage))
 	}

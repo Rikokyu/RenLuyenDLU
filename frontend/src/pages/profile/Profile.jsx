@@ -275,7 +275,9 @@ export default function Profile() {
                     </span>
                   </div>
                   <p>
-                    {activity.category}
+                    {activity.category || "Chưa phân loại"}
+                    <span>•</span>
+                    Hình thức: <strong>{activity.participationType || "Tự nguyện"}</strong>
                     <span>•</span>
                     Ngày tham gia: {activity.registeredAt}
                     <span>•</span>

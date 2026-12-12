@@ -14,24 +14,100 @@ import (
 )
 
 var (
-	ErrActivityCodeConflict       = errors.New("activity code already exists")
-	ErrActivityNotOwned           = errors.New("activity is not owned by this lecturer")
-	ErrActivityRegistrationClosed = errors.New("activity registration is closed")
-	ErrActivityAlreadyRegistered  = errors.New("student is already registered")
-	ErrActivityFull               = errors.New("activity has no available slots")
+	ErrActivityCodeConflict            = errors.New("activity code already exists")
+	ErrActivityNotOwned                = errors.New("activity is not owned by this lecturer")
+	ErrActivityCategoryInvalid         = errors.New("activity category is invalid")
+	ErrActivitySemesterNotFound        = errors.New("activity semester not found")
+	ErrActivityRegistrationClosed      = errors.New("activity registration is closed")
+	ErrActivityPeriodRequired          = errors.New("an activity period is required")
+	ErrActivityPeriodClosed            = errors.New("activity period registration is closed")
+	ErrActivityClassNotAllocated       = errors.New("student class is not allocated to the activity period")
+	ErrActivityClassFull               = errors.New("activity class allocation is full")
+	ErrActivityPeriodHasRegistrations  = errors.New("activity period has registrations")
+	ErrActivityHasPendingRegistrations = errors.New("activity has pending registrations")
+	ErrActivityAlreadyRegistered       = errors.New("student is already registered")
+	ErrActivityFull                    = errors.New("activity has no available slots")
+	ErrRegistrationNotPending          = errors.New("activity registration is not pending")
 )
 
 var clauseLockUpdate = clause.Locking{Strength: "UPDATE"}
 
 type ActivityRepository interface {
 	ListActivities(ctx context.Context, query dto.ActivityQuery) ([]dto.ActivityListItem, int64, error)
+	ListActivitySemesters(ctx context.Context) ([]dto.ActivitySemester, error)
 	GetActivity(ctx context.Context, id int64) (*dto.ActivityListItem, error)
 	CanManageActivities(ctx context.Context, userID int64) (bool, error)
 	CanManageActivity(ctx context.Context, userID, activityID int64) (bool, error)
 	CreateActivity(ctx context.Context, activity dto.ActivityMutation) (*dto.ActivityListItem, error)
 	UpdateActivity(ctx context.Context, id int64, activity dto.ActivityMutation) (*dto.ActivityListItem, error)
 	DeleteActivity(ctx context.Context, id, userID int64) error
-	RegisterStudent(ctx context.Context, activityID, userID int64) (*dto.ActivityRegistrationResult, error)
+	RegisterStudent(ctx context.Context, activityID, userID int64, periodID *int64) (*dto.ActivityRegistrationResult, error)
+	ListPendingRegistrations(ctx context.Context, activityID int64) ([]dto.ActivityRegistrationListItem, error)
+	ReviewRegistration(ctx context.Context, activityID, registrationID int64, status int) error
+}
+
+func replaceActivityPeriods(tx *gorm.DB, activityID int64, periods []dto.ActivityPeriodMutation) error {
+	var existing []activityPeriodRecord
+	if err := tx.Table("activity_period").Where("activity_id = ?", activityID).Find(&existing).Error; err != nil {
+		return err
+	}
+	existingIDs := make(map[int64]struct{}, len(existing))
+	for _, period := range existing {
+		existingIDs[period.ID] = struct{}{}
+	}
+	keptIDs := make(map[int64]struct{}, len(periods))
+	newPeriods := make([]dto.ActivityPeriodMutation, 0, len(periods))
+	for _, period := range periods {
+		if period.ID == 0 {
+			newPeriods = append(newPeriods, period)
+			continue
+		}
+		if _, exists := existingIDs[period.ID]; !exists {
+			return gorm.ErrRecordNotFound
+		}
+		result := tx.Table("activity_period").
+			Where("id = ? AND activity_id = ?", period.ID, activityID).
+			Updates(map[string]any{
+				"name":               period.Name,
+				"location":           period.Location,
+				"registration_begin": period.RegistrationBegin,
+				"registration_end":   period.RegistrationEnd,
+				"time_begin":         period.TimeBegin,
+				"time_end":           period.TimeEnd,
+				"capacity":           period.Capacity,
+			})
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return gorm.ErrRecordNotFound
+		}
+		if err := tx.Table("activity_period_class_allocation").
+			Where("period_id = ?", period.ID).Delete(&activityClassAllocationRecord{}).Error; err != nil {
+			return err
+		}
+		if err := saveActivityClassAllocations(tx, period.ID, period.ClassAllocations); err != nil {
+			return err
+		}
+		keptIDs[period.ID] = struct{}{}
+	}
+	for periodID := range existingIDs {
+		if _, keep := keptIDs[periodID]; keep {
+			continue
+		}
+		var registrationCount int64
+		if err := tx.Table("activity_registration").
+			Where("period_id = ?", periodID).Count(&registrationCount).Error; err != nil {
+			return err
+		}
+		if registrationCount > 0 {
+			return ErrActivityPeriodHasRegistrations
+		}
+		if err := tx.Table("activity_period").Where("id = ?", periodID).Delete(&activityPeriodRecord{}).Error; err != nil {
+			return err
+		}
+	}
+	return saveActivityPeriods(tx, activityID, newPeriods)
 }
 
 type activityRepository struct {
@@ -42,11 +118,35 @@ func NewActivityRepository(db *gorm.DB) ActivityRepository {
 	return &activityRepository{db: db}
 }
 
+func (r *activityRepository) ListActivitySemesters(ctx context.Context) ([]dto.ActivitySemester, error) {
+	var semesters []dto.ActivitySemester
+	err := r.db.WithContext(ctx).
+		Table("school_year").
+		Select("id, year, semester").
+		Order("year DESC, semester DESC, id DESC").
+		Find(&semesters).Error
+	return semesters, err
+}
+
+func validateActivitySemester(tx *gorm.DB, schoolYearID int64) error {
+	var count int64
+	if err := tx.Table("school_year").Where("id = ?", schoolYearID).Count(&count).Error; err != nil {
+		return err
+	}
+	if count == 0 {
+		return ErrActivitySemesterNotFound
+	}
+	return nil
+}
+
 const activityListSelect = `
 	a.id AS id,
 	a.activity_code AS activity_code,
 	a.title AS title,
 	COALESCE(CONCAT_WS(' ', u.firstname, u.lastname), '') AS organizer,
+	COALESCE(a.activity_category, '') AS activity_category,
+	COALESCE(a.participation_type, 'Tự nguyện') AS participation_type,
+	a.school_year_id AS school_year_id,
 	a.timebegin AS time_begin,
 	a.timeend AS time_end,
 	COALESCE(a.slot, 0) AS slot,
@@ -56,7 +156,18 @@ const activityListSelect = `
 	COALESCE(a.status, 0) AS status,
 	COALESCE(a.detail, '') AS detail,
 	a.iduser AS user_id,
-	COALESCE(activity_location.location, '') AS location
+	COALESCE(a.is_draft, FALSE) AS is_draft,
+	COALESCE(a.requires_registration_approval, FALSE) AS requires_approval,
+	COALESCE(
+		NULLIF((
+			SELECT ap.location
+			FROM activity_period ap
+			WHERE ap.activity_id = a.id
+			ORDER BY ap.id
+			LIMIT 1
+		), ''),
+		COALESCE(activity_location.location, '')
+	) AS location
 `
 
 const activityLocationJoin = `
@@ -91,6 +202,11 @@ func (r *activityRepository) ListActivities(
 		Joins(activityLocationJoin)
 	if req.Status == nil {
 		query = query.Where(`COALESCE(a.status, 0) <> 0`)
+	}
+	if !req.IncludeDrafts || req.DraftOwnerID == 0 {
+		query = query.Where(`COALESCE(a.is_draft, FALSE) = FALSE`)
+	} else if req.DraftOwnerID > 0 {
+		query = query.Where(`COALESCE(a.is_draft, FALSE) = FALSE OR a.iduser = ?`, req.DraftOwnerID)
 	}
 
 	if req.Search != "" {
@@ -127,7 +243,13 @@ func (r *activityRepository) ListActivities(
 			a.id ASC
 		`).
 		Scan(&items).Error
-	return items, total, err
+	if err != nil {
+		return nil, 0, err
+	}
+	if err := r.loadActivityPeriods(ctx, items); err != nil {
+		return nil, 0, err
+	}
+	return items, total, nil
 }
 
 func (r *activityRepository) GetActivity(
@@ -145,7 +267,229 @@ func (r *activityRepository) GetActivity(
 	if err != nil {
 		return nil, err
 	}
+	if err := r.loadActivityPeriods(ctx, []dto.ActivityListItem{item}); err != nil {
+		return nil, err
+	}
 	return &item, nil
+}
+
+type activityPeriodRecord struct {
+	ID                int64     `gorm:"column:id"`
+	ActivityID        int64     `gorm:"column:activity_id"`
+	Name              string    `gorm:"column:name"`
+	Location          string    `gorm:"column:location"`
+	RegistrationBegin time.Time `gorm:"column:registration_begin"`
+	RegistrationEnd   time.Time `gorm:"column:registration_end"`
+	TimeBegin         time.Time `gorm:"column:time_begin"`
+	TimeEnd           time.Time `gorm:"column:time_end"`
+	Capacity          int       `gorm:"column:capacity"`
+	RegisteredCount   int64     `gorm:"column:registered_count"`
+}
+
+type activityClassAllocationRecord struct {
+	ClassCode       string `gorm:"column:class_code"`
+	Capacity        int    `gorm:"column:capacity"`
+	RegisteredCount int64  `gorm:"column:registered_count"`
+}
+
+func (r *activityRepository) loadActivityPeriods(ctx context.Context, items []dto.ActivityListItem) error {
+	if len(items) == 0 {
+		return nil
+	}
+	ids := make([]int64, 0, len(items))
+	indexByActivity := make(map[int64]int, len(items))
+	for index := range items {
+		items[index].Periods = []dto.ActivityPeriod{}
+		ids = append(ids, items[index].ID)
+		indexByActivity[items[index].ID] = index
+	}
+	var periods []activityPeriodRecord
+	if err := r.db.WithContext(ctx).Table("activity_period").
+		Select(`activity_period.*,
+			(SELECT COUNT(*) FROM activity_registration ar
+			 WHERE ar.period_id = activity_period.id AND ar.status = 1) AS registered_count`).
+		Where("activity_id IN ?", ids).Order("activity_id, id").Find(&periods).Error; err != nil {
+		return err
+	}
+	periodIDs := make([]int64, 0, len(periods))
+	for _, period := range periods {
+		periodIDs = append(periodIDs, period.ID)
+	}
+	allocationsByPeriod := make(map[int64][]dto.ActivityClassAllocation)
+	if len(periodIDs) > 0 {
+		var allocations []struct {
+			PeriodID        int64  `gorm:"column:period_id"`
+			ClassCode       string `gorm:"column:class_code"`
+			Capacity        int    `gorm:"column:capacity"`
+			RegisteredCount int64  `gorm:"column:registered_count"`
+		}
+		if err := r.db.WithContext(ctx).Table("activity_period_class_allocation pca").
+			Select(`pca.period_id, c.class_code, pca.capacity,
+				(SELECT COUNT(*) FROM activity_registration ar
+				 JOIN student s ON s.id = ar.idstudent
+				 WHERE ar.period_id = pca.period_id AND ar.status = 1 AND s.idclass = pca.class_id) AS registered_count`).
+			Joins("JOIN class c ON c.id = pca.class_id").
+			Where("pca.period_id IN ?", periodIDs).
+			Order("c.class_code").
+			Scan(&allocations).Error; err != nil {
+			return err
+		}
+		for _, allocation := range allocations {
+			allocationsByPeriod[allocation.PeriodID] = append(
+				allocationsByPeriod[allocation.PeriodID],
+				dto.ActivityClassAllocation{
+					ClassCode:       allocation.ClassCode,
+					Capacity:        allocation.Capacity,
+					RegisteredCount: allocation.RegisteredCount,
+				},
+			)
+		}
+	}
+	for _, period := range periods {
+		index, exists := indexByActivity[period.ActivityID]
+		if !exists {
+			continue
+		}
+		items[index].Periods = append(items[index].Periods, dto.ActivityPeriod{
+			ID:                period.ID,
+			Name:              period.Name,
+			Location:          period.Location,
+			RegistrationBegin: period.RegistrationBegin,
+			RegistrationEnd:   period.RegistrationEnd,
+			TimeBegin:         period.TimeBegin,
+			TimeEnd:           period.TimeEnd,
+			Capacity:          period.Capacity,
+			RegisteredCount:   period.RegisteredCount,
+			ClassAllocations:  allocationsByPeriod[period.ID],
+		})
+	}
+	attachmentsByPeriod := make(map[int64][]dto.ActivityAttachment)
+	if len(periodIDs) > 0 {
+		var attachments []struct {
+			ID          int64  `gorm:"column:id"`
+			ActivityID  int64  `gorm:"column:activity_id"`
+			PeriodID    int64  `gorm:"column:period_id"`
+			Filename    string `gorm:"column:filename"`
+			ContentType string `gorm:"column:content_type"`
+			Size        int64  `gorm:"column:file_size"`
+		}
+		if err := r.db.WithContext(ctx).Table("activity_attachment").
+			Select("id, activity_id, period_id, filename, content_type, file_size").
+			Where("period_id IN ?", periodIDs).Order("id").Find(&attachments).Error; err != nil {
+			return err
+		}
+		for _, attachment := range attachments {
+			periodID := attachment.PeriodID
+			attachmentsByPeriod[periodID] = append(attachmentsByPeriod[periodID], dto.ActivityAttachment{
+				ID:          attachment.ID,
+				PeriodID:    &periodID,
+				Filename:    attachment.Filename,
+				ContentType: attachment.ContentType,
+				Size:        attachment.Size,
+				DownloadURL: fmt.Sprintf("/api/v1/activities/%d/attachments/%d", attachment.ActivityID, attachment.ID),
+			})
+		}
+	}
+	for activityIndex := range items {
+		for periodIndex := range items[activityIndex].Periods {
+			period := &items[activityIndex].Periods[periodIndex]
+			period.Attachments = attachmentsByPeriod[period.ID]
+			if period.ClassAllocations == nil {
+				period.ClassAllocations = []dto.ActivityClassAllocation{}
+			}
+		}
+	}
+	return nil
+}
+
+func saveActivityPeriods(tx *gorm.DB, activityID int64, periods []dto.ActivityPeriodMutation) error {
+	if len(periods) == 0 {
+		return nil
+	}
+	for _, period := range periods {
+		record := activityPeriodRecord{
+			ActivityID:        activityID,
+			Name:              period.Name,
+			Location:          period.Location,
+			RegistrationBegin: period.RegistrationBegin,
+			RegistrationEnd:   period.RegistrationEnd,
+			TimeBegin:         period.TimeBegin,
+			TimeEnd:           period.TimeEnd,
+			Capacity:          period.Capacity,
+		}
+		if err := tx.Table("activity_period").Omit("RegisteredCount").Create(&record).Error; err != nil {
+			return err
+		}
+		if err := saveActivityClassAllocations(tx, record.ID, period.ClassAllocations); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func saveActivityClassAllocations(
+	tx *gorm.DB,
+	periodID int64,
+	allocations []dto.ActivityClassAllocationMutation,
+) error {
+	if len(allocations) == 0 {
+		return nil
+	}
+	seen := make(map[string]struct{}, len(allocations))
+	for _, allocation := range allocations {
+		classCode := strings.ToUpper(strings.TrimSpace(allocation.ClassCode))
+		if classCode == "" || allocation.Capacity <= 0 {
+			return ErrActivityClassNotAllocated
+		}
+		if _, exists := seen[classCode]; exists {
+			return ErrActivityClassNotAllocated
+		}
+		seen[classCode] = struct{}{}
+		var classID int64
+		if err := tx.Table("class").
+			Select("id").
+			Where("upper(class_code) = ? AND COALESCE(status, 1) <> 0", classCode).
+			Take(&classID).Error; err != nil {
+			return err
+		}
+		if err := tx.Exec(`
+			INSERT INTO activity_period_class_allocation (period_id, class_id, capacity)
+			VALUES (?, ?, ?)
+		`, periodID, classID, allocation.Capacity).Error; err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func periodClassCapacity(tx *gorm.DB, periodID int64, classID *int64) (int, bool, error) {
+	var allocationCount int64
+	if err := tx.Table("activity_period_class_allocation").
+		Where("period_id = ?", periodID).Count(&allocationCount).Error; err != nil {
+		return 0, false, err
+	}
+	if allocationCount == 0 {
+		return 0, false, nil
+	}
+	if classID == nil {
+		return 0, true, ErrActivityClassNotAllocated
+	}
+	var capacity int
+	err := tx.Table("activity_period_class_allocation").
+		Select("capacity").
+		Where("period_id = ? AND class_id = ?", periodID, *classID).
+		Take(&capacity).Error
+	if errors.Is(err, gorm.ErrRecordNotFound) {
+		return 0, true, ErrActivityClassNotAllocated
+	}
+	if err != nil {
+		return 0, true, err
+	}
+	return capacity, true, nil
+}
+
+func boolValue(value *bool) bool {
+	return value != nil && *value
 }
 
 func (r *activityRepository) CanManageActivities(ctx context.Context, userID int64) (bool, error) {
@@ -189,6 +533,9 @@ func (r *activityRepository) CreateActivity(
 		if err := tx.Exec(`LOCK TABLE activity IN EXCLUSIVE MODE`).Error; err != nil {
 			return err
 		}
+		if err := validateActivitySemester(tx, input.SchoolYearID); err != nil {
+			return err
+		}
 		var nextActivityNumber int64
 		if err := tx.Raw(`
 			SELECT COALESCE(MAX(SUBSTRING(UPPER(activity_code) FROM '^ACT([0-9]+)$')::BIGINT), 0) + 1
@@ -203,13 +550,20 @@ func (r *activityRepository) CreateActivity(
 		}
 		if err := tx.Exec(`
 			INSERT INTO activity
-				(id, activity_code, title, timebegin, timeend, slot, detail, score, status, iduser)
-			VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
-		`, id, activityCode, input.Title, input.TimeBegin, input.TimeEnd,
-			input.Slot, input.Detail, input.Score, input.UserID).Error; err != nil {
+				(id, activity_code, title, activity_category, participation_type, timebegin, timeend, slot, detail, score, status, iduser,
+				 is_draft, requires_registration_approval, school_year_id)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, ?, ?, ?)
+		`, id, activityCode, input.Title, input.ActivityCategory, input.ParticipationType, input.TimeBegin, input.TimeEnd,
+			input.Slot, input.Detail, input.Score, input.UserID,
+			boolValue(input.IsDraft), boolValue(input.RequiresApproval), input.SchoolYearID).Error; err != nil {
 			return err
 		}
-		return attachActivityLocationText(tx, id, input.Location)
+		if len(input.Periods) == 0 {
+			if err := attachActivityLocationText(tx, id, input.Location); err != nil {
+				return err
+			}
+		}
+		return saveActivityPeriods(tx, id, input.Periods)
 	})
 	if err != nil {
 		return nil, err
@@ -243,6 +597,21 @@ func (r *activityRepository) UpdateActivity(
 				return ErrActivityNotOwned
 			}
 		}
+		if err := validateActivitySemester(tx, input.SchoolYearID); err != nil {
+			return err
+		}
+		if (input.IsDraft != nil && *input.IsDraft) ||
+			(input.RequiresApproval != nil && !*input.RequiresApproval) {
+			var pendingCount int64
+			if err := tx.Table("activity_registration").
+				Where("idactivity = ? AND status = 2", id).
+				Count(&pendingCount).Error; err != nil {
+				return err
+			}
+			if pendingCount > 0 {
+				return ErrActivityHasPendingRegistrations
+			}
+		}
 		var duplicate int64
 		if err := tx.Table(`activity`).
 			Where(`lower(activity_code) = lower(?) AND id <> ?`, input.ActivityCode, id).
@@ -254,27 +623,35 @@ func (r *activityRepository) UpdateActivity(
 		}
 		result := tx.Exec(`
 			UPDATE activity
-			SET activity_code = ?, title = ?, timebegin = ?, timeend = ?,
-			    slot = ?, detail = ?, score = ?
+			SET activity_code = ?, title = ?, activity_category = ?, participation_type = ?, timebegin = ?, timeend = ?,
+			    slot = ?, detail = ?, score = ?, is_draft = COALESCE(?, is_draft),
+			    requires_registration_approval = COALESCE(?, requires_registration_approval),
+			    school_year_id = ?
 			WHERE id = ? AND COALESCE(status, 0) <> 0
-		`, input.ActivityCode, input.Title, input.TimeBegin, input.TimeEnd,
-			input.Slot, input.Detail, input.Score, id)
+		`, input.ActivityCode, input.Title, input.ActivityCategory, input.ParticipationType, input.TimeBegin, input.TimeEnd,
+			input.Slot, input.Detail, input.Score, input.IsDraft, input.RequiresApproval, input.SchoolYearID, id)
 		if result.Error != nil {
 			return result.Error
 		}
 		if result.RowsAffected == 0 {
 			return gorm.ErrRecordNotFound
 		}
-		if input.Location != "" || input.AddressDetailID != nil {
+		if len(input.Periods) == 0 && (input.Location != "" || input.AddressDetailID != nil) {
 			if err := tx.Table(`address_activity`).
 				Where(`idactivity = ?`, id).
 				Delete(&struct{}{}).Error; err != nil {
 				return err
 			}
 			if input.Location != "" {
-				return attachActivityLocationText(tx, id, input.Location)
+				if err := attachActivityLocationText(tx, id, input.Location); err != nil {
+					return err
+				}
+			} else if err := attachActivityLocation(tx, id, input.AddressDetailID); err != nil {
+				return err
 			}
-			return attachActivityLocation(tx, id, input.AddressDetailID)
+		}
+		if input.Periods != nil {
+			return replaceActivityPeriods(tx, id, input.Periods)
 		}
 		return nil
 	})
@@ -306,6 +683,15 @@ func (r *activityRepository) DeleteActivity(ctx context.Context, id, userID int6
 				return ErrActivityNotOwned
 			}
 		}
+		var pendingCount int64
+		if err := tx.Table("activity_registration").
+			Where("idactivity = ? AND status = 2", id).
+			Count(&pendingCount).Error; err != nil {
+			return err
+		}
+		if pendingCount > 0 {
+			return ErrActivityHasPendingRegistrations
+		}
 		result := tx.Table(`activity`).
 			Where(`id = ? AND COALESCE(status, 0) <> 0`, id).
 			Update(`status`, 0)
@@ -331,35 +717,71 @@ func (r *activityRepository) RegisterStudent(
 	ctx context.Context,
 	activityID,
 	userID int64,
+	periodID *int64,
 ) (*dto.ActivityRegistrationResult, error) {
 	var result dto.ActivityRegistrationResult
 	err := r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
 		var activity struct {
-			ID      int64     `gorm:"column:id"`
-			TimeEnd time.Time `gorm:"column:timeend"`
-			Slot    int       `gorm:"column:slot"`
+			ID               int64     `gorm:"column:id"`
+			TimeEnd          time.Time `gorm:"column:timeend"`
+			Slot             int       `gorm:"column:slot"`
+			RequiresApproval bool      `gorm:"column:requires_registration_approval"`
 		}
 		if err := tx.Table(`activity`).
-			Select(`id, timeend, slot`).
-			Where(`id = ? AND COALESCE(status, 0) = 1`, activityID).
+			Select(`id, timeend, slot, requires_registration_approval`).
+			Where(`id = ? AND COALESCE(status, 0) = 1 AND COALESCE(is_draft, FALSE) = FALSE`, activityID).
 			Clauses(clauseLockUpdate).
 			Take(&activity).Error; err != nil {
 			return err
 		}
-		if !activity.TimeEnd.After(time.Now()) {
-			return ErrActivityRegistrationClosed
+		now := time.Now()
+		capacity := activity.Slot
+		if periodID == nil {
+			var periods []activityPeriodRecord
+			if err := tx.Table("activity_period").
+				Select("id").
+				Where("activity_id = ?", activityID).
+				Order("id").
+				Find(&periods).Error; err != nil {
+				return err
+			}
+			if len(periods) == 1 {
+				periodID = &periods[0].ID
+			} else if len(periods) > 1 {
+				return ErrActivityPeriodRequired
+			}
 		}
-		var studentID int64
+		if periodID != nil {
+			var period activityPeriodRecord
+			if err := tx.Table("activity_period").
+				Where("id = ? AND activity_id = ?", *periodID, activityID).
+				Take(&period).Error; err != nil {
+				return err
+			}
+			if now.Before(period.RegistrationBegin) || now.After(period.RegistrationEnd) ||
+				!period.TimeEnd.After(now) {
+				return ErrActivityPeriodClosed
+			}
+			capacity = period.Capacity
+		} else {
+			if !activity.TimeEnd.After(now) {
+				return ErrActivityRegistrationClosed
+			}
+		}
+		var student struct {
+			ID      int64  `gorm:"column:id"`
+			ClassID *int64 `gorm:"column:idclass"`
+		}
 		if err := tx.Table(`student s`).
-			Select(`s.id`).
+			Select(`s.id, s.idclass`).
 			Joins(`JOIN "User" u ON u.id = s.iduser`).
 			Where(`s.iduser = ? AND COALESCE(u.status, 1) <> 0`, userID).
-			Take(&studentID).Error; err != nil {
+			Take(&student).Error; err != nil {
 			return err
 		}
 		var studentCode string
 		if err := tx.Table(`student`).Select(`student_code`).
-			Where(`id = ?`, studentID).Take(&studentCode).Error; err != nil {
+			Where(`id = ?`, student.ID).Take(&studentCode).Error; err != nil {
 			return err
 		}
 		var existing struct {
@@ -368,7 +790,7 @@ func (r *activityRepository) RegisterStudent(
 		}
 		var activeCount int64
 		if err := tx.Table(`activity_registration`).
-			Where(`idactivity = ? AND idstudent = ? AND COALESCE(status, 0) = 1`, activityID, studentID).
+			Where(`idactivity = ? AND idstudent = ? AND COALESCE(status, 0) IN (1, 2)`, activityID, student.ID).
 			Count(&activeCount).Error; err != nil {
 			return err
 		}
@@ -377,35 +799,63 @@ func (r *activityRepository) RegisterStudent(
 		}
 		err := tx.Table(`activity_registration`).
 			Select(`id, status`).
-			Where(`idactivity = ? AND idstudent = ?`, activityID, studentID).
-			Where(`COALESCE(status, 0) = 0`).
+			Where(`idactivity = ? AND idstudent = ?`, activityID, student.ID).
+			Where(`COALESCE(status, 0) IN (0, 3)`).
 			Order(`id DESC`).
 			Take(&existing).Error
 		if err != nil && !errors.Is(err, gorm.ErrRecordNotFound) {
 			return err
 		}
 		var registered int64
-		if err := tx.Table(`activity_registration`).
-			Where(`idactivity = ? AND COALESCE(status, 0) = 1`, activityID).
-			Count(&registered).Error; err != nil {
+		countQuery := tx.Table(`activity_registration`).
+			Where(`idactivity = ? AND COALESCE(status, 0) = 1`, activityID)
+		if periodID != nil {
+			countQuery = countQuery.Where("period_id = ?", *periodID)
+		} else {
+			countQuery = countQuery.Where("period_id IS NULL")
+		}
+		if err := countQuery.Count(&registered).Error; err != nil {
 			return err
 		}
-		if registered >= int64(activity.Slot) {
+		if !activity.RequiresApproval && registered >= int64(capacity) {
 			return ErrActivityFull
 		}
-		now := time.Now()
+		if periodID != nil {
+			classCapacity, allocated, err := periodClassCapacity(tx, *periodID, student.ClassID)
+			if err != nil {
+				return err
+			}
+			if allocated && !activity.RequiresApproval {
+				var classRegistered int64
+				if err := tx.Table("activity_registration ar").
+					Joins("JOIN student s ON s.id = ar.idstudent").
+					Where("ar.period_id = ? AND ar.status = 1 AND s.idclass = ?", *periodID, *student.ClassID).
+					Count(&classRegistered).Error; err != nil {
+					return err
+				}
+				if classRegistered >= int64(classCapacity) {
+					return ErrActivityClassFull
+				}
+			}
+		}
+		registrationStatus := 1
+		if activity.RequiresApproval {
+			registrationStatus = 2
+		}
 		if err == nil {
 			if updateErr := tx.Table(`activity_registration`).
 				Where(`id = ?`, existing.ID).
-				Updates(map[string]any{"registeredat": now, "status": 1}).Error; updateErr != nil {
+				Updates(map[string]any{"registeredat": now, "status": registrationStatus, "period_id": periodID}).Error; updateErr != nil {
 				return updateErr
 			}
 			result = dto.ActivityRegistrationResult{
-				RegistrationID: existing.ID,
-				ActivityID:     activityID,
-				StudentCode:    studentCode,
-				RegisteredAt:   now,
-				Status:         1,
+				RegistrationID:   existing.ID,
+				ActivityID:       activityID,
+				StudentCode:      studentCode,
+				RegisteredAt:     now,
+				Status:           registrationStatus,
+				RequiresApproval: activity.RequiresApproval,
+				PeriodID:         periodID,
 			}
 			return nil
 		}
@@ -417,17 +867,19 @@ func (r *activityRepository) RegisterStudent(
 			return err
 		}
 		if err := tx.Exec(`
-			INSERT INTO activity_registration (id, registeredat, status, idstudent, idactivity)
-			VALUES (?, ?, 1, ?, ?)
-		`, registrationID, now, studentID, activityID).Error; err != nil {
+			INSERT INTO activity_registration (id, registeredat, status, idstudent, idactivity, period_id)
+			VALUES (?, ?, ?, ?, ?, ?)
+		`, registrationID, now, registrationStatus, student.ID, activityID, periodID).Error; err != nil {
 			return err
 		}
 		result = dto.ActivityRegistrationResult{
-			RegistrationID: registrationID,
-			ActivityID:     activityID,
-			StudentCode:    studentCode,
-			RegisteredAt:   now,
-			Status:         1,
+			RegistrationID:   registrationID,
+			ActivityID:       activityID,
+			StudentCode:      studentCode,
+			RegisteredAt:     now,
+			Status:           registrationStatus,
+			RequiresApproval: activity.RequiresApproval,
+			PeriodID:         periodID,
 		}
 		return nil
 	})
@@ -435,6 +887,124 @@ func (r *activityRepository) RegisterStudent(
 		return nil, err
 	}
 	return &result, nil
+}
+
+func (r *activityRepository) ListPendingRegistrations(
+	ctx context.Context,
+	activityID int64,
+) ([]dto.ActivityRegistrationListItem, error) {
+	var registrations []dto.ActivityRegistrationListItem
+	err := r.db.WithContext(ctx).
+		Table("activity_registration ar").
+		Select(`
+			ar.id AS id,
+			s.student_code AS student_code,
+			CONCAT_WS(' ', u.firstname, u.lastname) AS student_name,
+			ar.registeredat AS registered_at,
+			COALESCE(ap.name, '') AS period_name
+		`).
+		Joins("JOIN student s ON s.id = ar.idstudent").
+		Joins(`JOIN "User" u ON u.id = s.iduser`).
+		Joins("LEFT JOIN activity_period ap ON ap.id = ar.period_id").
+		Where("ar.idactivity = ? AND ar.status = 2", activityID).
+		Order("ar.registeredat ASC, ar.id ASC").
+		Scan(&registrations).Error
+	return registrations, err
+}
+
+func (r *activityRepository) ReviewRegistration(
+	ctx context.Context,
+	activityID,
+	registrationID int64,
+	status int,
+) error {
+	if status != 1 && status != 3 {
+		return ErrRegistrationNotPending
+	}
+	return r.db.WithContext(ctx).Transaction(func(tx *gorm.DB) error {
+		var activity struct {
+			Slot int `gorm:"column:slot"`
+		}
+		if err := tx.Table("activity").
+			Select("slot").
+			Where("id = ? AND COALESCE(status, 0) = 1 AND COALESCE(is_draft, FALSE) = FALSE", activityID).
+			Clauses(clauseLockUpdate).
+			Take(&activity).Error; err != nil {
+			return err
+		}
+		var registration struct {
+			ID        int64  `gorm:"column:id"`
+			PeriodID  *int64 `gorm:"column:period_id"`
+			StudentID int64  `gorm:"column:idstudent"`
+		}
+		if err := tx.Table("activity_registration").
+			Select("id, period_id, idstudent").
+			Where("id = ? AND idactivity = ? AND status = 2", registrationID, activityID).
+			Clauses(clauseLockUpdate).
+			Take(&registration).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return ErrRegistrationNotPending
+			}
+			return err
+		}
+		if status == 1 {
+			capacity := activity.Slot
+			countQuery := tx.Table("activity_registration").
+				Where("idactivity = ? AND status = 1", activityID)
+			if registration.PeriodID != nil {
+				var period activityPeriodRecord
+				if err := tx.Table("activity_period").
+					Where("id = ? AND activity_id = ?", *registration.PeriodID, activityID).
+					Take(&period).Error; err != nil {
+					return err
+				}
+				capacity = period.Capacity
+				countQuery = countQuery.Where("period_id = ?", *registration.PeriodID)
+			} else {
+				countQuery = countQuery.Where("period_id IS NULL")
+			}
+			var registered int64
+			if err := countQuery.Count(&registered).Error; err != nil {
+				return err
+			}
+			if registered >= int64(capacity) {
+				return ErrActivityFull
+			}
+			var studentClass struct {
+				ClassID *int64 `gorm:"column:idclass"`
+			}
+			if err := tx.Table("student").Select("idclass").
+				Where("id = ?", registration.StudentID).Take(&studentClass).Error; err != nil {
+				return err
+			}
+			classCapacity, allocated, err := periodClassCapacity(tx, *registration.PeriodID, studentClass.ClassID)
+			if err != nil {
+				return err
+			}
+			if allocated {
+				var classRegistered int64
+				if err := tx.Table("activity_registration ar").
+					Joins("JOIN student s ON s.id = ar.idstudent").
+					Where("ar.period_id = ? AND ar.status = 1 AND s.idclass = ?", *registration.PeriodID, *studentClass.ClassID).
+					Count(&classRegistered).Error; err != nil {
+					return err
+				}
+				if classRegistered >= int64(classCapacity) {
+					return ErrActivityClassFull
+				}
+			}
+		}
+		result := tx.Table("activity_registration").
+			Where("id = ? AND idactivity = ? AND status = 2", registrationID, activityID).
+			Update("status", status)
+		if result.Error != nil {
+			return result.Error
+		}
+		if result.RowsAffected == 0 {
+			return ErrRegistrationNotPending
+		}
+		return nil
+	})
 }
 
 func attachActivityLocation(tx *gorm.DB, activityID int64, addressDetailID *int64) error {

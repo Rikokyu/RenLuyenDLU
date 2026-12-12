@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -16,6 +17,7 @@ import (
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 	"renluyen-dlu-backend/internal/dto"
+	"renluyen-dlu-backend/internal/model"
 	"renluyen-dlu-backend/internal/repository"
 	"renluyen-dlu-backend/internal/service"
 )
@@ -58,6 +60,9 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	}
 	store := evidenceTestStorage{}
 	input := service.EvidenceSubmission{UserID: registration.UserID, ActorID: registration.UserID, RegistrationID: registration.ID, RequestKey: fmt.Sprintf("integration-%d", time.Now().UnixNano()), Filename: "integration.png", MIME: "image/png", Content: []byte("test object bytes")}
+	input.AdditionalImages = []service.EvidenceImage{
+		{Filename: "second.png", MIME: "image/png", Content: []byte("second object bytes")},
+	}
 	id, replayed, err := service.SaveEvidenceSubmission(context.Background(), tx, store, input)
 	if err != nil || replayed || id <= 0 {
 		t.Fatalf("save: id=%d replayed=%v error=%v", id, replayed, err)
@@ -75,12 +80,19 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 		t.Fatalf("incorrect stored metadata: %+v", row)
 	}
 	retryID, replayed, err := service.SaveEvidenceSubmission(context.Background(), tx, store, input)
-	if err != nil || !replayed || retryID != id || len(store) != 1 {
+	if err != nil || !replayed || retryID != id || len(store) != 2 {
 		t.Fatalf("retry duplicated submission: %d %v %v", retryID, replayed, err)
+	}
+	changed := input
+	changed.AdditionalImages = []service.EvidenceImage{
+		{Filename: "second.png", MIME: "image/png", Content: []byte("different image")},
+	}
+	if _, _, err := service.SaveEvidenceSubmission(context.Background(), tx, store, changed); !errors.Is(err, service.ErrEvidenceRequestConflict) || len(store) != 2 {
+		t.Fatalf("reused key should reject changed attachments: %v", err)
 	}
 	duplicate := input
 	duplicate.RequestKey += "-new"
-	if _, _, err := service.SaveEvidenceSubmission(context.Background(), tx, store, duplicate); !errors.Is(err, service.ErrEvidenceAlreadySubmitted) || len(store) != 1 {
+	if _, _, err := service.SaveEvidenceSubmission(context.Background(), tx, store, duplicate); !errors.Is(err, service.ErrEvidenceAlreadySubmitted) || len(store) != 2 {
 		t.Fatalf("new request for the same activity should be blocked: %v", err)
 	}
 	repo := repository.NewEvidenceRepository(tx)
@@ -114,5 +126,57 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	r.ServeHTTP(w, httptest.NewRequest("GET", fmt.Sprintf("/evidences/%d/file", id), nil))
 	if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), input.Content) || w.Header().Get("Content-Type") != input.MIME {
 		t.Fatalf("manager file response: %d %s", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", fmt.Sprintf("/evidences/%d/file?list=1", id), nil))
+	var listed struct{ Data []string }
+	if err := json.Unmarshal(w.Body.Bytes(), &listed); err != nil || w.Code != 200 ||
+		len(listed.Data) != 2 || listed.Data[0] != input.Filename || listed.Data[1] != input.AdditionalImages[0].Filename {
+		t.Fatalf("image list response: %d %s", w.Code, w.Body.String())
+	}
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", fmt.Sprintf("/evidences/%d/file?index=1", id), nil))
+	if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), input.AdditionalImages[0].Content) {
+		t.Fatalf("second image response: %d %s", w.Code, w.Body.String())
+	}
+	ctx := context.Background()
+	if count, err := repo.ReviewPendingEvidences(ctx, registration.UserID, []int64{id}, model.EvidenceStatusNeedsSupplement, "Bổ sung ảnh toàn cảnh"); count != 1 || err != nil {
+		t.Fatalf("request supplement: count=%d error=%v", count, err)
+	}
+	var reviewID int64
+	if err := tx.Raw("SELECT id FROM evidence_review WHERE evidence_id=? AND new_status=3", id).Scan(&reviewID).Error; err != nil || reviewID <= 0 {
+		t.Fatalf("supplement review ID=%d error=%v", reviewID, err)
+	}
+	resubmission := input
+	resubmission.EvidenceID = id
+	resubmission.RegistrationID = 0
+	resubmission.RequestKey += "-supplement"
+	resubmission.Content = []byte("replacement object")
+	resubmission.AdditionalImages = nil
+	if _, _, err := service.SaveEvidenceSubmission(ctx, tx, store, resubmission); !errors.Is(err, service.ErrEvidenceCannotResubmit) || len(store) != 2 {
+		t.Fatalf("stale edit should leave attachments untouched: %v", err)
+	}
+	resubmission.SupplementReviewID = reviewID
+	resubmittedID, replayed, err := service.SaveEvidenceSubmission(ctx, tx, store, resubmission)
+	if err != nil || replayed || resubmittedID != id || len(store) != 1 {
+		t.Fatalf("resubmit: id=%d replayed=%v objects=%d error=%v", resubmittedID, replayed, len(store), err)
+	}
+	resubmittedID, replayed, err = service.SaveEvidenceSubmission(ctx, tx, store, resubmission)
+	if err != nil || !replayed || resubmittedID != id || len(store) != 1 {
+		t.Fatalf("resubmit retry: id=%d replayed=%v objects=%d error=%v", resubmittedID, replayed, len(store), err)
+	}
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("GET", fmt.Sprintf("/evidences/%d/file", id), nil))
+	if w.Code != 200 || !bytes.Equal(w.Body.Bytes(), resubmission.Content) {
+		t.Fatalf("replacement image response: %d %s", w.Code, w.Body.String())
+	}
+	r.DELETE("/student-evidences/:id", func(c *gin.Context) {
+		c.Set("userID", registration.UserID)
+		c.Set("role", "STUDENT")
+	}, StudentEvidenceCancel(tx, store))
+	w = httptest.NewRecorder()
+	r.ServeHTTP(w, httptest.NewRequest("DELETE", fmt.Sprintf("/student-evidences/%d", id), nil))
+	if w.Code != 200 || len(store) != 0 {
+		t.Fatalf("cancel response: %d %s, remaining objects=%d", w.Code, w.Body.String(), len(store))
 	}
 }

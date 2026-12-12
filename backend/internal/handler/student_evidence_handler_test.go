@@ -53,6 +53,9 @@ func TestStudentEvidenceQueries(t *testing.T) {
 		{"search=TEST_STU&status=2", []int64{}},
 		{"search=TEST_STU&status=3", []int64{-902}},
 		{"search=TEST_STU&status=3&from_date=2026-01-02", []int64{}},
+		{"search=TEST_STU&school_year=2025-2026&semester=1", []int64{-901, -902}},
+		{"search=TEST_STU&school_year=2026-2027", []int64{}},
+		{"search=TEST_STU&semester=2", []int64{}},
 	} {
 		t.Run(tc.query, func(t *testing.T) {
 			r := gin.New()
@@ -93,6 +96,7 @@ func TestStudentEvidenceRejectsInvalidQueries(t *testing.T) {
 		{"from_date=2026-02-30", 400}, {"from_date=2026-06-02&to_date=2026-06-01", 400},
 		{"sort_by=score%3BDROP%20TABLE%20evidence", 400}, {"sort_order=invalid", 400},
 		{"status=-1", 400}, {"status=4", 400}, {"status=abc", 400}, {"status=0%20OR%201=1", 400},
+		{"school_year=2026", 400}, {"semester=0", 400}, {"semester=4", 400}, {"semester=abc", 400},
 	} {
 		t.Run(tc.query, func(t *testing.T) {
 			r := gin.New()
