@@ -76,6 +76,7 @@ func (r *dashboardRepository) GetOverview(
 			ORDER BY e.id DESC
 			LIMIT 1
 		) latest_evidence ON TRUE`).
+		Joins(`LEFT JOIN participations target_participation ON target_participation.id = ar.id`).
 		Where(`COALESCE(ar.status, 0) = 1`)
 	if scope.studentPredicate != "" {
 		query = query.Where(scope.studentPredicate, scope.studentArgs...)
@@ -84,8 +85,8 @@ func (r *dashboardRepository) GetOverview(
 		COUNT(DISTINCT s.id) AS participating_students,
 		COUNT(DISTINCT ar.id) AS registration_count,
 		COUNT(DISTINCT ar.id) FILTER (WHERE latest_evidence.status = 0) AS pending_evidence,
-		COUNT(DISTINCT ar.id) FILTER (WHERE a.timeend <= NOW()) AS eligible_registrations,
-		COUNT(DISTINCT ar.id) FILTER (WHERE a.timeend <= NOW() AND latest_evidence.status = 1) AS completed_registrations
+		COUNT(DISTINCT ar.id) FILTER (WHERE a.timeend <= NOW() OR target_participation.completion_status = 'completed') AS eligible_registrations,
+		COUNT(DISTINCT ar.id) FILTER (WHERE (a.timeend <= NOW() AND latest_evidence.status = 1) OR target_participation.completion_status = 'completed') AS completed_registrations
 	`).Scan(&metrics).Error
 	if err != nil {
 		return nil, err
@@ -139,7 +140,8 @@ func (r *dashboardRepository) GetOverview(
 			SELECT date_trunc('month', a.timebegin)::date AS month,
 				COUNT(DISTINCT ar.id) AS registrations,
 				COUNT(DISTINCT ar.id) FILTER (
-					WHERE a.timeend <= NOW() AND latest_evidence.status = 1
+					WHERE (a.timeend <= NOW() AND latest_evidence.status = 1)
+					   OR target_participation.completion_status = 'completed'
 				) AS completed
 			FROM activity_registration ar
 			JOIN student s ON s.id = ar.idstudent
@@ -153,6 +155,7 @@ func (r *dashboardRepository) GetOverview(
 				ORDER BY e.id DESC
 				LIMIT 1
 			) latest_evidence ON TRUE
+			LEFT JOIN participations target_participation ON target_participation.id = ar.id
 			WHERE COALESCE(ar.status, 0) = 1
 				AND COALESCE(a.status, 0) <> 0
 				AND COALESCE(a.is_draft, FALSE) = FALSE
@@ -190,11 +193,14 @@ func (r *dashboardRepository) GetOverview(
 			ORDER BY e.id DESC
 			LIMIT 1
 		) latest_evidence ON TRUE
+		LEFT JOIN participations target_participation ON target_participation.id = ar.id
 		WHERE COALESCE(ar.status, 0) = 1
 			AND COALESCE(a.status, 0) <> 0
 			AND COALESCE(a.is_draft, FALSE) = FALSE
-			AND a.timeend <= NOW()
-			AND latest_evidence.status = 1
+			AND (
+				(a.timeend <= NOW() AND latest_evidence.status = 1)
+				OR target_participation.completion_status = 'completed'
+			)
 			AND (`+activityPredicate+`)
 			AND (`+studentPredicate+`)
 		GROUP BY 1
@@ -232,8 +238,14 @@ func (r *dashboardRepository) GetOverview(
 				AND COALESCE(ar.status, 0) = 1
 				AND COALESCE(a.status, 0) <> 0
 				AND COALESCE(a.is_draft, FALSE) = FALSE
-				AND a.timeend <= NOW()
-				AND latest_evidence.status = 1
+				AND (
+					(a.timeend <= NOW() AND latest_evidence.status = 1)
+					OR EXISTS (
+						SELECT 1 FROM participations target_participation
+						WHERE target_participation.id = ar.id
+						  AND target_participation.completion_status = 'completed'
+					)
+				)
 				AND (`+activityPredicate+`)
 			LIMIT 1
 		) completed ON TRUE

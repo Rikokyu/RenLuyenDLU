@@ -109,7 +109,7 @@ func (s *authService) Login(ctx context.Context, username, password string) (Aut
 	if user.ID == 0 {
 		return AuthResult{}, ErrInvalidCredentials
 	}
-	user.Permissions = permissionsForRole(user.Role)
+	user.Permissions = s.permissionsForUser(ctx, user.ID)
 	return s.result(user)
 }
 
@@ -162,7 +162,7 @@ func (s *authService) LoginWithGoogle(ctx context.Context, credential string) (A
 	if user.ID == 0 {
 		return AuthResult{}, ErrInvalidGoogleUser
 	}
-	user.Permissions = permissionsForRole(user.Role)
+	user.Permissions = s.permissionsForUser(ctx, user.ID)
 	return s.result(user)
 }
 
@@ -274,6 +274,30 @@ func permissionsForRole(role string) []string {
 	default:
 		return []string{"DASHBOARD", "ACTIVITY_VIEW", "EVIDENCE_SELF"}
 	}
+}
+
+func (s *authService) permissionsForUser(ctx context.Context, userID int64) []string {
+	var permissions []string
+	err := s.db.WithContext(ctx).Table(`permissions p`).
+		Distinct().
+		Select(`p.code`).
+		Joins(`JOIN role_permissions rp ON rp.permission_id=p.id`).
+		Joins(`JOIN user_roles ur ON ur.role_id=rp.role_id`).
+		Where(`ur.user_id=?`, userID).
+		Where(`COALESCE(p.status,'active')='active'`).
+		Pluck(`p.code`, &permissions).Error
+	if err == nil && len(permissions) > 0 {
+		return permissions
+	}
+	var role string
+	_ = s.db.WithContext(ctx).Table(`"User"`).
+		Select(`CASE
+			WHEN idrole=1 THEN 'ADMIN'
+			WHEN idrole=2 THEN 'STUDENT_AFFAIRS_ASSISTANT'
+			WHEN idrole=3 THEN 'HOMEROOM_TEACHER'
+			ELSE 'STUDENT' END`).
+		Where(`id=?`, userID).Scan(&role).Error
+	return permissionsForRole(role)
 }
 
 func (s *authService) issueToken(userID int64, role string) (string, error) {

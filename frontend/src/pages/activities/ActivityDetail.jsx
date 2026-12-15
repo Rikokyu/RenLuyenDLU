@@ -9,6 +9,7 @@ import {
   getPendingActivityRegistrations,
   registerForActivity,
   reviewActivityRegistration,
+  deleteActivity,
 } from "../../services/activityService";
 import { getCurrentUser } from "../../store/authStore";
 import { sanitizeActivityHtml } from "./activityDescription";
@@ -324,6 +325,17 @@ export default function ActivityDetail() {
     }
   }
 
+  async function stopActivity() {
+    if (!window.confirm(`Ngừng hoạt động "${activity.title}"? Dữ liệu đăng ký sẽ được giữ lại.`)) return;
+    try {
+      await deleteActivity(id);
+      setToast("Đã ngừng hoạt động; dữ liệu đăng ký được giữ lại.");
+      setActivity((current) => ({ ...current, status: 0 }));
+    } catch (requestError) {
+      setError(getActivityErrorMessage(requestError));
+    }
+  }
+
   async function previewAttachment(attachment) {
     try {
       const blob = await getActivityAttachmentFile(id, attachment.id);
@@ -605,6 +617,23 @@ export default function ActivityDetail() {
                 {activity.requiresApproval && (
                   <p>Đăng ký cần được duyệt trước khi xác nhận.</p>
                 )}
+              </section>
+            )}
+            {(canReviewAll || canEditActivity) && (
+              <section className="activity-detail-panel">
+                <h2>Quản lý hoạt động</h2>
+                <div style={{ display: "grid", gap: 8 }}>
+                  {canEditActivity && (
+                    <button type="button" onClick={() => navigate(`/activities/${encodeURIComponent(id)}/edit`)}>
+                      Chỉnh sửa hoạt động
+                    </button>
+                  )}
+                  {canReviewAll && Number(activity.status) !== 0 && (
+                    <button type="button" onClick={stopActivity}>
+                      Ngừng hoạt động
+                    </button>
+                  )}
+                </div>
               </section>
             )}
             {unmatchedAttachments.length > 0 && (

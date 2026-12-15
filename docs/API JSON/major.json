@@ -1,0 +1,63 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng major thành công",
+    "total":  8,
+    "data":  [
+                 {
+                     "id":  1,
+                     "idfaculty":  1,
+                     "major_code":  "CQ22CT-PM",
+                     "name":  "Công nghệ phần mềm khóa 22",
+                     "status":  1
+                 },
+                 {
+                     "id":  2,
+                     "idfaculty":  1,
+                     "major_code":  "CQ22CT-MMT",
+                     "name":  "Mạng máy tính khóa 22",
+                     "status":  1
+                 },
+                 {
+                     "id":  3,
+                     "idfaculty":  1,
+                     "major_code":  "CQ23CT-MMT",
+                     "name":  "Mạng máy tính khóa 23",
+                     "status":  1
+                 },
+                 {
+                     "id":  4,
+                     "idfaculty":  1,
+                     "major_code":  "CQ23CT-PM",
+                     "name":  "Công nghệ phần mềm khóa 23",
+                     "status":  1
+                 },
+                 {
+                     "id":  5,
+                     "idfaculty":  1,
+                     "major_code":  "CQ24CT-MMT",
+                     "name":  "Mạng máy tính khóa 24",
+                     "status":  1
+                 },
+                 {
+                     "id":  6,
+                     "idfaculty":  1,
+                     "major_code":  "CQ24CT-PM",
+                     "name":  "Công nghệ phần mềm khóa 24",
+                     "status":  1
+                 },
+                 {
+                     "id":  7,
+                     "idfaculty":  1,
+                     "major_code":  "CQ25CT-PM",
+                     "name":  "Công nghệ phần mềm khóa 25",
+                     "status":  1
+                 },
+                 {
+                     "id":  8,
+                     "idfaculty":  1,
+                     "major_code":  "CQ25CT-MMT",
+                     "name":  "Mạng máy tính khóa 25",
+                     "status":  1
+                 }
+             ]
+}

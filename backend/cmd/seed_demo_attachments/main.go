@@ -39,6 +39,7 @@ var assets = []asset{
 	{13, "Dang ky VDV tham gia", "", "Mau-dang-ky-van-dong-vien-hoi-thao.doc", "activities/13/attachments/demo-act13-dang-ky-van-dong-vien.doc"},
 	{14, "[1]2026_Mau Don xin", "", "Mau-don-hoc-bong-TA-Development.docx", "activities/14/attachments/demo-act14-don-hoc-bong-ta.docx"},
 	{15, "1. Mau Don xin_ORION-DLU", "", "Mau-don-hoc-bong-ORION-DLU.docx", "activities/15/attachments/demo-act15-don-hoc-bong-orion.docx"},
+	{16, "Screenshot 2026-12-12 120039", "", "Screenshot-trien-khai-BHYT.png", "activities/16/attachments/demo-act16-bhyt.png"},
 }
 
 func main() {
@@ -120,6 +121,8 @@ func contentTypeFor(filename string) (string, error) {
 		return "application/msword", nil
 	case ".docx":
 		return "application/vnd.openxmlformats-officedocument.wordprocessingml.document", nil
+	case ".png":
+		return "image/png", nil
 	default:
 		contentType := mime.TypeByExtension(filepath.Ext(filename))
 		if contentType == "" {

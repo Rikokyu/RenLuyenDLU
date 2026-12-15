@@ -15,8 +15,10 @@ const statusOptions = [
   "Tất cả trạng thái",
   "Đang mở đăng ký",
   "Đang diễn ra",
+  "Sắp diễn ra",
   "Đã đủ chỗ",
   "Đã kết thúc",
+  "Đã lưu trữ",
   "Bản nháp",
 ];
 
@@ -47,6 +49,7 @@ export default function ActivityList() {
   const statusParam = searchParams.get("status");
   const canManageActivities = activityManagerRoles.includes(user?.role);
   const canManageAllActivities = activityManagerAllRoles.includes(user?.role);
+  const endedPage = location.pathname === "/activities/ended";
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(() => getStatusFromQuery(statusParam));
   const [category, setCategory] = useState("");
@@ -79,6 +82,7 @@ export default function ActivityList() {
       const result = await getActivities({
         search,
         includeDrafts: canManageActivities,
+        includeArchived: canManageAllActivities && (endedPage || status === "Đã lưu trữ"),
         signal,
       });
       setActivities(result.items);
@@ -90,7 +94,7 @@ export default function ActivityList() {
     } finally {
       if (!signal.aborted) setLoading(false);
     }
-  }, [canManageActivities, search]);
+  }, [canManageActivities, canManageAllActivities, endedPage, search, status]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -108,10 +112,28 @@ export default function ActivityList() {
   const filteredActivities = useMemo(
     () => activities.filter((activity) => {
       const activityStatus = getActivityStatus(activity).label;
+      if (!endedPage && activityStatus === "Đã kết thúc") return false;
+      if (endedPage && activityStatus !== "Đã kết thúc" && activityStatus !== "Đã lưu trữ") return false;
+      if (!canManageAllActivities && activityStatus === "Đã lưu trữ") return false;
       return (status === statusOptions[0] || activityStatus === status) &&
         (!category || activity.activityCategory === category);
+    }).sort((left,right) => {
+      const leftStatus=getActivityStatus(left).label;
+      const rightStatus=getActivityStatus(right).label;
+      const rank=(item)=>{
+        const label=getActivityStatus(item).label;
+        if(label==="Đang diễn ra") return 0;
+        if(label==="Đang mở đăng ký") return 1;
+        if(label==="Đã đủ chỗ") return 2;
+        if(label==="Sắp diễn ra") return 3;
+        if(label==="Đã kết thúc") return 4;
+        if(label==="Đã lưu trữ") return 5;
+        return 6;
+      };
+      if(rank(left)!==rank(right)) return rank(left)-rank(right);
+      return new Date(left.timeBegin).getTime()-new Date(right.timeBegin).getTime();
     }),
-    [activities, category, status],
+    [activities, category, status, endedPage, canManageAllActivities],
   );
   const savedDraftCount = activities.filter((activity) => activity.isDraft).length;
 
@@ -177,7 +199,9 @@ export default function ActivityList() {
           <div className="activities-heading-icon" aria-hidden="true">▦</div>
           <div>
             <h1 id="activities-heading">
-              {canManageActivities
+              {endedPage
+                ? "Hoạt động đã kết thúc"
+                : canManageActivities
                 ? "Quản lý danh sách hoạt động"
                 : "Danh sách hoạt động rèn luyện"}
             </h1>
@@ -187,16 +211,45 @@ export default function ActivityList() {
             </p>
           </div>
         </div>
+        {endedPage && (
+          <button
+            className="saved-drafts-button"
+            type="button"
+            onClick={() => navigate("/activities")}
+          >
+            ← Quay lại danh sách hoạt động
+          </button>
+        )}
         {canManageActivities && (
           <div className="activities-header__actions">
-            <button
-              className="saved-drafts-button"
-              type="button"
-              aria-pressed={status === "Bản nháp"}
-              onClick={() => setStatus((current) => current === "Bản nháp" ? statusOptions[0] : "Bản nháp")}
-            >
-              Bản nháp đã lưu <span>{savedDraftCount}</span>
-            </button>
+            {canManageAllActivities && (
+              <button
+                className="saved-drafts-button"
+                type="button"
+                onClick={() => navigate("/activities/ended")}
+              >
+                Hoạt động đã kết thúc
+              </button>
+            )}
+            {canManageAllActivities && (
+              <button
+                className="saved-drafts-button"
+                type="button"
+                onClick={() => navigate("/activities/evidence-permissions")}
+              >
+                Cấp quyền duyệt minh chứng
+              </button>
+            )}
+            {canManageAllActivities && (
+              <button
+                className="saved-drafts-button"
+                type="button"
+                aria-pressed={status === "Bản nháp"}
+                onClick={() => setStatus((current) => current === "Bản nháp" ? statusOptions[0] : "Bản nháp")}
+              >
+                Bản nháp đã lưu <span>{savedDraftCount}</span>
+              </button>
+            )}
           <button className="create-activity-button" type="button" onClick={startCreate}>
             <span aria-hidden="true">＋</span>
             Tạo hoạt động mới
@@ -474,12 +527,13 @@ function getActivityStatus(activity) {
   const now = Date.now();
   const start = new Date(activity.timeBegin).getTime();
   const end = new Date(activity.timeEnd).getTime();
-  if (Number(activity.status) === 0) return { label: "Đã ngừng", className: "is-ended" };
+  if (Number(activity.status) === 0) return { label: "Đã lưu trữ", className: "is-ended" };
   if (end <= now) return { label: "Đã kết thúc", className: "is-ended" };
   if (start <= now) return { label: "Đang diễn ra", className: "is-open" };
   if (Number(activity.registeredCount) >= Number(activity.slot)) {
     return { label: "Đã đủ chỗ", className: "is-ended" };
   }
+  if (start > now) return { label: "Sắp diễn ra", className: "is-registering" };
   return { label: "Đang mở đăng ký", className: "is-registering" };
 }
 

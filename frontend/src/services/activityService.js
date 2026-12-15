@@ -10,11 +10,12 @@ function publishActivityChange() {
   window.dispatchEvent(new Event("renluyen-activities-changed"));
 }
 
-export async function getActivities({ search = "", includeDrafts = false, signal } = {}) {
+export async function getActivities({ search = "", includeDrafts = false, includeArchived = false, signal } = {}) {
   const response = await apiClient.get(`${API_BASE_URL}/activities`, {
     params: {
       ...(search.trim() ? { search: search.trim() } : {}),
       ...(includeDrafts ? { include_drafts: true } : {}),
+      ...(includeArchived ? { include_archived: true } : {}),
     },
     signal,
   });
@@ -153,5 +154,23 @@ export async function reviewActivityRegistration(id, registrationId, status) {
     { status },
   );
   publishActivityChange();
+  return response.data;
+}
+
+export async function getRunningEvidenceActivities() {
+  const response = await apiClient.get(`${API_BASE_URL}/activities/evidence-permissions/running`);
+  return response.data;
+}
+
+export async function getEvidencePermissionCandidates(id) {
+  const response = await apiClient.get(`${API_BASE_URL}/activities/${encodeURIComponent(id)}/evidence-permissions`);
+  return response.data;
+}
+
+export async function updateEvidencePermission(id, payload) {
+  const response = await apiClient.put(
+    `${API_BASE_URL}/activities/${encodeURIComponent(id)}/evidence-permissions`,
+    payload,
+  );
   return response.data;
 }

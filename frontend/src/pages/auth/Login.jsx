@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { login, loginWithGoogle } from "../../services/authService";
 import { setSession } from "../../store/authStore";
@@ -16,6 +16,7 @@ export default function Login() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
   const googleClientId = import.meta.env.VITE_GOOGLE_CLIENT_ID;
+  const googleButtonRef = useRef(null);
 
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -28,10 +29,20 @@ export default function Login() {
   }
 
   useEffect(() => {
-    if (!googleClientId) return undefined;
+    if (!googleClientId || !googleButtonRef.current) return undefined;
+    let active = true;
+    let initialized = false;
 
     const initializeGoogleLogin = () => {
-      if (!window.google?.accounts?.id) return;
+      if (
+        !active ||
+        initialized ||
+        !window.google?.accounts?.id ||
+        !googleButtonRef.current
+      ) {
+        return;
+      }
+      initialized = true;
       window.google.accounts.id.initialize({
         client_id: googleClientId,
         callback: async ({ credential }) => {
@@ -49,26 +60,39 @@ export default function Login() {
           }
         },
       });
+      googleButtonRef.current.replaceChildren();
+      window.google.accounts.id.renderButton(googleButtonRef.current, {
+        theme: "outline",
+        size: "large",
+        text: "signin_with",
+        shape: "rectangular",
+        width: Math.min(
+          400,
+          Math.floor(googleButtonRef.current.getBoundingClientRect().width),
+        ),
+      });
+    };
+    const handleGoogleScriptError = () => {
+      if (active) setError("Không thể tải dịch vụ đăng nhập Google. Vui lòng thử lại.");
     };
 
-    const existingScript = document.querySelector(
+    let script = document.querySelector(
       'script[src="https://accounts.google.com/gsi/client"]',
     );
-    if (existingScript) {
-      initializeGoogleLogin();
-      existingScript.addEventListener("load", initializeGoogleLogin);
-      return () =>
-        existingScript.removeEventListener("load", initializeGoogleLogin);
+    if (!script) {
+      script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      document.head.appendChild(script);
     }
-
-    const script = document.createElement("script");
-    script.src = "https://accounts.google.com/gsi/client";
-    script.async = true;
-    script.defer = true;
-    script.onload = initializeGoogleLogin;
-    document.head.appendChild(script);
+    script.addEventListener("load", initializeGoogleLogin);
+    script.addEventListener("error", handleGoogleScriptError);
+    initializeGoogleLogin();
     return () => {
-      script.onload = null;
+      active = false;
+      script.removeEventListener("load", initializeGoogleLogin);
+      script.removeEventListener("error", handleGoogleScriptError);
     };
   }, [googleClientId]);
 
@@ -156,25 +180,13 @@ export default function Login() {
             {loading ? "ĐANG ĐĂNG NHẬP..." : "ĐĂNG NHẬP"}
           </button>
 
-          <button
-            className="google-submit"
-            type="button"
-            disabled={loading}
-            onClick={() => {
-              if (!googleClientId) {
-                setError("Google OAuth chưa được cấu hình cho ứng dụng.");
-                return;
-              }
-              if (!window.google?.accounts?.id) {
-                setError("Dịch vụ Google chưa sẵn sàng. Vui lòng thử lại.");
-                return;
-              }
-              window.google.accounts.id.prompt();
-            }}
-          >
-            <img src="/images/google.svg" alt="" />
-            Đăng nhập Google
-          </button>
+          {googleClientId ? (
+            <div className="google-submit" ref={googleButtonRef} />
+          ) : (
+            <p className="login-api-error" role="alert">
+              Google OAuth chưa được cấu hình cho ứng dụng.
+            </p>
+          )}
           <p className="login-hint">
             Sinh viên đăng nhập bằng MSSV; giảng viên và trợ lý dùng tên tài
             khoản được cấp.

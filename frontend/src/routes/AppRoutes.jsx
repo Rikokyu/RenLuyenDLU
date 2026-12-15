@@ -10,6 +10,7 @@ import Reports from "../pages/reports/Reports";
 import Profile from "../pages/profile/Profile";
 import Manager from "../pages/manager/Manager";
 import EvidenceForStu from "../pages/evidence/EvidenceForStu";
+import EvidencePermissionPage from "../pages/activities/EvidencePermissionPage";
 import { useCurrentUser } from "../hooks/useAuth";
 
 const allRoles = [
@@ -61,6 +62,22 @@ export default function AppRoutes() {
           element={
             <RequireRole roles={allRoles}>
               <ActivityList />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/activities/ended"
+          element={
+            <RequireRole roles={["ADMIN", "STUDENT_AFFAIRS_ASSISTANT"]}>
+              <ActivityList />
+            </RequireRole>
+          }
+        />
+        <Route
+          path="/activities/evidence-permissions"
+          element={
+            <RequireRole roles={["ADMIN", "STUDENT_AFFAIRS_ASSISTANT"]}>
+              <EvidencePermissionPage />
             </RequireRole>
           }
         />

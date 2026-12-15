@@ -40,7 +40,7 @@ func (s *authService) GetProfile(ctx context.Context, userID int64) (Profile, er
 	if user.ID == 0 {
 		return Profile{}, fmt.Errorf("không tìm thấy hồ sơ người dùng")
 	}
-	user.Permissions = permissionsForRole(user.Role)
+	user.Permissions = s.permissionsForUser(ctx, userID)
 	var accountDetails struct {
 		FirstName  string `gorm:"column:first_name"`
 		LastName   string `gorm:"column:last_name"`

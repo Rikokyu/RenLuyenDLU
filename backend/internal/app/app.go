@@ -28,6 +28,12 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	if err := migrateStudentImportFields(db); err != nil {
 		log.Fatalf("❌ Không thể cập nhật trường nhập sinh viên: %v", err)
 	}
+	if err := MigrateRBACAndMenus(db); err != nil {
+		log.Fatalf("Không thể cập nhật RBAC và menu: %v", err)
+	}
+	if err := MigrateActivityTargetSchema(db); err != nil {
+		log.Fatalf("Không thể cập nhật schema hoạt động mục tiêu: %v", err)
+	}
 	if err := MigrateEvidenceUploads(db); err != nil {
 		log.Fatalf("Không thể cập nhật lưu trữ minh chứng: %v", err)
 	}

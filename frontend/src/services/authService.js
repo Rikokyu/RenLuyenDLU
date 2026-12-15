@@ -16,6 +16,10 @@ export async function loginWithGoogle(credential) {
   return response.data;
 }
 
+export function disableGoogleAutoSelect() {
+  window.google?.accounts?.id?.disableAutoSelect();
+}
+
 export async function changePassword(oldPassword, newPassword) {
   const response = await apiClient.put(`${API_BASE_URL}/auth/password`, {
     oldPassword,

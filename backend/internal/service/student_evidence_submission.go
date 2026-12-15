@@ -249,6 +249,13 @@ func SaveEvidenceSubmission(
 				input.Filename, model.EvidenceStatusPending, id).Error; err != nil {
 				return err
 			}
+			if err := tx.Exec(`
+				UPDATE evidences SET status='pending',rejection_reason='',submitted_at=LOCALTIMESTAMP,
+					storage_key=?,file_name=?,mime_type=?,file_size=?,sha256=?,updated_at=LOCALTIMESTAMP
+				WHERE id=?`,
+				objectKey, input.Filename, input.MIME, len(input.Content), digest, id).Error; err != nil {
+				return err
+			}
 			if err := tx.Create(&model.EvidenceReview{EvidenceID: id, ReviewerID: input.ActorID,
 				PreviousStatus: model.EvidenceStatusNeedsSupplement, NewStatus: model.EvidenceStatusPending}).Error; err != nil {
 				return err
@@ -268,6 +275,17 @@ func SaveEvidenceSubmission(
 			object_key=EXCLUDED.object_key, additional_images=EXCLUDED.additional_images, content=NULL`,
 			id, input.ActorID, input.RequestKey, input.Filename, input.MIME, digest, objectKey, string(imagesJSON),
 		).Error; err != nil {
+			return err
+		}
+		if err := tx.Exec(`
+			INSERT INTO evidences(id,participation_id,submitted_by,storage_key,file_name,mime_type,file_size,sha256,
+				status,submitted_at,updated_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending', LOCALTIMESTAMP, LOCALTIMESTAMP)
+			ON CONFLICT(id) DO UPDATE SET
+				storage_key=EXCLUDED.storage_key,file_name=EXCLUDED.file_name,mime_type=EXCLUDED.mime_type,
+				file_size=EXCLUDED.file_size,sha256=EXCLUDED.sha256,status='pending',
+				rejection_reason='',updated_at=LOCALTIMESTAMP
+		`, id, registration.ID, input.ActorID, objectKey, input.Filename, input.MIME, len(input.Content), digest).Error; err != nil {
 			return err
 		}
 		readyToCommit = true

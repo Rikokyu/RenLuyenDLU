@@ -247,7 +247,55 @@ func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, reviewe
 				})
 			}
 		}
-		return tx.CreateInBatches(&history, 100).Error
+		if err := tx.CreateInBatches(&history, 100).Error; err != nil {
+			return err
+		}
+		for _, evidence := range existing {
+			if evidence.Status != int(model.EvidenceStatusPending) {
+				continue
+			}
+			previousStatus := "pending"
+			newStatus := "pending"
+			if status == model.EvidenceStatusApproved {
+				newStatus = "approved"
+			} else if status == model.EvidenceStatusRejected {
+				newStatus = "rejected"
+			} else if status == model.EvidenceStatusNeedsSupplement {
+				newStatus = "revision_required"
+			}
+			if err := tx.Exec(`
+				UPDATE evidences SET status=?,rejection_reason=?,updated_at=LOCALTIMESTAMP
+				WHERE id=?
+			`, newStatus, rejectionReason, evidence.ID).Error; err != nil {
+				return err
+			}
+			if err := tx.Exec(`
+				INSERT INTO evidence_reviews(evidence_id,reviewer_user_id,stage,previous_status,new_status,reason,reviewed_at)
+				VALUES (?, ?, 'final', ?, ?, ?, LOCALTIMESTAMP)
+			`, evidence.ID, reviewerID, previousStatus, newStatus, rejectionReason).Error; err != nil {
+				return err
+			}
+			if status == model.EvidenceStatusApproved {
+				if err := tx.Exec(`
+					INSERT INTO user_notification(user_id,event_key,related_activity_id,title,message,target_url)
+					SELECT s.iduser,
+					       'evidence-approved:'||e.id::text,
+					       ar.idactivity,
+					       'Minh chứng đã được duyệt',
+					       'Minh chứng cho hoạt động "'||a.title||'" đã được duyệt.',
+					       '/evidence'
+					FROM evidence e
+					JOIN activity_registration ar ON ar.id=e.idacregis
+					JOIN student s ON s.id=ar.idstudent
+					JOIN activity a ON a.id=ar.idactivity
+					WHERE e.id=?
+					ON CONFLICT(user_id,event_key) DO NOTHING
+				`, evidence.ID).Error; err != nil {
+					return err
+				}
+			}
+		}
+		return nil
 	})
 	return updatedCount, err
 }

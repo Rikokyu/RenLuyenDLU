@@ -3,12 +3,13 @@ package dto
 import "time"
 
 type ActivityQuery struct {
-	Search        string `form:"search"`
-	Status        *int   `form:"status"`
-	FromDate      string `form:"from_date"`
-	ToDate        string `form:"to_date"`
-	IncludeDrafts bool   `form:"include_drafts"`
-	DraftOwnerID  int64  `form:"-"`
+	Search          string `form:"search"`
+	Status          *int   `form:"status"`
+	FromDate        string `form:"from_date"`
+	ToDate          string `form:"to_date"`
+	IncludeDrafts   bool   `form:"include_drafts"`
+	IncludeArchived bool   `form:"include_archived"`
+	DraftOwnerID    int64  `form:"-"`
 }
 
 type ActivityMutation struct {
@@ -24,6 +25,7 @@ type ActivityMutation struct {
 	Score                      int                      `json:"score" binding:"gte=0"`
 	Location                   string                   `json:"location"`
 	IsDraft                    *bool                    `json:"isDraft"`
+	IsArchived                 *bool                    `json:"isArchived"`
 	RequiresApproval           *bool                    `json:"requiresApproval"`
 	AllowClassEvidenceApproval *bool                    `json:"allowClassEvidenceApproval"`
 	Periods                    []ActivityPeriodMutation `json:"periods"`

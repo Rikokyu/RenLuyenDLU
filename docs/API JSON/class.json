@@ -1,0 +1,87 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng class thành công",
+    "total":  10,
+    "data":  [
+                 {
+                     "class_code":  "ITK46A",
+                     "id":  1,
+                     "idlecturer":  1,
+                     "idmajor":  1,
+                     "name":  "Lớp ITK46A",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK46B",
+                     "id":  2,
+                     "idlecturer":  2,
+                     "idmajor":  1,
+                     "name":  "Lớp ITK46B",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK47A",
+                     "id":  3,
+                     "idlecturer":  3,
+                     "idmajor":  3,
+                     "name":  "Lớp ITK47A",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK47B",
+                     "id":  4,
+                     "idlecturer":  4,
+                     "idmajor":  4,
+                     "name":  "Lớp ITK47B",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK47C",
+                     "id":  5,
+                     "idlecturer":  5,
+                     "idmajor":  4,
+                     "name":  "Lớp ITK47C",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK48A",
+                     "id":  6,
+                     "idlecturer":  6,
+                     "idmajor":  5,
+                     "name":  "Lớp ITK48A",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK48B",
+                     "id":  7,
+                     "idlecturer":  7,
+                     "idmajor":  6,
+                     "name":  "Lớp ITK48B",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK49A",
+                     "id":  8,
+                     "idlecturer":  8,
+                     "idmajor":  7,
+                     "name":  "Lớp ITK49A",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK49B",
+                     "id":  9,
+                     "idlecturer":  9,
+                     "idmajor":  7,
+                     "name":  "Lớp ITK49B",
+                     "status":  1
+                 },
+                 {
+                     "class_code":  "ITK49C",
+                     "id":  10,
+                     "idlecturer":  10,
+                     "idmajor":  7,
+                     "name":  "Lớp ITK49C",
+                     "status":  1
+                 }
+             ]
+}

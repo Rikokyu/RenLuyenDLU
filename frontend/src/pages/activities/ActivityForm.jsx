@@ -355,7 +355,9 @@ export default function ActivityForm() {
     try {
       const eventStarts = periodPayload.map((period) => new Date(period.timeBegin).getTime());
       const eventEnds = periodPayload.map((period) => new Date(period.timeEnd).getTime());
-      const isDraft = event.nativeEvent.submitter?.value === "draft";
+      const submitAction = event.nativeEvent.submitter?.value || "publish";
+      const isDraft = submitAction === "draft";
+      const isArchived = submitAction === "archive";
       const payload = {
         ...(isEditing ? { activityCode: activity.activityCode } : {}),
         title: form.title.trim(),
@@ -369,6 +371,7 @@ export default function ActivityForm() {
         score: 0,
         location: periodPayload[0].location,
         isDraft,
+        isArchived,
         requiresApproval: form.requiresApproval,
         allowClassEvidenceApproval: form.allowClassEvidenceApproval,
         periods: periodPayload,
@@ -423,6 +426,13 @@ export default function ActivityForm() {
         }
       }
       if (uploadFailures.length > 0) {
+        if (isArchived) {
+          navigate("/activities/ended", {
+            replace: true,
+            state: { notice: `Hoạt động đã lưu trữ nhưng có tệp chưa tải lên: ${uploadFailures.join("; ")}` },
+          });
+          return;
+        }
         navigate(`/activities/${encodeURIComponent(activityId)}`, {
           replace: true,
           state: {
@@ -436,8 +446,22 @@ export default function ActivityForm() {
         0,
       );
       if (uploadedFileCount > 0) {
+        if (isArchived) {
+          navigate("/activities/ended", {
+            replace: true,
+            state: { notice: `Đã lưu trữ hoạt động và tải lên ${uploadedFileCount} tệp trong các đợt.` },
+          });
+          return;
+        }
         navigate(`/activities/${encodeURIComponent(activityId)}`, {
           state: { notice: `Đã tải lên ${uploadedFileCount} tệp trong các đợt.` },
+        });
+        return;
+      }
+      if (isArchived) {
+        navigate("/activities/ended", {
+          replace: true,
+          state: { notice: "Đã lưu trữ hoạt động." },
         });
         return;
       }
@@ -778,6 +802,11 @@ export default function ActivityForm() {
               {(!isEditing || activity.isDraft) && (
                 <button type="submit" name="submitAction" value="draft" disabled={saving}>
                   {saving ? "Đang lưu..." : "Lưu nháp"}
+                </button>
+              )}
+              {isEditing && activity && !activity.isDraft && (
+                <button type="submit" name="submitAction" value="archive" disabled={saving}>
+                  {saving ? "Đang lưu..." : "Lưu trữ"}
                 </button>
               )}
               <button type="submit" name="submitAction" value="publish" disabled={saving}>

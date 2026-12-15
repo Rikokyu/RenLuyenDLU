@@ -1,0 +1,35 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng activity_categories thành công",
+    "total":  4,
+    "data":  [
+                 {
+                     "code":  "academic",
+                     "created_at":  "2026-12-15T08:18:44Z",
+                     "id":  1,
+                     "name":  "Học thuật",
+                     "status":  "active"
+                 },
+                 {
+                     "code":  "volunteer",
+                     "created_at":  "2026-12-15T08:18:44Z",
+                     "id":  2,
+                     "name":  "Tình nguyện",
+                     "status":  "active"
+                 },
+                 {
+                     "code":  "skills",
+                     "created_at":  "2026-12-15T08:18:44Z",
+                     "id":  3,
+                     "name":  "Kỹ năng",
+                     "status":  "active"
+                 },
+                 {
+                     "code":  "culture_sports_art",
+                     "created_at":  "2026-12-15T08:18:44Z",
+                     "id":  4,
+                     "name":  "Văn - Thể - Mỹ",
+                     "status":  "active"
+                 }
+             ]
+}

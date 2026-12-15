@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import PasswordModal from "../password/PasswordModal";
 import { clearSession } from "../../store/authStore";
 import { getActivities } from "../../services/activityService";
-import { getProfile } from "../../services/authService";
+import { disableGoogleAutoSelect, getProfile } from "../../services/authService";
 import { getDashboardOverview } from "../../services/dashboardService";
 import {
   getNotifications,
@@ -60,6 +60,19 @@ export default function Topbar({ title }) {
       const requests = [getActivities({ signal }), getNotifications(signal)];
       if (user.studentId) requests.push(getProfile({ signal }));
       if (user.role === "STUDENT_AFFAIRS_ASSISTANT") {
+        for (const activity of activities) {
+          const start = new Date(activity.timeBegin).getTime();
+          const end = new Date(activity.timeEnd).getTime();
+          if (start <= now && end > now) {
+            notifications.push({
+              id: `evidence-permission-running-${activity.id}`,
+              title: "Cần cấp quyền duyệt minh chứng",
+              message: `Hoạt động "${activity.title}" đang diễn ra. Bạn có muốn cấp quyền duyệt minh chứng không?`,
+              to: "/activities/evidence-permissions",
+              time: now,
+            });
+          }
+        }
         requests.push(getDashboardOverview({ signal }));
       }
       const results = await Promise.all(requests);
@@ -193,6 +206,7 @@ export default function Topbar({ title }) {
   }
 
   function logout() {
+    disableGoogleAutoSelect();
     clearSession();
     navigate("/login", { replace: true });
   }
@@ -434,6 +448,15 @@ function buildNotifications(user, activities, profile, managementOverview) {
     }
     const isRunning = start <= now;
     if (isStudent && registered) {
+      if (isRunning) {
+        notifications.push({
+          id: `evidence-needed-${activity.id}-${activity.timeBegin}`,
+          title: "Cần nộp minh chứng",
+          message: `${activity.title} đang diễn ra. Vui lòng nộp minh chứng nếu hoạt động yêu cầu.`,
+          to: "/evidence",
+          time: now,
+        });
+      }
       notifications.push({
         id: `registration-${activity.id}-${activity.timeBegin}-${isRunning ? "running" : "upcoming"}`,
         title: isRunning ? "Hoạt động bạn đã đăng ký đang diễn ra" : "Hoạt động bạn đã đăng ký sắp diễn ra",

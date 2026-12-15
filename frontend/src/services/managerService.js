@@ -43,6 +43,16 @@ export async function getManagerRoles() {
   return response.data.data;
 }
 
+export async function getManagerPermissions() {
+  const response = await apiClient.get(`${API_BASE_URL}/manager/permissions`);
+  return response.data.data;
+}
+
+export async function getRolePermissions() {
+  const response = await apiClient.get(`${API_BASE_URL}/manager/role-permissions`);
+  return response.data.data;
+}
+
 export async function getManagerFaculties() {
   const response = await apiClient.get(`${API_BASE_URL}/manager/faculties`);
   return response.data.data;

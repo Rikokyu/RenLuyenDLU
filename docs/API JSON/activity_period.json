@@ -1,0 +1,216 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng activity_period thành công",
+    "total":  19,
+    "data":  [
+                 {
+                     "activity_id":  2,
+                     "capacity":  100,
+                     "id":  17,
+                     "location":  "Hội trường quốc tế",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-11-12T08:00:00Z",
+                     "registration_end":  "2026-11-26T07:59:00Z",
+                     "time_begin":  "2026-11-26T08:00:00Z",
+                     "time_end":  "2026-11-26T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  3,
+                     "capacity":  120,
+                     "id":  18,
+                     "location":  "Nhà thi đấu đa năng",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-10-10T00:00:00Z",
+                     "registration_end":  "2026-10-23T23:59:00Z",
+                     "time_begin":  "2026-10-24T00:00:00Z",
+                     "time_end":  "2026-10-25T11:00:00Z"
+                 },
+                 {
+                     "activity_id":  4,
+                     "capacity":  100,
+                     "id":  19,
+                     "location":  "Khuôn viên Trường",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-10-09T23:00:00Z",
+                     "registration_end":  "2026-10-23T22:59:00Z",
+                     "time_begin":  "2026-10-23T23:00:00Z",
+                     "time_end":  "2026-10-24T09:00:00Z"
+                 },
+                 {
+                     "activity_id":  5,
+                     "capacity":  80,
+                     "id":  20,
+                     "location":  "Hội trường",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-10-06T02:00:00Z",
+                     "registration_end":  "2026-10-20T01:59:00Z",
+                     "time_begin":  "2026-10-20T02:00:00Z",
+                     "time_end":  "2026-10-20T04:30:00Z"
+                 },
+                 {
+                     "activity_id":  6,
+                     "capacity":  100,
+                     "id":  21,
+                     "location":  "Phòng học và phòng máy",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-11-17T01:00:00Z",
+                     "registration_end":  "2026-12-19T10:00:00Z",
+                     "time_begin":  "2026-12-01T01:00:00Z",
+                     "time_end":  "2026-12-20T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  7,
+                     "capacity":  80,
+                     "id":  22,
+                     "location":  "Phòng máy tính",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-11-26T01:00:00Z",
+                     "registration_end":  "2026-12-15T10:00:00Z",
+                     "time_begin":  "2026-12-10T01:00:00Z",
+                     "time_end":  "2026-12-16T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  14,
+                     "capacity":  100,
+                     "id":  23,
+                     "location":  "Phòng Công tác sinh viên",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-12-22T01:00:00Z",
+                     "registration_end":  "2027-01-05T00:00:00Z",
+                     "time_begin":  "2027-01-05T01:00:00Z",
+                     "time_end":  "2027-01-12T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  9,
+                     "capacity":  80,
+                     "id":  25,
+                     "location":  "Phòng Công tác sinh viên",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-11-24T01:00:00Z",
+                     "registration_end":  "2026-12-14T10:00:00Z",
+                     "time_begin":  "2026-12-08T01:00:00Z",
+                     "time_end":  "2026-12-15T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  10,
+                     "capacity":  80,
+                     "id":  26,
+                     "location":  "Phòng Công tác sinh viên",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-11-26T01:00:00Z",
+                     "registration_end":  "2026-12-17T10:00:00Z",
+                     "time_begin":  "2026-12-10T01:00:00Z",
+                     "time_end":  "2026-12-18T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  11,
+                     "capacity":  100,
+                     "id":  27,
+                     "location":  "Hội trường",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-12-29T01:00:00Z",
+                     "registration_end":  "2027-01-12T00:00:00Z",
+                     "time_begin":  "2027-01-12T01:00:00Z",
+                     "time_end":  "2027-01-12T05:00:00Z"
+                 },
+                 {
+                     "activity_id":  12,
+                     "capacity":  100,
+                     "id":  28,
+                     "location":  "Phòng máy tính",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-12-06T02:00:00Z",
+                     "registration_end":  "2026-12-20T01:00:00Z",
+                     "time_begin":  "2026-12-20T02:00:00Z",
+                     "time_end":  "2026-12-21T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  13,
+                     "capacity":  80,
+                     "id":  29,
+                     "location":  "Nhà thi đấu đa năng",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2027-01-01T00:00:00Z",
+                     "registration_end":  "2027-01-14T23:00:00Z",
+                     "time_begin":  "2027-01-15T00:00:00Z",
+                     "time_end":  "2027-01-17T11:00:00Z"
+                 },
+                 {
+                     "activity_id":  15,
+                     "capacity":  80,
+                     "id":  30,
+                     "location":  "Phòng Công tác sinh viên",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-12-25T01:00:00Z",
+                     "registration_end":  "2027-01-08T00:00:00Z",
+                     "time_begin":  "2027-01-08T01:00:00Z",
+                     "time_end":  "2027-01-18T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  8,
+                     "capacity":  100,
+                     "id":  31,
+                     "location":  "Hội trường",
+                     "name":  "Đợt 1",
+                     "registration_begin":  "2026-12-11T01:00:00Z",
+                     "registration_end":  "2026-12-11T01:00:00Z",
+                     "time_begin":  "2026-12-11T01:00:00Z",
+                     "time_end":  "2026-12-18T10:00:00Z"
+                 },
+                 {
+                     "activity_id":  16,
+                     "capacity":  650,
+                     "id":  16,
+                     "location":  "Ph?ng C?ng t?c sinh vi?n",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-12-12T08:00:00Z",
+                     "registration_end":  "2026-12-29T17:00:00Z",
+                     "time_begin":  "2026-12-16T08:00:00Z",
+                     "time_end":  "2026-12-30T17:00:00Z"
+                 },
+                 {
+                     "activity_id":  1,
+                     "capacity":  100,
+                     "id":  32,
+                     "location":  "H?i tr??ng A32",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-08-22T00:15:00Z",
+                     "registration_end":  "2026-09-03T11:00:00Z",
+                     "time_begin":  "2026-09-05T00:15:00Z",
+                     "time_end":  "2026-09-05T05:00:00Z"
+                 },
+                 {
+                     "activity_id":  17,
+                     "capacity":  90,
+                     "id":  34,
+                     "location":  "H?i tr??ng A32",
+                     "name":  "Đợt 1",
+                     "registration_begin":  "2026-12-10T08:00:00Z",
+                     "registration_end":  "2026-12-18T17:00:00Z",
+                     "time_begin":  "2026-12-15T08:00:00Z",
+                     "time_end":  "2026-12-19T17:00:00Z"
+                 },
+                 {
+                     "activity_id":  18,
+                     "capacity":  220,
+                     "id":  36,
+                     "location":  "H?i tr??ng A8",
+                     "name":  "Toàn chương trình",
+                     "registration_begin":  "2026-12-11T08:00:00Z",
+                     "registration_end":  "2026-12-21T17:00:00Z",
+                     "time_begin":  "2026-12-16T08:00:00Z",
+                     "time_end":  "2026-12-22T17:00:00Z"
+                 },
+                 {
+                     "activity_id":  17,
+                     "capacity":  90,
+                     "id":  35,
+                     "location":  "Ph?ng m?y t?nh",
+                     "name":  "Đợt 2",
+                     "registration_begin":  "2026-12-11T08:00:00Z",
+                     "registration_end":  "2026-12-18T17:00:00Z",
+                     "time_begin":  "2026-12-16T08:00:00Z",
+                     "time_end":  "2026-12-20T17:00:00Z"
+                 }
+             ]
+}

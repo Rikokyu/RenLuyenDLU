@@ -59,6 +59,15 @@ type ITReport struct {
 func resolveScopedReport(ctx context.Context, tx *gorm.DB, userID int64, role string) (dashboardScope, error) {
 	if role == "HOMEROOM_TEACHER" {
 		classIDs, err := EvidenceReviewClasses(ctx, tx, userID, role)
+		if err == nil && len(classIDs) == 0 {
+			var fallback []int64
+			if scanErr := tx.Table("class c").
+				Joins("JOIN lecturer l ON l.id=c.idlecturer").
+				Where("l.iduser=? AND c.status=1", userID).
+				Distinct().Pluck("c.id", &fallback).Error; scanErr == nil {
+				classIDs = fallback
+			}
+		}
 		return dashboardScope{name: "Lớp phụ trách", studentPredicate: "c.id IN ?", studentArgs: []any{classIDs}}, err
 	}
 	if role != "ADMIN" && role != "STUDENT_AFFAIRS_ASSISTANT" {

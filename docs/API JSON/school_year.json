@@ -1,0 +1,57 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng school_year thành công",
+    "total":  10,
+    "data":  [
+                 {
+                     "id":  1,
+                     "semester":  1,
+                     "year":  "2025-2026"
+                 },
+                 {
+                     "id":  2,
+                     "semester":  2,
+                     "year":  "2025-2026"
+                 },
+                 {
+                     "id":  3,
+                     "semester":  3,
+                     "year":  "2025-2026"
+                 },
+                 {
+                     "id":  4,
+                     "semester":  1,
+                     "year":  "2026-2027"
+                 },
+                 {
+                     "id":  5,
+                     "semester":  2,
+                     "year":  "2026-2027"
+                 },
+                 {
+                     "id":  6,
+                     "semester":  3,
+                     "year":  "2026-2027"
+                 },
+                 {
+                     "id":  7,
+                     "semester":  1,
+                     "year":  "2027-2028"
+                 },
+                 {
+                     "id":  8,
+                     "semester":  2,
+                     "year":  "2027-2028"
+                 },
+                 {
+                     "id":  9,
+                     "semester":  3,
+                     "year":  "2027-2028"
+                 },
+                 {
+                     "id":  10,
+                     "semester":  1,
+                     "year":  "2028-2029"
+                 }
+             ]
+}

@@ -1,0 +1,207 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng activity_period_class_allocation thành công",
+    "total":  40,
+    "data":  [
+                 {
+                     "capacity":  65,
+                     "class_id":  1,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  2,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  3,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  4,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  5,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  6,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  7,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  8,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  9,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  65,
+                     "class_id":  10,
+                     "period_id":  16
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  1,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  1,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  1,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  2,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  2,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  2,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  3,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  3,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  3,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  4,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  4,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  4,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  5,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  5,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  5,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  6,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  6,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  6,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  7,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  7,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  7,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  8,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  8,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  8,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  9,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  9,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  9,
+                     "period_id":  36
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  10,
+                     "period_id":  34
+                 },
+                 {
+                     "capacity":  9,
+                     "class_id":  10,
+                     "period_id":  35
+                 },
+                 {
+                     "capacity":  22,
+                     "class_id":  10,
+                     "period_id":  36
+                 }
+             ]
+}

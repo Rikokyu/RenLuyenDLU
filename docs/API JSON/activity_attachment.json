@@ -1,0 +1,172 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng activity_attachment thành công",
+    "total":  15,
+    "data":  [
+                 {
+                     "activity_id":  1,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  304669,
+                     "filename":  "Ke-hoach-le-khai-giang-2026.pdf",
+                     "id":  16,
+                     "object_key":  "activities/1/attachments/demo-act01-khai-giang.pdf",
+                     "period_id":  16
+                 },
+                 {
+                     "activity_id":  2,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  172567,
+                     "filename":  "Ke-hoach-gap-mat-quoc-khanh-Lao.pdf",
+                     "id":  17,
+                     "object_key":  "activities/2/attachments/demo-act02-quoc-khanh-lao.pdf",
+                     "period_id":  17
+                 },
+                 {
+                     "activity_id":  3,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  3125010,
+                     "filename":  "Ke-hoach-hoi-thao-sinh-vien-50-nam.pdf",
+                     "id":  18,
+                     "object_key":  "activities/3/attachments/demo-act03-hoi-thao-50-nam.pdf",
+                     "period_id":  18
+                 },
+                 {
+                     "activity_id":  4,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  72210,
+                     "filename":  "Ke-hoach-ho-tro-le-ky-niem-50-nam.pdf",
+                     "id":  19,
+                     "object_key":  "activities/4/attachments/demo-act04-ky-niem-50-nam.pdf",
+                     "period_id":  19
+                 },
+                 {
+                     "activity_id":  5,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  187164,
+                     "filename":  "Ke-hoach-ky-ket-Sun-Group.pdf",
+                     "id":  20,
+                     "object_key":  "activities/5/attachments/demo-act05-sun-group.pdf",
+                     "period_id":  20
+                 },
+                 {
+                     "activity_id":  6,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  1204209,
+                     "filename":  "Ke-hoach-phat-trien-nhan-tai-so.pdf",
+                     "id":  21,
+                     "object_key":  "activities/6/attachments/demo-act06-nhan-tai-so.pdf",
+                     "period_id":  21
+                 },
+                 {
+                     "activity_id":  7,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  150586,
+                     "filename":  "FPT-Talent-Assessment.pdf",
+                     "id":  22,
+                     "object_key":  "activities/7/attachments/demo-act07-fpt-assessment.pdf",
+                     "period_id":  22
+                 },
+                 {
+                     "activity_id":  14,
+                     "content_type":  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  34178,
+                     "filename":  "Mau-don-hoc-bong-TA-Development.docx",
+                     "id":  23,
+                     "object_key":  "activities/14/attachments/demo-act14-don-hoc-bong-ta.docx",
+                     "period_id":  23
+                 },
+                 {
+                     "activity_id":  9,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  254692,
+                     "filename":  "Thong-bao-hoc-bong-TA-Development.pdf",
+                     "id":  25,
+                     "object_key":  "activities/9/attachments/demo-act09-hoc-bong-ta.pdf",
+                     "period_id":  25
+                 },
+                 {
+                     "activity_id":  10,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  86835,
+                     "filename":  "Thong-bao-hoc-bong-ORION-DLU.pdf",
+                     "id":  26,
+                     "object_key":  "activities/10/attachments/demo-act10-hoc-bong-orion.pdf",
+                     "period_id":  26
+                 },
+                 {
+                     "activity_id":  11,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  393602,
+                     "filename":  "Thong-bao-Olympic-Toan-2027.pdf",
+                     "id":  27,
+                     "object_key":  "activities/11/attachments/demo-act11-olympic-toan.pdf",
+                     "period_id":  27
+                 },
+                 {
+                     "activity_id":  12,
+                     "content_type":  "application/pdf",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  163315,
+                     "filename":  "Huong-dan-tham-gia-Talent-Assessment.pdf",
+                     "id":  28,
+                     "object_key":  "activities/12/attachments/demo-act12-huong-dan-assessment.pdf",
+                     "period_id":  28
+                 },
+                 {
+                     "activity_id":  13,
+                     "content_type":  "application/msword",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  217088,
+                     "filename":  "Mau-dang-ky-van-dong-vien-hoi-thao.doc",
+                     "id":  29,
+                     "object_key":  "activities/13/attachments/demo-act13-dang-ky-van-dong-vien.doc",
+                     "period_id":  29
+                 },
+                 {
+                     "activity_id":  15,
+                     "content_type":  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                     "created_at":  "2026-12-14T15:58:59Z",
+                     "created_by":  1,
+                     "file_size":  34225,
+                     "filename":  "Mau-don-hoc-bong-ORION-DLU.docx",
+                     "id":  30,
+                     "object_key":  "activities/15/attachments/demo-act15-don-hoc-bong-orion.docx",
+                     "period_id":  30
+                 },
+                 {
+                     "activity_id":  16,
+                     "content_type":  "image/png",
+                     "created_at":  "2026-12-15T09:25:30Z",
+                     "created_by":  2,
+                     "file_size":  113386,
+                     "filename":  "Thong-bao-BHYT-sinh-vien-2026-2027.png",
+                     "id":  31,
+                     "object_key":  "activities/16/attachments/demo-act16-bhyt.png",
+                     "period_id":  16
+                 }
+             ]
+}

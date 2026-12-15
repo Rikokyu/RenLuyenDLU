@@ -39,6 +39,9 @@ func (h *ActivityHandler) ListActivities(c *gin.Context) {
 		case "ADMIN", "STUDENT_AFFAIRS_ASSISTANT":
 			query.IncludeDrafts = true
 			query.DraftOwnerID = -1
+			if c.Query("include_archived") == "true" {
+				query.IncludeArchived = true
+			}
 		case "HOMEROOM_TEACHER":
 			query.IncludeDrafts = true
 			query.DraftOwnerID = c.GetInt64("userID")

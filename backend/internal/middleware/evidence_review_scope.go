@@ -15,7 +15,7 @@ func ScopeEvidenceReview(db *gorm.DB) gin.HandlerFunc {
 		switch role {
 		case "ADMIN", "STUDENT_AFFAIRS_ASSISTANT":
 			c.Next()
-		case "CLASS_OFFICER", "HOMEROOM_TEACHER", "STUDENT":
+		case "CLASS_OFFICER", "HOMEROOM_TEACHER":
 			ctx := c.Request.Context()
 			classIDs, err := repository.EvidenceReviewClasses(ctx, db, c.GetInt64("userID"), role)
 			if err != nil {
@@ -26,7 +26,11 @@ func ScopeEvidenceReview(db *gorm.DB) gin.HandlerFunc {
 				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"message": "Bạn chưa có quyền duyệt minh chứng của lớp nào."})
 				return
 			}
-			c.Request = c.Request.WithContext(repository.WithEvidenceReviewClasses(ctx, classIDs))
+			stage := "FINAL"
+			if role == "CLASS_OFFICER" {
+				stage = "PRELIMINARY"
+			}
+			c.Request = c.Request.WithContext(repository.WithEvidenceReviewAssignmentScope(ctx, classIDs, c.GetInt64("userID"), stage))
 			c.Next()
 		default:
 			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"message": "Bạn không có quyền duyệt minh chứng."})

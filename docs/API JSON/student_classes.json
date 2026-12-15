@@ -1,0 +1,4823 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng student_classes thành công",
+    "total":  602,
+    "data":  [
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  1,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  1
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  2,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  2
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  3,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  3
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  4,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  4
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  5,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  5
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  6,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  6
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  7,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  7
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  8,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  8
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  9,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  9
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  10,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  10
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  11,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  11
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  12,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  12
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  13,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  13
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  14,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  14
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  15,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  15
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  16,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  16
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  17,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  17
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  18,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  18
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  19,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  19
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  20,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  20
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  21,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  21
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  22,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  22
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  23,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  23
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  24,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  24
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  25,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  25
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  26,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  26
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  27,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  27
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  28,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  28
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  29,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  29
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  30,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  30
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  31,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  31
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  32,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  32
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  33,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  33
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  34,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  34
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  35,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  35
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  36,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  36
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  37,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  37
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  38,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  38
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  39,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  39
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  40,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  40
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  41,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  41
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  42,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  42
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  43,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  43
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  44,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  44
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  45,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  45
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  46,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  46
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  47,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  47
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  48,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  48
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  49,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  49
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  50,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  50
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  51,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  51
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  52,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  52
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  53,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  53
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  54,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  54
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  55,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  55
+                 },
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  56,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  56
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  57,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  57
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  58,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  58
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  59,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  59
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  60,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  60
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  61,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  61
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  62,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  62
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  63,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  63
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  64,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  64
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  65,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  65
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  66,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  66
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  67,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  67
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  68,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  68
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  69,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  69
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  70,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  70
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  71,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  71
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  72,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  72
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  73,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  73
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  74,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  74
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  75,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  75
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  76,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  76
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  77,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  77
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  78,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  78
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  79,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  79
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  80,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  80
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  81,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  81
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  82,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  82
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  83,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  83
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  84,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  84
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  85,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  85
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  86,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  86
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  87,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  87
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  88,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  88
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  89,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  89
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  90,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  90
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  91,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  91
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  92,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  92
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  93,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  93
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  94,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  94
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  95,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  95
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  96,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  96
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  97,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  97
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  98,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  98
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  99,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  99
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  100,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  100
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  101,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  101
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  102,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  102
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  103,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  103
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  104,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  104
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  105,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  105
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  106,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  106
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  107,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  107
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  108,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  108
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  109,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  109
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  110,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  110
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  111,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  111
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  112,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  112
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  113,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  113
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  114,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  114
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  115,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  115
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  116,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  116
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  117,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  117
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  118,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  118
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  119,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  119
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  120,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  120
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  121,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  121
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  122,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  122
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  123,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  123
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  124,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  124
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  125,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  125
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  126,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  126
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  127,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  127
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  128,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  128
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  129,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  129
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  130,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  130
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  131,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  131
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  132,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  132
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  133,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  133
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  134,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  134
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  135,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  135
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  136,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  136
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  137,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  137
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  138,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  138
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  139,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  139
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  140,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  140
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  141,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  141
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  142,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  142
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  143,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  143
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  144,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  144
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  145,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  145
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  146,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  146
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  147,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  147
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  148,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  148
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  149,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  149
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  150,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  150
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  151,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  151
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  152,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  152
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  153,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  153
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  154,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  154
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  155,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  155
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  156,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  156
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  157,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  157
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  158,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  158
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  159,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  159
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  160,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  160
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  161,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  161
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  162,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  162
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  163,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  163
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  164,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  164
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  165,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  165
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  166,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  166
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  167,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  167
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  168,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  168
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  169,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  169
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  170,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  170
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  171,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  171
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  172,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  172
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  173,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  173
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  174,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  174
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  175,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  175
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  176,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  176
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  177,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  177
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  178,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  178
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  179,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  179
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  180,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  180
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  181,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  181
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  182,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  182
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  183,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  183
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  184,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  184
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  185,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  185
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  186,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  186
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  187,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  187
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  188,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  188
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  189,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  189
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  190,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  190
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  191,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  191
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  192,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  192
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  193,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  193
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  194,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  194
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  195,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  195
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  196,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  196
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  197,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  197
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  198,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  198
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  199,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  199
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  200,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  200
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  201,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  201
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  202,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  202
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  203,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  203
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  204,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  204
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  205,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  205
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  206,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  206
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  207,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  207
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  208,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  208
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  209,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  209
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  210,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  210
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  211,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  211
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  212,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  212
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  213,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  213
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  214,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  214
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  215,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  215
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  216,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  216
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  217,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  217
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  218,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  218
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  219,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  219
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  220,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  220
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  221,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  221
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  222,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  222
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  223,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  223
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  224,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  224
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  225,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  225
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  226,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  226
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  227,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  227
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  228,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  228
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  229,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  229
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  230,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  230
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  231,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  231
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  232,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  232
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  233,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  233
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  234,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  234
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  235,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  235
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  236,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  236
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  237,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  237
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  238,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  238
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  239,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  239
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  240,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  240
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  241,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  241
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  242,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  242
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  243,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  243
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  244,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  244
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  245,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  245
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  246,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  246
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  247,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  247
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  248,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  248
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  249,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  249
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  250,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  250
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  251,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  251
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  252,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  252
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  253,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  253
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  254,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  254
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  255,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  255
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  256,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  256
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  257,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  257
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  258,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  258
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  259,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  259
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  260,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  260
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  261,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  261
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  262,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  262
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  263,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  263
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  264,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  264
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  265,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  265
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  266,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  266
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  267,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  267
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  268,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  268
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  269,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  269
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  270,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  270
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  271,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  271
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  272,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  272
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  273,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  273
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  274,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  274
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  275,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  275
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  276,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  276
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  277,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  277
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  278,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  278
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  279,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  279
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  280,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  280
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  281,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  281
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  282,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  282
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  283,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  283
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  284,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  284
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  285,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  285
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  286,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  286
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  287,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  287
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  288,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  288
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  289,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  289
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  290,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  290
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  291,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  291
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  292,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  292
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  293,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  293
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  294,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  294
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  295,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  295
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  296,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  296
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  297,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  297
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  298,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  298
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  299,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  299
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  300,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  300
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  301,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  301
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  302,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  302
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  303,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  303
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  304,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  304
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  305,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  305
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  306,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  306
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  307,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  307
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  308,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  308
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  309,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  309
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  310,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  310
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  311,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  311
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  312,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  312
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  313,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  313
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  314,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  314
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  315,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  315
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  316,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  316
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  317,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  317
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  318,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  318
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  319,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  319
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  320,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  320
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  321,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  321
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  322,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  322
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  323,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  323
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  324,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  324
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  325,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  325
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  326,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  326
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  327,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  327
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  328,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  328
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  329,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  329
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  330,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  330
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  331,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  331
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  332,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  332
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  333,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  333
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  334,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  334
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  335,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  335
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  336,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  336
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  337,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  337
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  338,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  338
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  339,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  339
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  340,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  340
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  341,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  341
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  342,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  342
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  343,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  343
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  344,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  344
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  345,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  345
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  346,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  346
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  347,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  347
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  348,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  348
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  349,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  349
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  350,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  350
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  351,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  351
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  352,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  352
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  353,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  353
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  354,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  354
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  355,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  355
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  356,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  356
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  357,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  357
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  358,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  358
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  359,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  359
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  360,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  360
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  361,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  361
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  362,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  362
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  363,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  363
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  364,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  364
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  365,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  365
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  366,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  366
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  367,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  367
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  368,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  368
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  369,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  369
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  370,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  370
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  371,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  371
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  372,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  372
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  373,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  373
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  374,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  374
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  375,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  375
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  376,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  376
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  377,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  377
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  378,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  378
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  379,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  379
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  380,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  380
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  381,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  381
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  382,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  382
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  383,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  383
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  384,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  384
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  385,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  385
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  386,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  386
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  387,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  387
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  388,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  388
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  389,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  389
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  390,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  390
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  391,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  391
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  392,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  392
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  393,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  393
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  394,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  394
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  395,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  395
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  396,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  396
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  397,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  397
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  398,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  398
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  399,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  399
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  400,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  400
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  401,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  401
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  402,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  402
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  403,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  403
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  404,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  404
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  405,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  405
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  406,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  406
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  407,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  407
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  408,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  408
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  409,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  409
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  410,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  410
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  411,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  411
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  412,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  412
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  413,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  413
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  414,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  414
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  415,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  415
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  416,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  416
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  417,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  417
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  418,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  418
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  419,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  419
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  420,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  420
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  421,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  421
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  422,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  422
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  423,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  423
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  424,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  424
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  425,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  425
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  426,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  426
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  427,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  427
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  428,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  428
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  429,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  429
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  430,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  430
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  431,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  431
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  432,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  432
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  433,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  433
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  434,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  434
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  435,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  435
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  436,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  436
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  437,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  437
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  438,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  438
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  439,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  439
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  440,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  440
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  441,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  441
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  442,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  442
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  443,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  443
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  444,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  444
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  445,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  445
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  446,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  446
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  447,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  447
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  448,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  448
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  449,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  449
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  450,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  450
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  451,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  451
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  452,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  452
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  453,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  453
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  454,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  454
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  455,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  455
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  456,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  456
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  457,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  457
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  458,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  458
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  459,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  459
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  460,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  460
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  461,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  461
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  462,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  462
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  463,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  463
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  464,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  464
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  465,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  465
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  466,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  466
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  467,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  467
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  468,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  468
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  469,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  469
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  470,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  470
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  471,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  471
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  472,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  472
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  473,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  473
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  474,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  474
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  475,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  475
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  476,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  476
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  477,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  477
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  478,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  478
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  479,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  479
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  480,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  480
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  481,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  481
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  482,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  482
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  483,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  483
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  484,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  484
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  485,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  485
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  486,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  486
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  487,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  487
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  488,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  488
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  489,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  489
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  490,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  490
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  491,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  491
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  492,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  492
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  493,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  493
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  494,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  494
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  495,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  495
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  496,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  496
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  497,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  497
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  498,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  498
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  499,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  499
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  500,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  500
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  501,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  501
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  502,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  502
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  503,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  503
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  504,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  504
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  505,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  505
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  506,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  506
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  507,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  507
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  508,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  508
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  509,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  509
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  510,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  510
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  511,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  511
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  512,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  512
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  513,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  513
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  514,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  514
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  515,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  515
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  516,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  516
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  517,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  517
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  518,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  518
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  519,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  519
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  520,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  520
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  521,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  521
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  522,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  522
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  523,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  523
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  524,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  524
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  525,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  525
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  526,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  526
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  527,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  527
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  528,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  528
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  529,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  529
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  530,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  530
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  531,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  531
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  532,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  532
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  533,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  533
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  534,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  534
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  535,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  535
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  536,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  536
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  537,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  537
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  538,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  538
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  539,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  539
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  540,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  540
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  541,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  541
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  542,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  542
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  543,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  543
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  544,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  544
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  545,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  545
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  546,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  546
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  547,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  547
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  548,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  548
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  549,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  549
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  550,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  550
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  551,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  551
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  552,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  552
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  553,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  553
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  554,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  554
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  555,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  555
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  556,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  556
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  557,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  557
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  558,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  558
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  559,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  559
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  560,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  560
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  561,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  561
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  562,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  562
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  563,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  563
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  564,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  564
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  565,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  565
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  566,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  566
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  567,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  567
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  568,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  568
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  569,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  569
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  570,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  570
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  571,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  571
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  572,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  572
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  573,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  573
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  574,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  574
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  575,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  575
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  576,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  576
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  577,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  577
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  578,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  578
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  579,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  579
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  580,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  580
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  581,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  581
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  582,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  582
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  583,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  583
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  584,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  584
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  585,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  585
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  586,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  586
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  587,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  587
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  588,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  588
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  589,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  589
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  590,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  590
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  591,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  591
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  592,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  592
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  593,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  593
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  594,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  594
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  595,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  595
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  596,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  596
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  597,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  597
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  598,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  598
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  599,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  599
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  600,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  600
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  601,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  601
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  602,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "student_id":  602
+                 }
+             ]
+}

@@ -275,7 +275,7 @@ func (h *ActivityAttachmentHandler) Download(c *gin.Context) {
 	}
 	object, err := h.storage.Get(c.Request.Context(), attachment.ObjectKey)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"status": "error", "message": "Không thể tải tệp đính kèm"})
+		c.JSON(http.StatusNotFound, gin.H{"status": "error", "message": "Tệp đính kèm chưa được tải lên kho lưu trữ"})
 		return
 	}
 	defer object.Close()

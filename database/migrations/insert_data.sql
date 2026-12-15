@@ -24,18 +24,7 @@ INSERT INTO "User" (
 (9,'Đỗ Ngọc','Sơn','Nam','1983-07-08','Quảng Nam','0901000013','sondn@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
 (10,'Hoàng Minh','Đức','Nam','1981-08-25','Gia Lai','0901000014','duchm@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
 (11,'Vũ Anh','Tuấn','Nam','1988-09-30','Nghệ An','0901000015','tuanva@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
-(12,'Dương Thị Ngọc','Lan','Nữ','1989-10-11','Khánh Hòa','0901000016','landt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE),
-(13,'Dương Hoài','Linh','Nữ','2004-08-21','Tỉnh Đắk Lắk','','2346a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(14,'Phạm Gia','Thúy','Nữ','2003-01-26','Tỉnh Quảng Ngãi','','2346b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(15,'Lê Hoàng','Thu','Nam','2004-01-08','Thành phố Hồ Chí Minh','','2347a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(16,'Lưu Hà','Xuân','Nam','2003-11-01','Tỉnh Ninh Thuận','','2347b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(17,'Phạm Gia','Nghĩa','Nam','2003-05-18','Tỉnh Bình Định','','2347c001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(18,'Nguyễn Thị','Yến','Nam','2004-09-02','Tỉnh Lâm Đồng','','2348a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(19,'Nguyễn Minh','Dũng','Nam','2005-12-03','Thành phố Hồ Chí Minh','','2348b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(20,'Trương Minh','Hiếu','Nam','2005-09-02','Tỉnh Lâm Đồng','','2349a001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(21,'Trương Minh','Mạnh','Nam','2005-04-12','Tỉnh Khánh Hòa','','2349b001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE),
-(22,'Mai Quốc','Việt','Nam','2004-01-01','Tỉnh Phú Yên','','2349c001@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,4,'',FALSE);
-
+(12,'Dương Thị Ngọc','Lan','Nữ','1989-10-11','Khánh Hòa','0901000016','landt@dlu.edu.vn',crypt('DLU@2026',gen_salt('bf',10)),1,3,'Công nghệ thông tin',FALSE);
 UPDATE "User" SET Password = crypt('DLU@2026', gen_salt('bf', 10)), Password_Changed = FALSE;
 
 INSERT INTO Faculty VALUES
@@ -61,11 +50,6 @@ INSERT INTO Class VALUES
 (5,'ITK47C','Lớp ITK47C',1,4,5),(6,'ITK48A','Lớp ITK48A',1,5,6),
 (7,'ITK48B','Lớp ITK48B',1,6,7),(8,'ITK49A','Lớp ITK49A',1,7,8),
 (9,'ITK49B','Lớp ITK49B',1,7,9),(10,'ITK49C','Lớp ITK49C',1,7,10);
-
-INSERT INTO Student (ID, Student_Code, IdClass, IdUser) VALUES
-(1,'2346A001',1,13),(2,'2346B001',2,14),(3,'2347A001',3,15),(4,'2347B001',4,16),
-(5,'2347C001',5,17),(6,'2348A001',6,18),(7,'2348B001',7,19),(8,'2349A001',8,20),
-(9,'2349B001',9,21),(10,'2349C001',10,22);
 
 INSERT INTO School_Year VALUES
 (1,'2025-2026',1),(2,'2025-2026',2),(3,'2025-2026',3),(4,'2026-2027',1),(5,'2026-2027',2),
@@ -95,26 +79,10 @@ INSERT INTO Activity VALUES
 (12,'ACT12','Workshop kỹ năng phỏng vấn','2027-01-12 13:30:00','2027-01-12 16:30:00',100,'Thực hành viết CV và phỏng vấn tuyển dụng',0,1,4),
 (13,'ACT13','Tập huấn sơ cấp cứu','2027-01-18 07:30:00','2027-01-18 11:30:00',80,'Trang bị kỹ năng sơ cấp cứu cơ bản',0,1,5),
 (14,'ACT14','Hội thảo an ninh mạng','2027-01-25 08:00:00','2027-01-25 12:00:00',150,'Nhận diện rủi ro và bảo vệ dữ liệu cá nhân',0,1,6),
-(15,'ACT15','Giải thể thao sinh viên','2027-02-02 07:00:00','2027-02-02 17:00:00',400,'Giao lưu thể thao và rèn luyện sức khỏe',0,1,7);
-
-INSERT INTO Activity_Registration VALUES
-(1,'2026-06-15 08:30:00',1,1,1),(2,'2026-06-16 09:15:00',1,2,2),
-(3,'2026-08-20 14:00:00',1,3,3),(4,'2026-09-01 10:00:00',1,4,4),
-(5,'2026-09-02 10:30:00',1,5,5),(6,'2026-09-05 11:00:00',1,6,6),
-(7,'2026-09-06 13:15:00',1,7,7),(8,'2026-09-07 14:20:00',1,8,8),
-(9,'2026-09-08 15:10:00',1,9,9),(10,'2026-09-09 16:00:00',1,10,10);
-
-INSERT INTO Evidence (ID,Data,SubmitAt,Status,IdAcRegis) VALUES
-(1,'https://storage.university.edu.vn/evidence/sv001_act01.jpg','2026-07-16 08:30:00',1,1),
-(2,'https://storage.university.edu.vn/evidence/sv002_act02.pdf','2026-09-10 12:00:00',1,2),
-(3,'https://storage.university.edu.vn/evidence/sv003_act03.png','2026-09-21 09:00:00',1,3),
-(4,'https://storage.university.edu.vn/evidence/sv004_act04.jpg','2026-10-06 08:15:00',1,4),
-(5,'https://storage.university.edu.vn/evidence/sv005_act05.pdf','2026-10-16 09:20:00',1,5),
-(6,'https://storage.university.edu.vn/evidence/sv006_act06.jpg','2026-12-15 08:45:00',0,6),
-(7,'https://storage.university.edu.vn/evidence/sv007_act07.png','2026-12-17 10:30:00',0,7),
-(8,'https://storage.university.edu.vn/evidence/sv008_act08.pdf','2026-12-20 11:00:00',0,8),
-(9,'https://storage.university.edu.vn/evidence/sv009_act09.jpg','2026-12-23 08:00:00',0,9),
-(10,'https://storage.university.edu.vn/evidence/sv010_act10.pdf','2026-12-29 09:00:00',0,10);
+(15,'ACT15','Giải thể thao sinh viên','2027-02-02 07:00:00','2027-02-02 17:00:00',400,'Giao lưu thể thao và rèn luyện sức khỏe',0,1,7),
+(16,'ACT16','Triển khai bảo hiểm y tế bắt buộc với sinh viên năm học 2026-2027','2026-12-16 08:00:00','2026-12-30 17:00:00',650,'Trình bày quy định tham gia BHYT, hướng dẫn nộp chứng từ và hỗ trợ sinh viên trong năm học 2026-2027',0,1,2),
+(17,'ACT17','Hội thảo kỹ năng làm việc nhóm và giao tiếp nghề nghiệp','2026-12-15 08:00:00','2026-12-20 17:00:00',180,'Đào tạo kỹ năng làm việc nhóm, giao tiếp và xử lý tình huống nghề nghiệp',0,1,4),
+(18,'ACT18','Chương trình tuyên truyền an toàn mạng dành cho sinh viên','2026-12-16 08:00:00','2026-12-22 17:00:00',220,'Trang bị kiến thức nhận diện lừa đảo trực tuyến, bảo mật tài khoản và an toàn dữ liệu',0,1,5);
 
 INSERT INTO Address VALUES
 (1,'280','An Dương Vương','Phường 4','Quận 5','TP. Hồ Chí Minh',1),

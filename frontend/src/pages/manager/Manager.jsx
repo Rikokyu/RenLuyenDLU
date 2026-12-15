@@ -10,6 +10,8 @@ import {
   getManagerClasses,
   getManagerFaculties,
   getManagerRoles,
+  getManagerPermissions,
+  getRolePermissions,
   getManagerStudents,
   resetManagerAccountPassword,
   saveManagerAccount,
@@ -816,7 +818,20 @@ function ClassModal({ initialData, students, onClose, onSave }) {
 }
 
 function PermissionModal({ onClose }) {
-  const rows = [
+  const [apiPermissions, setApiPermissions] = useState([]);
+  const [rolePermissions, setRolePermissions] = useState([]);
+  const [loadingPermissions, setLoadingPermissions] = useState(true);
+
+  useEffect(() => {
+    Promise.all([getManagerPermissions(), getRolePermissions()])
+      .then(([permissions, assignments]) => {
+        setApiPermissions(permissions || []);
+        setRolePermissions(assignments || []);
+      })
+      .finally(() => setLoadingPermissions(false));
+  }, []);
+
+  const legacyRows = [
     {
       group: "1. Dashboard & Tin tức",
       action: "Xem bảng tin / Tin tức hệ thống",
@@ -903,6 +918,27 @@ function PermissionModal({ onClose }) {
       values: ["✓", "✓", "✓", "✓"],
     },
   ];
+
+  const scopeLabels = {
+    all: "Toàn trường",
+    faculty: "Cấp khoa",
+    assigned_classes: "Cấp lớp",
+    owner: "Cá nhân",
+    public: "Công khai",
+  };
+  const roleCodes = ["admin", "ctsv", "teacher", "student"];
+  const rows = loadingPermissions
+    ? []
+    : apiPermissions.map((permission) => ({
+        group: permission.resource,
+        action: `${permission.name} (${permission.code})`,
+        values: roleCodes.map((roleCode) => {
+          const assignment = rolePermissions.find(
+            (item) => item.roleCode === roleCode && item.permission === permission.code,
+          );
+          return assignment ? scopeLabels[assignment.dataScope] || assignment.dataScope : "✕";
+        }),
+      }));
 
   const headers = [
     "Nhóm chức năng",
