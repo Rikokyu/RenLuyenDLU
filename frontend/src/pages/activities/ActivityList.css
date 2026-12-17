@@ -1219,7 +1219,21 @@
   border-radius: 10px;
 }
 
-.activity-period-class-allocation > div:first-child {
+.activity-form .activity-period-whole-school {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  cursor: pointer;
+}
+
+.activity-period-whole-school input {
+  flex: 0 0 auto;
+  width: 16px;
+  min-height: 16px;
+  margin: 2px 0 0;
+}
+
+.activity-period-whole-school > span {
   display: grid;
   gap: 3px;
 }

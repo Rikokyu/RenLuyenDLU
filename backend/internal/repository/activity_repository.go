@@ -111,15 +111,10 @@ func replaceActivityPeriods(tx *gorm.DB, activityID int64, periods []dto.Activit
 }
 
 func syncActivityReviewerAssignments(tx *gorm.DB, activityID, assignedBy int64, allowed *bool) error {
-	var isAllowed bool
-	if allowed != nil {
-		isAllowed = *allowed
-	} else if err := tx.Table("activity").
-		Select("COALESCE(allow_class_evidence_approval, FALSE)").
-		Where("id = ?", activityID).
-		Scan(&isAllowed).Error; err != nil {
-		return err
+	if allowed == nil {
+		return nil
 	}
+	isAllowed := *allowed
 	if !isAllowed {
 		return tx.Exec(`
 			UPDATE activity_reviewer_assignment

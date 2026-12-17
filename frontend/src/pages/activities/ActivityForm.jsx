@@ -56,8 +56,6 @@ const emptyForm = {
   participationType: "Tự nguyện",
   detail: "",
   location: "",
-  requiresApproval: false,
-  allowClassEvidenceApproval: false,
 };
 
 export default function ActivityForm() {
@@ -79,6 +77,7 @@ export default function ActivityForm() {
   const [loading, setLoading] = useState(isEditing);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
+  const [attachmentLoadError, setAttachmentLoadError] = useState("");
   const coverImageFile = useMemo(
     () => periods.flatMap((period) => period.files).find(isCoverImageFile) || null,
     [periods],
@@ -132,8 +131,97 @@ export default function ActivityForm() {
     const controller = new AbortController();
     setActivity(null);
     setLoading(true);
+    setAttachmentLoadError("");
     getActivity(id, { signal: controller.signal })
-      .then((loadedActivity) => {
+      .then(async (loadedActivity) => {
+        if (!Array.isArray(loadedActivity?.periods)) {
+          throw new Error("Máy chủ chưa trả về chi tiết các đợt. Không thể mở chỉnh sửa an toàn để tránh ghi đè dữ liệu đã lưu.");
+        }
+        if (loadedActivity.periods.some((period) => (
+          !period ||
+          period.id == null ||
+          !Number.isInteger(Number(period.id)) ||
+          Number(period.id) <= 0 ||
+          !period.name ||
+          !period.registrationBegin ||
+          !period.registrationEnd ||
+          !period.timeBegin ||
+          !period.timeEnd ||
+          !Number.isInteger(Number(period.capacity)) ||
+          Number(period.capacity) < 1 ||
+          !Array.isArray(period.classAllocations) ||
+          period.classAllocations.some((allocation) => (
+            !allocation ||
+            typeof allocation.classCode !== "string" ||
+            !Number.isInteger(Number(allocation.capacity)) ||
+            Number(allocation.capacity) < 1
+          ))
+        ))) {
+          throw new Error("Chi tiết đợt, lịch hoặc phân bổ lớp chưa được tải đầy đủ. Hãy cập nhật API rồi thử lại để tránh mất dữ liệu.");
+        }
+
+        let activityAttachments = [];
+        let attachmentRequestError = "";
+        try {
+          activityAttachments = await getActivityAttachments(id, { signal: controller.signal });
+        } catch (requestError) {
+          if (requestError.name === "AbortError" || requestError.code === "ERR_CANCELED") throw requestError;
+          attachmentRequestError = getActivityErrorMessage(requestError);
+        }
+        if (controller.signal.aborted) return;
+
+        if (
+          loadedActivity.periods.length === 0 &&
+          activityAttachments.some((attachment) => attachment.periodId != null)
+        ) {
+          throw new Error("API có tệp gắn với đợt nhưng không trả về danh sách đợt. Không thể mở chỉnh sửa an toàn để tránh ghi đè dữ liệu.");
+        }
+        if (loadedActivity.periods.length === 0 && attachmentRequestError) {
+          throw new Error("Không thể xác minh các tệp/đợt đã lưu. Không thể mở chỉnh sửa an toàn cho hoạt động này.");
+        }
+
+        const attachmentsByPeriod = new Map();
+        for (const attachment of activityAttachments) {
+          if (attachment.periodId == null) continue;
+          const periodId = Number(attachment.periodId);
+          attachmentsByPeriod.set(periodId, [
+            ...(attachmentsByPeriod.get(periodId) || []),
+            attachment,
+          ]);
+        }
+
+        const savedPeriods = loadedActivity.periods.length
+          ? loadedActivity.periods.map((period) => {
+            const existingAttachments = new Map(
+              (period.attachments || []).map((attachment) => [String(attachment.id), attachment]),
+            );
+            for (const attachment of attachmentsByPeriod.get(Number(period.id)) || []) {
+              existingAttachments.set(String(attachment.id), attachment);
+            }
+            const classAllocations = period.classAllocations.map((allocation) => ({
+              classCode: allocation.classCode,
+              capacity: String(allocation.capacity),
+            }));
+            return {
+              id: period.id,
+              name: period.name,
+              location: period.location || loadedActivity.location || "",
+              registrationBegin: toDateTimeLocal(period.registrationBegin),
+              registrationEnd: toDateTimeLocal(period.registrationEnd),
+              timeBegin: toDateTimeLocal(period.timeBegin),
+              timeEnd: toDateTimeLocal(period.timeEnd),
+              capacity: String(period.capacity),
+              wholeSchool: classAllocations.length === 0,
+              classAllocations,
+              existingAttachments: [...existingAttachments.values()],
+              files: [],
+            };
+          })
+          : [periodFromLegacyActivity(
+            loadedActivity,
+            activityAttachments.filter((attachment) => attachment.periodId == null),
+          )];
+
         setActivity(loadedActivity);
         setForm({
           title: loadedActivity.title || "",
@@ -145,27 +233,9 @@ export default function ActivityForm() {
             : "Tự nguyện",
           detail: loadedActivity.detail || "",
           location: loadedActivity.location || "",
-          requiresApproval: Boolean(loadedActivity.requiresApproval),
-          allowClassEvidenceApproval: Boolean(loadedActivity.allowClassEvidenceApproval),
         });
-        setPeriods(loadedActivity.periods?.length
-          ? loadedActivity.periods.map((period) => ({
-            id: period.id,
-            name: period.name,
-            location: period.location || loadedActivity.location || "",
-            registrationBegin: toDateTimeLocal(period.registrationBegin),
-            registrationEnd: toDateTimeLocal(period.registrationEnd),
-            timeBegin: toDateTimeLocal(period.timeBegin),
-            timeEnd: toDateTimeLocal(period.timeEnd),
-            capacity: String(period.capacity),
-            classAllocations: (period.classAllocations || []).map((allocation) => ({
-              classCode: allocation.classCode,
-              capacity: String(allocation.capacity),
-            })),
-            existingAttachments: period.attachments || [],
-            files: [],
-          }))
-          : [periodFromLegacyActivity(loadedActivity)]);
+        setPeriods(savedPeriods);
+        setAttachmentLoadError(attachmentRequestError);
       })
       .catch((requestError) => {
         if (requestError.name !== "AbortError" && requestError.code !== "ERR_CANCELED") {
@@ -236,11 +306,24 @@ export default function ActivityForm() {
       }
       return {
         ...period,
+        wholeSchool: false,
         classAllocations: selected
           ? [...allocationsByCode.values()]
           : period.classAllocations.filter((allocation) => !classCodeSet.has(allocation.classCode)),
       };
     }));
+  }
+
+  function updateWholeSchoolSelection(index, selected) {
+    setPeriods((current) => current.map((period, periodIndex) => (
+      periodIndex === index
+        ? {
+          ...period,
+          wholeSchool: selected,
+          classAllocations: selected ? [] : period.classAllocations,
+        }
+        : period
+    )));
   }
 
   function applyClassAllocationCapacity(index, classCodes, capacity) {
@@ -252,7 +335,11 @@ export default function ActivityForm() {
       for (const classCode of classCodes) {
         allocationsByCode.set(classCode, { classCode, capacity });
       }
-      return { ...period, classAllocations: [...allocationsByCode.values()] };
+      return {
+        ...period,
+        wholeSchool: false,
+        classAllocations: [...allocationsByCode.values()],
+      };
     }));
   }
 
@@ -307,10 +394,13 @@ export default function ActivityForm() {
         const timeBegin = new Date(period.timeBegin);
         const timeEnd = new Date(period.timeEnd);
         const capacity = Number(period.capacity);
-        const classAllocations = period.classAllocations.map((allocation) => ({
+        const classAllocations = (period.wholeSchool ? [] : period.classAllocations).map((allocation) => ({
           classCode: allocation.classCode.trim(),
           capacity: Number(allocation.capacity),
         }));
+        if (!period.wholeSchool && classAllocations.length === 0) {
+          throw new Error(`Chọn “Toàn trường” hoặc phân bổ ít nhất một lớp cho ${period.name || "mỗi đợt"}.`);
+        }
         if (
           !period.name.trim() ||
           !period.location.trim() ||
@@ -372,8 +462,7 @@ export default function ActivityForm() {
         location: periodPayload[0].location,
         isDraft,
         isArchived,
-        requiresApproval: form.requiresApproval,
-        allowClassEvidenceApproval: form.allowClassEvidenceApproval,
+        requiresApproval: false,
         periods: periodPayload,
       };
       const result = isEditing
@@ -654,20 +743,36 @@ export default function ActivityForm() {
                   )}
                 </div>
                 <div className="activity-period-class-allocation">
-                  <div>
-                    <strong>Phân bổ chỗ theo lớp</strong>
-                    <small>Nếu không chọn lớp, sinh viên mọi lớp có thể đăng ký theo chỉ tiêu chung.</small>
-                  </div>
-                  {classesError && <p className="activity-form__error" role="alert">Không tải được danh sách lớp: {classesError}</p>}
-                  {classes.length > 0 && (
-                    <ClassAllocationEditor
-                      classes={classes}
-                      period={period}
-                      periodIndex={index}
-                      onToggleClasses={updateClassAllocationSelection}
-                      onSetClassCapacity={updateClassAllocationCapacity}
-                      onApplyCapacity={applyClassAllocationCapacity}
+                  <label className="activity-period-whole-school">
+                    <input
+                      type="checkbox"
+                      checked={period.wholeSchool}
+                      onChange={(event) => updateWholeSchoolSelection(index, event.target.checked)}
                     />
+                    <span>
+                      <strong>Toàn trường</strong>
+                      <small>Bỏ chọn để phân bổ chỉ tiêu theo lớp.</small>
+                    </span>
+                  </label>
+                  {period.wholeSchool ? (
+                    <small>Đợt áp dụng cho sinh viên toàn trường với chỉ tiêu chung.</small>
+                  ) : (
+                    <>
+                      <strong>Phân bổ chỗ theo lớp</strong>
+                      {classesError && <p className="activity-form__error" role="alert">Không tải được danh sách lớp: {classesError}</p>}
+                      {classes.length > 0 ? (
+                        <ClassAllocationEditor
+                          classes={classes}
+                          period={period}
+                          periodIndex={index}
+                          onToggleClasses={updateClassAllocationSelection}
+                          onSetClassCapacity={updateClassAllocationCapacity}
+                          onApplyCapacity={applyClassAllocationCapacity}
+                        />
+                      ) : !classesError ? (
+                        <small>Đang tải danh sách lớp...</small>
+                      ) : null}
+                    </>
                   )}
                 </div>
                 <p className="activity-period__label">Thời gian đăng ký</p>
@@ -708,6 +813,11 @@ export default function ActivityForm() {
                   />
                   <small>Hỗ trợ PDF, Word, Excel, hình ảnh và các định dạng khác; có thể chọn nhiều tệp cùng lúc. Tối đa 10 tệp, mỗi tệp không quá 20 MB.</small>
                 </label>
+                {attachmentLoadError && (
+                  <p className="activity-form__error" role="alert">
+                    Không tải được danh sách tệp đính kèm hiện có: {attachmentLoadError}
+                  </p>
+                )}
                 {period.files.length > 0 && (
                   <ul className="activity-attachment-list" aria-label="Tệp sắp tải lên">
                     {period.files.map((file, fileIndex) => (
@@ -749,26 +859,7 @@ export default function ActivityForm() {
 
           <section className="activity-form__section activity-form__settings-section">
             <h2>Thiết lập &amp; Mô tả</h2>
-            <div className="activity-form__checkbox-row">
-              <label className="activity-form__checkbox">
-                <input
-                  type="checkbox"
-                  checked={form.requiresApproval}
-                  onChange={(event) => setForm((current) => ({ ...current, requiresApproval: event.target.checked }))}
-                />
-                <span>Cần duyệt đăng ký</span>
-                <small>Đăng ký chờ duyệt; chỉ đăng ký được duyệt mới được tính vào số lượng.</small>
-              </label>
-              <label className="activity-form__checkbox">
-                <input
-                  type="checkbox"
-                  checked={form.allowClassEvidenceApproval}
-                  onChange={(event) => setForm((current) => ({ ...current, allowClassEvidenceApproval: event.target.checked }))}
-                />
-                <span>Cấp quyền duyệt minh chứng cho giảng viên và ban cán sự</span>
-                <small>Khi bật, giảng viên chủ nhiệm và ban cán sự lớp được phân công mới xem và duyệt minh chứng của lớp mình trong hoạt động này.</small>
-              </label>
-            </div>
+            <p>Đăng ký hoạt động được xác nhận tự động. Quyền duyệt minh chứng được quản lý tại trang cấp quyền riêng.</p>
             <div className="activity-form__field">
               <span className="activity-form__label">Mô tả hoạt động</span>
               <div className="activity-editor" role="toolbar" aria-label="Định dạng mô tả">
@@ -836,6 +927,7 @@ function emptyPeriod(index) {
     timeBegin: "",
     timeEnd: "",
     capacity: "",
+    wholeSchool: true,
     classAllocations: [],
     existingAttachments: [],
     files: [],
@@ -1017,7 +1109,7 @@ function getSemesterForDate(semesters, value) {
   return semesters.find((item) => item.year === year && Number(item.semester) === semester) || semesters[0];
 }
 
-function periodFromLegacyActivity(activity) {
+function periodFromLegacyActivity(activity, existingAttachments = []) {
   const start = toDateTimeLocal(activity.timeBegin);
   return {
     name: "Đợt 1",
@@ -1027,8 +1119,9 @@ function periodFromLegacyActivity(activity) {
     timeBegin: start,
     timeEnd: toDateTimeLocal(activity.timeEnd),
     capacity: String(activity.slot ?? ""),
+    wholeSchool: true,
     classAllocations: [],
-    existingAttachments: [],
+    existingAttachments,
     files: [],
   };
 }

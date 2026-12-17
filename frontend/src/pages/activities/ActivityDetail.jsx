@@ -6,9 +6,7 @@ import {
   getActivityAttachments,
   getActivityAttachmentFile,
   getActivityImage,
-  getPendingActivityRegistrations,
   registerForActivity,
-  reviewActivityRegistration,
   deleteActivity,
 } from "../../services/activityService";
 import { getCurrentUser } from "../../store/authStore";
@@ -23,19 +21,16 @@ export default function ActivityDetail() {
   const user = getCurrentUser();
   const canRegister = user?.role === "STUDENT";
   const canReviewAll = user?.role === "ADMIN" || user?.role === "STUDENT_AFFAIRS_ASSISTANT";
+  const [activity, setActivity] = useState(null);
   const canEditActivity = user?.role === "ADMIN" ||
     user?.role === "STUDENT_AFFAIRS_ASSISTANT" ||
     (user?.role === "HOMEROOM_TEACHER" && Number(user.id) === Number(activity?.userId));
-  const [activity, setActivity] = useState(null);
   const [imageUrl, setImageUrl] = useState("");
   const [attachments, setAttachments] = useState([]);
   const [attachmentError, setAttachmentError] = useState("");
   const [imagePreviews, setImagePreviews] = useState([]);
   const [imagePreviewError, setImagePreviewError] = useState("");
   const [previewImage, setPreviewImage] = useState(null);
-  const [pendingRegistrations, setPendingRegistrations] = useState([]);
-  const [reviewError, setReviewError] = useState("");
-  const [reviewingRegistrationId, setReviewingRegistrationId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [attachmentsLoading, setAttachmentsLoading] = useState(true);
   const [error, setError] = useState("");
@@ -78,29 +73,6 @@ export default function ActivityDetail() {
       });
     return () => controller.abort();
   }, [id]);
-
-  const canReviewRegistrations = Boolean(
-    activity?.requiresApproval &&
-    !activity?.isDraft &&
-    (canReviewAll || (user?.role === "HOMEROOM_TEACHER" && Number(activity.userId) === Number(user.id))),
-  );
-
-  useEffect(() => {
-    if (!canReviewRegistrations) {
-      setPendingRegistrations([]);
-      return undefined;
-    }
-    const controller = new AbortController();
-    setReviewError("");
-    getPendingActivityRegistrations(id, { signal: controller.signal })
-      .then(setPendingRegistrations)
-      .catch((requestError) => {
-        if (requestError.name !== "AbortError" && requestError.code !== "ERR_CANCELED") {
-          setReviewError(getActivityErrorMessage(requestError));
-        }
-      });
-    return () => controller.abort();
-  }, [canReviewRegistrations, id]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -216,8 +188,7 @@ export default function ActivityDetail() {
       if (new Date(activity.timeEnd).getTime() <= now) {
         return { period: null, error: "Hoạt động đã kết thúc." };
       }
-      if (!activity.requiresApproval &&
-        Number(activity.registeredCount || 0) >= Number(activity.slot || 0)) {
+      if (Number(activity.registeredCount || 0) >= Number(activity.slot || 0)) {
         return { period: null, error: "Hoạt động đã đủ số lượng đăng ký." };
       }
       return { period: null, error: "" };
@@ -244,7 +215,6 @@ export default function ActivityDetail() {
     }
 
     const period = classEligiblePeriods.find((candidate) => {
-      if (activity.requiresApproval) return true;
       if (Number(candidate.registeredCount || 0) >= Number(candidate.capacity)) return false;
       const allocation = candidate.classAllocations?.find(
         (item) => item.classCode.toUpperCase() === studentClassCode,
@@ -292,22 +262,6 @@ export default function ActivityDetail() {
       setError(getActivityErrorMessage(requestError));
     } finally {
       setRegistering(false);
-    }
-  }
-
-  async function reviewRegistration(registrationId, status) {
-    setReviewingRegistrationId(registrationId);
-    setReviewError("");
-    try {
-      await reviewActivityRegistration(id, registrationId, status);
-      setPendingRegistrations((current) => current.filter((registration) => registration.id !== registrationId));
-      if (status === 1) {
-        setActivity((current) => ({ ...current, registeredCount: Number(current.registeredCount) + 1 }));
-      }
-    } catch (requestError) {
-      setReviewError(getActivityErrorMessage(requestError));
-    } finally {
-      setReviewingRegistrationId(null);
     }
   }
 
@@ -553,43 +507,6 @@ export default function ActivityDetail() {
               </section>
             )}
 
-            {canReviewRegistrations && (
-              <section className="activity-detail-panel activity-registration-review">
-                <h2>Duyệt đăng ký</h2>
-                {reviewError && <p className="activity-detail-error" role="alert">{reviewError}</p>}
-                {pendingRegistrations.length === 0 ? (
-                  <p className="activity-detail-muted">Không có đăng ký nào đang chờ duyệt.</p>
-                ) : (
-                  <ul>
-                    {pendingRegistrations.map((registration) => (
-                      <li key={registration.id}>
-                        <div>
-                          <strong>{registration.studentName}</strong>
-                          <span>{registration.studentCode} · {registration.periodName || "Hoạt động"}</span>
-                        </div>
-                        <div className="activity-registration-review__actions">
-                          <button
-                            type="button"
-                            disabled={reviewingRegistrationId === registration.id}
-                            onClick={() => reviewRegistration(registration.id, 1)}
-                          >
-                            Duyệt
-                          </button>
-                          <button
-                            type="button"
-                            className="is-danger"
-                            disabled={reviewingRegistrationId === registration.id}
-                            onClick={() => reviewRegistration(registration.id, 3)}
-                          >
-                            Từ chối
-                          </button>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </section>
-            )}
           </main>
           <aside className="activity-detail-sidebar">
             {canRegister && !activity.isDraft ? (
@@ -614,26 +531,6 @@ export default function ActivityDetail() {
                 <h2>Chỗ còn trống</h2>
                 <strong>{Math.max(0, Number(activity.slot) - Number(activity.registeredCount))} / {activity.slot}</strong>
                 <span>chỗ có thể đăng ký</span>
-                {activity.requiresApproval && (
-                  <p>Đăng ký cần được duyệt trước khi xác nhận.</p>
-                )}
-              </section>
-            )}
-            {(canReviewAll || canEditActivity) && (
-              <section className="activity-detail-panel">
-                <h2>Quản lý hoạt động</h2>
-                <div style={{ display: "grid", gap: 8 }}>
-                  {canEditActivity && (
-                    <button type="button" onClick={() => navigate(`/activities/${encodeURIComponent(id)}/edit`)}>
-                      Chỉnh sửa hoạt động
-                    </button>
-                  )}
-                  {canReviewAll && Number(activity.status) !== 0 && (
-                    <button type="button" onClick={stopActivity}>
-                      Ngừng hoạt động
-                    </button>
-                  )}
-                </div>
               </section>
             )}
             {unmatchedAttachments.length > 0 && (
@@ -680,6 +577,23 @@ export default function ActivityDetail() {
               </Link>
             )}
           </div>
+        )}
+        {(canReviewAll || canEditActivity) && (
+          <section className="activity-detail-panel activity-detail-management">
+            <h2>Quản lý hoạt động</h2>
+            <div className="activity-detail-management__actions">
+              {canEditActivity && (
+                <button type="button" onClick={() => navigate(`/activities/${encodeURIComponent(id)}/edit`)}>
+                  Chỉnh sửa hoạt động
+                </button>
+              )}
+              {canReviewAll && Number(activity.status) !== 0 && (
+                <button type="button" onClick={stopActivity}>
+                  Ngừng hoạt động
+                </button>
+              )}
+            </div>
+          </section>
         )}
       </div>
     </section>

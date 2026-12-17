@@ -45,6 +45,51 @@ func TestActivityPeriodInsertOmitsComputedRegistrationCount(t *testing.T) {
 	}
 }
 
+func TestSyncActivityReviewerAssignmentsPreservesManualPermissionsWhenUnset(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set TEST_DATABASE_URL to run PostgreSQL integration tests")
+	}
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx := db.Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+
+	if err := tx.Exec(`CREATE TEMP TABLE activity (id BIGINT, allow_class_evidence_approval BOOLEAN) ON COMMIT DROP`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`CREATE TEMP TABLE activity_reviewer_assignment (
+		activity_id BIGINT,
+		is_active BOOLEAN,
+		ended_at TIMESTAMPTZ,
+		updated_at TIMESTAMPTZ
+	) ON COMMIT DROP`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO activity (id, allow_class_evidence_approval) VALUES (1, FALSE)`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`INSERT INTO activity_reviewer_assignment (activity_id, is_active) VALUES (1, TRUE)`).Error; err != nil {
+		t.Fatal(err)
+	}
+
+	if err := syncActivityReviewerAssignments(tx, 1, 1, nil); err != nil {
+		t.Fatal(err)
+	}
+	var active bool
+	if err := tx.Table("activity_reviewer_assignment").Select("is_active").Where("activity_id = ?", 1).Scan(&active).Error; err != nil {
+		t.Fatal(err)
+	}
+	if !active {
+		t.Fatal("manual reviewer permission was revoked when the activity setting was omitted")
+	}
+}
+
 func TestListActivitySemestersExcludesClassCohorts(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {

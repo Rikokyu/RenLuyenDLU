@@ -275,6 +275,36 @@
   font-size: 19px;
 }
 
+.activity-detail-management {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.activity-detail-management h2 {
+  margin: 0;
+}
+
+.activity-detail-management__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.activity-detail-management__actions button {
+  min-height: 40px;
+  padding: 0 14px;
+  color: #fff;
+  background: var(--primary-green);
+  border: 0;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+
 .activity-detail-info {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -694,68 +724,6 @@
   margin: 0;
 }
 
-.activity-registration-review ul {
-  display: grid;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.activity-registration-review li {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  padding: 10px;
-  background: var(--content-bg);
-  border: 1px solid var(--light-gray);
-  border-radius: 10px;
-}
-
-.activity-registration-review li > div:first-child {
-  display: grid;
-  gap: 3px;
-}
-
-.activity-registration-review li span {
-  color: var(--text-muted);
-  font-size: 12px;
-}
-
-.activity-registration-review__actions {
-  display: flex;
-  flex: 0 0 auto;
-  gap: 7px;
-}
-
-.activity-registration-review__actions button {
-  min-height: 32px;
-  padding: 0 10px;
-  color: #fff;
-  background: var(--primary-green);
-  border: 0;
-  border-radius: 7px;
-  font-weight: 750;
-  cursor: pointer;
-}
-
-.activity-registration-review__actions button.is-danger {
-  color: #a32d2d;
-  background: #fff0f0;
-}
-
-.activity-registration-review__actions button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-
-.activity-detail-muted {
-  margin: 0;
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
 .activity-detail-draft-note {
   display: flex;
   align-items: center;
@@ -916,6 +884,15 @@
     grid-template-columns: minmax(0, 1fr);
   }
 
+  .activity-detail-management {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .activity-detail-management__actions {
+    flex-direction: column;
+  }
+
   .activity-detail-gallery__item:only-child,
   .activity-detail-gallery.is-single .activity-detail-gallery__item {
     height: auto;
@@ -945,10 +922,6 @@
     width: 100%;
   }
 
-  .activity-registration-review li {
-    align-items: flex-start;
-    flex-direction: column;
-  }
 }
 
 [data-theme="dark"] .activity-detail-page {
@@ -973,7 +946,6 @@
 
 [data-theme="dark"] .activity-detail-page .activity-detail-info div,
 [data-theme="dark"] .activity-detail-page .activity-detail-periods article,
-[data-theme="dark"] .activity-detail-page .activity-registration-review li,
 [data-theme="dark"] .activity-detail-page .activity-detail-legacy-files li {
   background: var(--deep-dark);
   border-color: rgba(255, 255, 255, 0.14);
@@ -1049,13 +1021,8 @@
 
 [data-theme="dark"] .activity-detail-page .activity-detail-files-status.is-error,
 [data-theme="dark"] .activity-detail-page .activity-detail-error,
-[data-theme="dark"] .activity-detail-page .activity-detail-feedback.is-error,
-[data-theme="dark"] .activity-detail-page .activity-registration-review__actions button.is-danger {
+[data-theme="dark"] .activity-detail-page .activity-detail-feedback.is-error {
   color: #ff9898;
-}
-
-[data-theme="dark"] .activity-detail-page .activity-registration-review__actions button.is-danger {
-  background: #482d32;
 }
 
 [data-theme="dark"] .activity-detail-page .activity-detail-success {
