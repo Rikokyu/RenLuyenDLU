@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"crypto/subtle"
 	"net/http"
 	"strings"
 
@@ -9,6 +10,18 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
+
+func RequireAPIKey(expected string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		provided := c.GetHeader("X-API-KEY")
+		if expected == "" || len(provided) != len(expected) ||
+			subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) != 1 {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "API key không hợp lệ."})
+			return
+		}
+		c.Next()
+	}
+}
 
 func RequireAuth(auth service.AuthService, db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {

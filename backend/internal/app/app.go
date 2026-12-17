@@ -43,6 +43,9 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	if err := MigrateActivityWorkflow(db); err != nil {
 		log.Fatalf("Không thể cập nhật quy trình hoạt động: %v", err)
 	}
+	if err := MigrateActivityIntegrationSchema(db); err != nil {
+		log.Fatalf("Không thể cập nhật schema API tích hợp hoạt động: %v", err)
+	}
 	if err := MigrateNotifications(db); err != nil {
 		log.Fatalf("Không thể cập nhật thông báo: %v", err)
 	}

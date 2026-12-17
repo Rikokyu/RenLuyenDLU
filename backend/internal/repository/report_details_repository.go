@@ -66,7 +66,7 @@ func (r *reportDetailsRepository) GetDetails(ctx context.Context, userID int64, 
 		 FROM registrations ar JOIN student s ON s.id=ar.idstudent
 		 JOIN "User" u ON u.id=s.iduser JOIN activity a ON a.id=ar.idactivity
 		 LEFT JOIN class c ON c.id=s.idclass LEFT JOIN major m ON m.id=c.idmajor LEFT JOIN faculty f ON f.id=m.idfaculty
-		 LEFT JOIN LATERAL (SELECT e.id,e.submitat,e.status FROM evidence e WHERE e.idacregis=ar.id ORDER BY e.id DESC LIMIT 1) ev ON TRUE
+		 LEFT JOIN LATERAL (SELECT e.id,e.submitat,e.status FROM evidence e WHERE e.idacregis=ar.id ORDER BY e.submitat DESC NULLS LAST,e.id DESC LIMIT 1) ev ON TRUE
 		 WHERE COALESCE(a.status,0)<>0 AND (` + predicate + `)`
 		args := append([]any{}, scopeArgs...)
 		if q.FacultyID > 0 {

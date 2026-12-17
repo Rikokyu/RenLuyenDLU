@@ -73,10 +73,10 @@ func (r *dashboardRepository) GetOverview(
 			SELECT e.status
 			FROM evidence e
 			WHERE e.idacregis = ar.id
-			ORDER BY e.id DESC
+			ORDER BY e.submitat DESC NULLS LAST, e.id DESC
 			LIMIT 1
 		) latest_evidence ON TRUE`).
-		Joins(`LEFT JOIN participations target_participation ON target_participation.id = ar.id`).
+		Joins(`LEFT JOIN participations target_participation ON target_participation.registration_id = ar.id`).
 		Where(`COALESCE(ar.status, 0) = 1`)
 	if scope.studentPredicate != "" {
 		query = query.Where(scope.studentPredicate, scope.studentArgs...)
@@ -152,10 +152,10 @@ func (r *dashboardRepository) GetOverview(
 				SELECT e.status
 				FROM evidence e
 				WHERE e.idacregis = ar.id
-				ORDER BY e.id DESC
+				ORDER BY e.submitat DESC NULLS LAST, e.id DESC
 				LIMIT 1
 			) latest_evidence ON TRUE
-			LEFT JOIN participations target_participation ON target_participation.id = ar.id
+			LEFT JOIN participations target_participation ON target_participation.registration_id = ar.id
 			WHERE COALESCE(ar.status, 0) = 1
 				AND COALESCE(a.status, 0) <> 0
 				AND COALESCE(a.is_draft, FALSE) = FALSE
@@ -190,10 +190,10 @@ func (r *dashboardRepository) GetOverview(
 			SELECT e.status
 			FROM evidence e
 			WHERE e.idacregis = ar.id
-			ORDER BY e.id DESC
+			ORDER BY e.submitat DESC NULLS LAST, e.id DESC
 			LIMIT 1
 		) latest_evidence ON TRUE
-		LEFT JOIN participations target_participation ON target_participation.id = ar.id
+		LEFT JOIN participations target_participation ON target_participation.registration_id = ar.id
 		WHERE COALESCE(ar.status, 0) = 1
 			AND COALESCE(a.status, 0) <> 0
 			AND COALESCE(a.is_draft, FALSE) = FALSE
@@ -231,7 +231,7 @@ func (r *dashboardRepository) GetOverview(
 				SELECT e.status
 				FROM evidence e
 				WHERE e.idacregis = ar.id
-				ORDER BY e.id DESC
+				ORDER BY e.submitat DESC NULLS LAST, e.id DESC
 				LIMIT 1
 			) latest_evidence ON TRUE
 			WHERE ar.idstudent = s.id
@@ -242,7 +242,7 @@ func (r *dashboardRepository) GetOverview(
 					(a.timeend <= NOW() AND latest_evidence.status = 1)
 					OR EXISTS (
 						SELECT 1 FROM participations target_participation
-						WHERE target_participation.id = ar.id
+						WHERE target_participation.registration_id = ar.id
 						  AND target_participation.completion_status = 'completed'
 					)
 				)

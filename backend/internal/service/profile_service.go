@@ -125,7 +125,7 @@ func (s *authService) GetProfile(ctx context.Context, userID int64) (Profile, er
 			SELECT e.status, e.id
 			FROM evidence e
 			WHERE e.idacregis = ar.id
-			ORDER BY e.id DESC
+			ORDER BY e.submitat DESC NULLS LAST, e.id DESC
 			LIMIT 1
 		) e ON TRUE
 		WHERE s.iduser = ?

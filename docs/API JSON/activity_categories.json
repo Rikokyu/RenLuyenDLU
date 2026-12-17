@@ -1,35 +1,35 @@
-﻿{
+{
     "success":  true,
     "message":  "Lấy dữ liệu bảng activity_categories thành công",
     "total":  4,
     "data":  [
                  {
-                     "code":  "academic",
-                     "created_at":  "2026-12-15T08:18:44Z",
                      "id":  1,
+                     "code":  "academic",
                      "name":  "Học thuật",
-                     "status":  "active"
+                     "status":  "active",
+                     "created_at":  "2026-12-15T08:18:44.049904+00:00"
                  },
                  {
-                     "code":  "volunteer",
-                     "created_at":  "2026-12-15T08:18:44Z",
                      "id":  2,
+                     "code":  "volunteer",
                      "name":  "Tình nguyện",
-                     "status":  "active"
+                     "status":  "active",
+                     "created_at":  "2026-12-15T08:18:44.049904+00:00"
                  },
                  {
-                     "code":  "skills",
-                     "created_at":  "2026-12-15T08:18:44Z",
                      "id":  3,
+                     "code":  "skills",
                      "name":  "Kỹ năng",
-                     "status":  "active"
+                     "status":  "active",
+                     "created_at":  "2026-12-15T08:18:44.049904+00:00"
                  },
                  {
-                     "code":  "culture_sports_art",
-                     "created_at":  "2026-12-15T08:18:44Z",
                      "id":  4,
+                     "code":  "culture_sports_art",
                      "name":  "Văn - Thể - Mỹ",
-                     "status":  "active"
+                     "status":  "active",
+                     "created_at":  "2026-12-15T08:18:44.049904+00:00"
                  }
              ]
 }

@@ -1097,12 +1097,13 @@ func syncTargetParticipation(tx *gorm.DB, sessionID, studentID, legacyRegistrati
 		Select("id").Where("student_id=? AND is_current", studentID).
 		Scan(&classHistoryID).Error
 	return tx.Exec(`
-		INSERT INTO participations(id,session_id,student_id,student_class_history_id,registration_status,registered_at)
-		VALUES (?, ?, ?, NULLIF(?,0), ?, ?)
+		INSERT INTO participations(id,registration_id,session_id,student_id,student_class_history_id,registration_status,registered_at)
+		VALUES (?, ?, ?, ?, NULLIF(?,0), ?, ?)
 		ON CONFLICT(session_id,student_id) DO UPDATE SET
+			registration_id=EXCLUDED.registration_id,
 			registration_status=EXCLUDED.registration_status,
 			registered_at=EXCLUDED.registered_at
-	`, legacyRegistrationID, sessionID, studentID, classHistoryID, registrationStatus, registeredAt).Error
+	`, legacyRegistrationID, legacyRegistrationID, sessionID, studentID, classHistoryID, registrationStatus, registeredAt).Error
 }
 
 func canManageAllActivities(db *gorm.DB, userID int64) (bool, error) {

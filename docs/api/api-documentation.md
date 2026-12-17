@@ -2,6 +2,8 @@
 
 Base URL: `/api/v1`
 
+See [Activity integration API](./activity-integration-api.md) for the Portal's paginated activity, registration, participation, evidence, attachment, and student class-history endpoints.
+
 ## Activity images
 
 ### `POST /activities/{id}/image`

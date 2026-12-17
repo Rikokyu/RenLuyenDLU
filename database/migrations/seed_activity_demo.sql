@@ -89,7 +89,7 @@ INSERT INTO activity (
     (13, 'ACT13', 'Đăng ký vận động viên Hội thao sinh viên', '2027-01-15 07:00:00', '2027-01-17 18:00:00', 80, '<p><strong>Mục đích:</strong> Tiếp nhận đăng ký vận động viên tham gia Hội thao sinh viên chào mừng 50 năm.</p><p><strong>Thông tin cần đăng ký:</strong> Họ tên, mã số sinh viên, lớp, thông tin liên hệ và nội dung/môn thi đăng ký theo mẫu đính kèm.</p><p><strong>Quy trình:</strong> Sinh viên gửi thông tin cho Ban cán sự hoặc đầu mối của Khoa; Ban cán sự rà soát, tổng hợp danh sách và nộp theo thời hạn trong thông báo.</p><p><strong>Yêu cầu:</strong> Chọn đúng nội dung thi, cung cấp thông tin chính xác, bảo đảm có thể tham dự lịch thi được phân công và tuân thủ thể thức, quy định an toàn của Hội thao.</p>', 0, 1, 5, FALSE, FALSE, 'Văn – Thể – Mỹ', 'Tự nguyện'),
     (14, 'ACT14', 'Học bổng Vượt khó học tốt – đợt bổ sung', '2027-01-05 08:00:00', '2027-01-12 17:00:00', 100, '<p><strong>Mục đích:</strong> Tiếp nhận hồ sơ bổ sung xét học bổng “Vượt khó học tốt” của Công ty TNHH T.A Development.</p><p><strong>Hồ sơ cần hoàn thiện:</strong> Mẫu đơn có thông tin cá nhân, kết quả và quá trình học tập, hoạt động đã tham gia, thông tin nghề nghiệp của cha mẹ/người thân, lý do xin học bổng nêu rõ hoàn cảnh khó khăn và kế hoạch học tập.</p><p><strong>Yêu cầu:</strong> Dùng đúng biểu mẫu đính kèm, kê khai trung thực, ký tên và gửi giấy tờ xác nhận hoàn cảnh theo thông báo. Hồ sơ thiếu thông tin hoặc nộp sau hạn có thể không được tổng hợp; thời hạn và nơi tiếp nhận thực hiện theo thông báo học bổng.</p>', 0, 1, 6, FALSE, FALSE, 'Học thuật', 'Tự nguyện'),
     (15, 'ACT15', 'Học bổng tài trợ ORION-DLU – nộp hồ sơ', '2027-01-08 08:00:00', '2027-01-18 17:00:00', 80, '<p><strong>Mục đích:</strong> Hướng dẫn hoàn thiện và nộp hồ sơ đề cử học bổng ORION-DLU.</p><p><strong>Hồ sơ:</strong> Đơn xin học bổng đã điền đủ thông tin sinh viên, kết quả học tập, hoạt động đã tham gia, thông tin gia đình, hoàn cảnh xin hỗ trợ và kế hoạch học tập; kèm tài liệu chứng minh theo thông báo.</p><p><strong>Thông tin nhận học bổng:</strong> Biểu mẫu yêu cầu số tài khoản và tên ngân hàng; sử dụng tài khoản Vietcombank, Agribank hoặc BIDV theo ghi chú của bảng đề cử.</p><p><strong>Yêu cầu:</strong> Kiểm tra kỹ thông tin cá nhân, mã số sinh viên, chữ ký, giấy tờ kèm theo và thông tin tài khoản trước khi nộp cho Khoa trong thời hạn quy định.</p>', 0, 1, 7, FALSE, FALSE, 'Học thuật', 'Tự nguyện'),
-    (16, 'ACT16', 'Triển khai bảo hiểm y tế bắt buộc với sinh viên năm học 2026-2027', '2026-12-16 08:00:00', '2026-12-30 17:00:00', 650, '<p><strong>Mục đích:</strong> Thông báo và hướng dẫn sinh viên tham gia bảo hiểm y tế bắt buộc đối với sinh viên toàn trường năm học 2026-2027.</p><p><strong>Đối tượng:</strong> Sinh viên đại học các khóa thuộc phạm vi Trường Đại học Đà Lạt.</p><p><strong>Hình thức:</strong> Ban cán sự cập nhật danh sách, sinh viên kiểm tra và nộp chứng từ theo hướng dẫn của Khoa Công nghệ Thông tin.</p><p><strong>Yêu cầu:</strong> Hoàn thành thông tin, kiểm tra trạng thái tham gia BHYT và nộp chứng từ đúng thời hạn được thông báo.</p>', 0, 1, 2, FALSE, FALSE, 'Công tác sinh viên', 'Tự nguyện'),
+    (16, 'ACT16', 'Triển khai bảo hiểm y tế bắt buộc với sinh viên năm học 2026-2027', '2026-12-16 08:00:00', '2026-12-30 17:00:00', 650, '<p><strong>Mục đích:</strong> Thông báo và hướng dẫn sinh viên tham gia bảo hiểm y tế bắt buộc đối với sinh viên toàn trường năm học 2026-2027.</p><p><strong>Đối tượng:</strong> Sinh viên đại học các khóa thuộc phạm vi Trường Đại học Đà Lạt.</p><p><strong>Hình thức:</strong> Ban cán sự cập nhật danh sách, sinh viên kiểm tra và nộp chứng từ theo hướng dẫn của Khoa Công nghệ Thông tin.</p><p><strong>Yêu cầu:</strong> Hoàn thành thông tin, kiểm tra trạng thái tham gia BHYT và nộp chứng từ đúng thời hạn được thông báo.</p>', 0, 1, 2, FALSE, FALSE, 'Công tác sinh viên', 'Bắt buộc'),
     (17, 'ACT17', 'Hội thảo kỹ năng làm việc nhóm và giao tiếp nghề nghiệp', '2026-12-15 08:00:00', '2026-12-20 17:00:00', 180, '<p>Đào tạo kỹ năng làm việc nhóm, giao tiếp và xử lý tình huống nghề nghiệp.</p>', 0, 1, 4, FALSE, FALSE, 'Kỹ năng', 'Tự nguyện'),
     (18, 'ACT18', 'Chương trình tuyên truyền an toàn mạng dành cho sinh viên', '2026-12-16 08:00:00', '2026-12-22 17:00:00', 220, '<p>Trang bị kiến thức nhận diện lừa đảo trực tuyến, bảo mật tài khoản và an toàn dữ liệu.</p>', 0, 1, 5, FALSE, FALSE, 'Học thuật', 'Tự nguyện')
 ON CONFLICT (id) DO UPDATE SET
@@ -107,10 +107,32 @@ ON CONFLICT (id) DO UPDATE SET
     activity_category = EXCLUDED.activity_category,
     participation_type = EXCLUDED.participation_type;
 
+UPDATE activity a
+SET school_year_id = sy.id,
+    updated_at = CURRENT_TIMESTAMP
+FROM school_year sy
+WHERE a.activity_code IN (
+    'ACT01','ACT02','ACT03','ACT04','ACT05','ACT06',
+    'ACT07','ACT08','ACT09','ACT10','ACT11','ACT12',
+    'ACT13','ACT14','ACT15','ACT16','ACT17','ACT18'
+)
+  AND sy.year = '2026-2027'
+  AND sy.semester = CASE WHEN a.timebegin < TIMESTAMP '2026-12-15 00:00:00' THEN 1 ELSE 2 END;
+
 DELETE FROM activity_period p
 USING activity a
 WHERE p.activity_id = a.id
     AND a.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18');
+
+SELECT setval(
+    pg_get_serial_sequence('activity_period','id'),
+    GREATEST(
+        COALESCE((SELECT MAX(id) FROM activity_period),0),
+        COALESCE((SELECT MAX(id) FROM activity_sessions),0),
+        1
+    ),
+    true
+);
 
 INSERT INTO activity_period (
     activity_id, name, registration_begin, registration_end, time_begin, time_end, capacity, location
@@ -213,6 +235,28 @@ BEGIN
     IF roster_count < 73 OR roster_class_count <> 10 OR min_class_roster < 8 THEN
         RAISE NOTICE 'Không tạo đủ lượt mẫu: cần roster ITK có ít nhất 8 sinh viên mỗi lớp (để đạt 73 lượt cho hoạt động đông nhất); hãy nhập roster rồi chạy lại seed_activity_demo.sql.';
     ELSE
+        DELETE FROM participations p
+        WHERE p.registration_id IN (
+            SELECT ar.id
+            FROM activity_registration ar
+            JOIN activity legacy ON legacy.id = ar.idactivity
+            WHERE legacy.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18')
+        )
+        OR p.session_id IN (
+            SELECT session.id
+            FROM activity_sessions session
+            JOIN activities target ON target.id = session.activity_id
+            JOIN activity legacy ON legacy.id = target.id
+            WHERE legacy.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18')
+        );
+
+        DELETE FROM evidence_review er
+        USING evidence e, activity_registration ar, activity a
+        WHERE er.evidence_id = e.id
+            AND e.idacregis = ar.id
+            AND ar.idactivity = a.id
+            AND a.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18');
+
         DELETE FROM evidence e
         USING activity_registration ar, activity a
         WHERE e.idacregis = ar.id
@@ -223,6 +267,48 @@ BEGIN
         USING activity a
         WHERE ar.idactivity = a.id
             AND a.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18');
+
+        DELETE FROM activity_sessions session
+        USING activities target, activity legacy
+        WHERE session.activity_id = target.id
+            AND target.id = legacy.id
+            AND legacy.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18');
+
+        INSERT INTO activity_sessions(
+            id,activity_id,session_name,academic_year,semester,capacity,location,
+            registration_start_at,registration_end_at,start_at,end_at,evidence_deadline_at,
+            requires_evidence,status
+        )
+        SELECT ap.id,target.id,ap.name,COALESCE(sy.year,''),COALESCE(sy.semester,1),
+               ap.capacity,ap.location,ap.registration_begin,ap.registration_end,
+               ap.time_begin,ap.time_end,ap.time_end,TRUE,
+               CASE WHEN legacy.is_draft THEN 'draft' ELSE 'published' END
+        FROM activity_period ap
+        JOIN activities target ON target.id=ap.activity_id
+        JOIN activity legacy ON legacy.id=target.id
+        LEFT JOIN school_year sy ON sy.id=legacy.school_year_id
+        WHERE legacy.activity_code IN ('ACT01', 'ACT02', 'ACT03', 'ACT04', 'ACT05', 'ACT06', 'ACT07', 'ACT08', 'ACT09', 'ACT10', 'ACT11', 'ACT12', 'ACT13', 'ACT14', 'ACT15', 'ACT16', 'ACT17', 'ACT18')
+        ON CONFLICT(id) DO UPDATE SET
+            activity_id=EXCLUDED.activity_id,
+            session_name=EXCLUDED.session_name,
+            academic_year=EXCLUDED.academic_year,
+            semester=EXCLUDED.semester,
+            capacity=EXCLUDED.capacity,
+            location=EXCLUDED.location,
+            registration_start_at=EXCLUDED.registration_start_at,
+            registration_end_at=EXCLUDED.registration_end_at,
+            start_at=EXCLUDED.start_at,
+            end_at=EXCLUDED.end_at,
+            evidence_deadline_at=EXCLUDED.evidence_deadline_at,
+            requires_evidence=EXCLUDED.requires_evidence,
+            status=EXCLUDED.status,
+            updated_at=LOCALTIMESTAMP;
+
+        PERFORM setval(
+            pg_get_serial_sequence('activity_sessions','id'),
+            GREATEST(COALESCE((SELECT MAX(id) FROM activity_sessions),0),1),
+            TRUE
+        );
 
         WITH targets(activity_code, participant_count) AS (
             VALUES
@@ -312,6 +398,8 @@ BEGIN
                 activity.timebegin,
                 activity.timeend,
                 student.student_code,
+                (SELECT COUNT(*) FROM activity_registration all_registrations
+                 WHERE all_registrations.idactivity=activity.id) AS total_registrations,
                 ROW_NUMBER() OVER (
                     PARTITION BY activity.id
                     ORDER BY activity_registration.id
@@ -329,7 +417,13 @@ BEGIN
                 OR (
                     timebegin <= LOCALTIMESTAMP
                     AND timeend > LOCALTIMESTAMP
-                    AND participant_number % 5 = 0
+                    AND (
+                        participant_number % 5 = 0
+                        OR (
+                            activity_code = 'ACT17'
+                            AND participant_number <= ROUND(total_registrations * 0.35)
+                        )
+                    )
                 )
         ),
         numbered_proofs AS (
@@ -352,6 +446,10 @@ BEGIN
             END,
             CASE
                 WHEN timeend < LOCALTIMESTAMP AND participant_number % 5 <> 0 THEN 1
+                WHEN activity_code = 'ACT17'
+                    AND timebegin <= LOCALTIMESTAMP
+                    AND timeend > LOCALTIMESTAMP
+                    AND participant_number <= ROUND(total_registrations * 0.35) THEN 1
                 ELSE 0
             END,
             registration_id
@@ -425,23 +523,49 @@ SELECT registration_id,registeredat,
 FROM numbered
 ON CONFLICT(id) DO NOTHING;
 
-INSERT INTO participations(id,session_id,student_id,student_class_history_id,registration_status,
-                          attendance_status,completion_status,registered_at)
-SELECT ar.id,ar.period_id,ar.idstudent,sc.id,
+INSERT INTO participations(id,registration_id,session_id,student_id,student_class_history_id,registration_status,
+                          attendance_status,completion_status,registered_at,checked_in_at,completed_at)
+SELECT ar.id,ar.id,ar.period_id,ar.idstudent,sc.id,
        CASE WHEN ar.status=1 THEN 'approved' WHEN ar.status=2 THEN 'pending'
             WHEN ar.status=3 THEN 'rejected' ELSE 'cancelled' END,
-       CASE WHEN a.timeend<LOCALTIMESTAMP AND ar.status=1 THEN 'present' ELSE 'not_checked' END,
-       CASE WHEN a.timeend<LOCALTIMESTAMP AND ar.status=1 THEN 'completed' ELSE 'not_completed' END,
-       ar.registeredat
+       CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1 THEN 'present' ELSE 'not_checked' END,
+       CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1 THEN 'completed' ELSE 'not_completed' END,
+       ar.registeredat,
+       CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1
+            THEN ap.time_begin + (ap.time_end - ap.time_begin) / 2 END,
+       CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1 THEN ap.time_end END
 FROM activity_registration ar
 JOIN activity a ON a.id=ar.idactivity
+JOIN activity_period ap ON ap.id=ar.period_id
 LEFT JOIN student_classes sc ON sc.student_id=ar.idstudent AND sc.is_current
 WHERE ar.period_id IS NOT NULL
 ON CONFLICT(session_id,student_id) DO UPDATE SET
+       registration_id=EXCLUDED.registration_id,
        registration_status=EXCLUDED.registration_status,
-       attendance_status=EXCLUDED.attendance_status,
-       completion_status=EXCLUDED.completion_status,
-       registered_at=EXCLUDED.registered_at;
+       attendance_status=CASE
+           WHEN EXCLUDED.attendance_status='present' OR participations.attendance_status='present' THEN 'present'
+           ELSE EXCLUDED.attendance_status END,
+       completion_status=CASE
+           WHEN EXCLUDED.completion_status='completed' OR participations.completion_status='completed' THEN 'completed'
+           ELSE EXCLUDED.completion_status END,
+       registered_at=EXCLUDED.registered_at,
+       checked_in_at=CASE
+           WHEN EXCLUDED.attendance_status='present' OR participations.attendance_status='present'
+           THEN COALESCE(participations.checked_in_at, EXCLUDED.checked_in_at,
+               (SELECT ap.time_begin + (ap.time_end - ap.time_begin) / 2
+                FROM activity_period ap WHERE ap.id=EXCLUDED.session_id))
+           ELSE NULL END,
+       completed_at=CASE
+           WHEN EXCLUDED.completion_status='completed' OR participations.completion_status='completed'
+           THEN COALESCE(participations.completed_at, EXCLUDED.completed_at,
+               (SELECT ap.time_end FROM activity_period ap WHERE ap.id=EXCLUDED.session_id))
+           ELSE NULL END;
+
+SELECT setval(
+    pg_get_serial_sequence('participations','id'),
+    GREATEST(COALESCE((SELECT MAX(id) FROM participations),0),1),
+    true
+);
 
 -- Demo evidence for ended activities. 72% submit at least one;
 -- 42% of submitted rows get a second or third submission.
@@ -485,21 +609,165 @@ ON CONFLICT(id) DO NOTHING;
 SELECT setval('evidence_id_seq',GREATEST((SELECT COALESCE(MAX(id),0) FROM evidence),1),true)
 WHERE EXISTS(SELECT 1 FROM information_schema.sequences WHERE sequence_name='evidence_id_seq');
 
+WITH act17_candidates AS (
+    SELECT ar.id AS registration_id,
+           ar.idstudent,
+           s.student_code,
+           ROW_NUMBER() OVER (ORDER BY ar.id) AS approved_number,
+           (SELECT COUNT(*) FROM activity_registration all_registrations
+            WHERE all_registrations.idactivity=ar.idactivity) AS total_registrations
+    FROM activity_registration ar
+    JOIN activity a ON a.id=ar.idactivity
+    JOIN student s ON s.id=ar.idstudent
+    WHERE a.activity_code='ACT17'
+      AND ar.status=1
+),
+selected AS (
+    SELECT *
+    FROM act17_candidates
+    WHERE approved_number <= ROUND(total_registrations * 0.35)
+),
+numbered AS (
+    SELECT (SELECT COALESCE(MAX(id),0) FROM evidence)
+               + ROW_NUMBER() OVER (ORDER BY registration_id) AS evidence_id,
+           registration_id,student_code
+    FROM selected
+)
+INSERT INTO evidence(id,data,submitat,status,idacregis,rejection_reason)
+SELECT evidence_id,
+       'demo-evidence-ACT17-'||student_code||'-completion',
+       LOCALTIMESTAMP,
+       1,
+       registration_id,
+       ''
+FROM numbered;
+
+SELECT setval('evidence_id_seq',GREATEST((SELECT COALESCE(MAX(id),0) FROM evidence),1),true)
+WHERE EXISTS(SELECT 1 FROM information_schema.sequences WHERE sequence_name='evidence_id_seq');
+
 INSERT INTO evidences(id,participation_id,submitted_by,storage_key,file_name,mime_type,file_size,sha256,
                       status,rejection_reason,submitted_at,updated_at)
-SELECT e.id,p.id,s.iduser,NULL,e.data,NULL,NULL,NULL,'pending',COALESCE(e.rejection_reason,''),
+SELECT e.id,p.id,s.iduser,NULL,e.data,NULL,NULL,NULL,
+       CASE WHEN e.status=1 THEN 'approved'
+            WHEN e.status=2 THEN 'rejected'
+            WHEN e.status=3 THEN 'revision_required'
+            ELSE 'pending' END,
+       COALESCE(e.rejection_reason,''),
        e.submitat,LOCALTIMESTAMP
 FROM evidence e
 JOIN activity_registration ar ON ar.id=e.idacregis
 JOIN student s ON s.id=ar.idstudent
-JOIN participations p ON p.id=ar.id
-WHERE e.data LIKE 'demo-evidence-%'
+JOIN participations p ON p.registration_id=ar.id
+WHERE e.data LIKE 'demo-evidence-%' OR e.data LIKE 'Minh chứng demo %'
 ON CONFLICT(id) DO UPDATE SET
        participation_id=EXCLUDED.participation_id,
        submitted_by=EXCLUDED.submitted_by,
-       status='pending',
-       rejection_reason='',
+       status=EXCLUDED.status,
+       rejection_reason=EXCLUDED.rejection_reason,
        submitted_at=EXCLUDED.submitted_at,
        updated_at=LOCALTIMESTAMP;
+
+UPDATE activity_sessions session
+SET requires_evidence=TRUE,
+    updated_at=LOCALTIMESTAMP
+FROM activities target,activity legacy
+WHERE session.activity_id=target.id
+  AND target.id=legacy.id
+  AND legacy.activity_code IN ('ACT01','ACT02','ACT03','ACT04','ACT05','ACT06','ACT07','ACT08','ACT09','ACT10','ACT11','ACT12','ACT13','ACT14','ACT15','ACT16','ACT17','ACT18')
+  AND session.requires_evidence IS DISTINCT FROM TRUE;
+
+UPDATE participations p
+SET checked_in_at=session.start_at + (session.end_at-session.start_at)/2,
+    updated_at=LOCALTIMESTAMP
+FROM activity_sessions session,activities target,activity legacy
+WHERE p.session_id=session.id
+  AND session.activity_id=target.id
+  AND target.id=legacy.id
+  AND legacy.activity_code IN ('ACT01','ACT02','ACT03','ACT04','ACT05','ACT06','ACT07','ACT08','ACT09','ACT10','ACT11','ACT12','ACT13','ACT14','ACT15','ACT16','ACT17','ACT18')
+  AND p.attendance_status='present'
+  AND p.checked_in_at IS NULL;
+
+WITH act17_candidates AS (
+    SELECT ar.id AS registration_id,
+           ROW_NUMBER() OVER (ORDER BY ar.id) AS approved_number,
+           (SELECT COUNT(*) FROM activity_registration all_registrations
+            WHERE all_registrations.idactivity=ar.idactivity) AS total_registrations
+    FROM activity_registration ar
+    JOIN activity a ON a.id=ar.idactivity
+    WHERE a.activity_code='ACT17'
+      AND ar.status=1
+),
+selected AS (
+    SELECT registration_id
+    FROM act17_candidates
+    WHERE approved_number <= ROUND(total_registrations * 0.35)
+)
+UPDATE participations p
+SET attendance_status='present',
+    completion_status='completed',
+    checked_in_at=ap.time_begin
+        + (LEAST(ap.time_end,LOCALTIMESTAMP::TIMESTAMPTZ)-ap.time_begin)/2,
+    completed_at=GREATEST(e.submitat,ap.time_begin
+        + (LEAST(ap.time_end,LOCALTIMESTAMP::TIMESTAMPTZ)-ap.time_begin)/2),
+    updated_at=LOCALTIMESTAMP
+FROM selected selected_registration
+JOIN activity_registration ar ON ar.id=selected_registration.registration_id
+JOIN activity a ON a.id=ar.idactivity
+JOIN activity_period ap ON ap.id=ar.period_id
+JOIN evidence e ON e.idacregis=ar.id
+WHERE p.registration_id=ar.id
+  AND a.activity_code='ACT17'
+  AND e.status=1
+  AND e.data LIKE 'demo-evidence-ACT17-%';
+
+WITH latest_evidence AS (
+    SELECT DISTINCT ON (ev.participation_id)
+           ev.participation_id,ev.status
+    FROM evidences ev
+    ORDER BY ev.participation_id,ev.submitted_at DESC NULLS LAST,ev.id DESC
+),
+demo_participations AS (
+    SELECT p.id,p.attendance_status,p.checked_in_at,ev.status AS latest_evidence_status
+    FROM participations p
+    JOIN activity_sessions session ON session.id=p.session_id
+    JOIN activities target ON target.id=session.activity_id
+    JOIN activity legacy ON legacy.id=target.id
+    LEFT JOIN latest_evidence ev ON ev.participation_id=p.id
+    WHERE legacy.activity_code IN ('ACT01','ACT02','ACT03','ACT04','ACT05','ACT06','ACT07','ACT08','ACT09','ACT10','ACT11','ACT12','ACT13','ACT14','ACT15','ACT16','ACT17','ACT18')
+)
+UPDATE participations p
+SET completion_status='not_completed',
+    completed_at=NULL,
+    completed_by=NULL,
+    updated_at=LOCALTIMESTAMP
+FROM demo_participations demo
+WHERE p.id=demo.id
+  AND p.completion_status='completed'
+  AND (demo.attendance_status<>'present' OR demo.checked_in_at IS NULL OR demo.latest_evidence_status IS DISTINCT FROM 'approved');
+
+WITH latest_evidence AS (
+    SELECT DISTINCT ON (ev.participation_id)
+           ev.participation_id,ev.status,ev.submitted_at
+    FROM evidences ev
+    ORDER BY ev.participation_id,ev.submitted_at DESC NULLS LAST,ev.id DESC
+),
+demo_participations AS (
+    SELECT p.id,p.attendance_status,p.checked_in_at,ev.submitted_at,session.end_at
+    FROM participations p
+    JOIN activity_sessions session ON session.id=p.session_id
+    JOIN activities target ON target.id=session.activity_id
+    JOIN activity legacy ON legacy.id=target.id
+    JOIN latest_evidence ev ON ev.participation_id=p.id AND ev.status='approved'
+    WHERE legacy.activity_code IN ('ACT01','ACT02','ACT03','ACT04','ACT05','ACT06','ACT07','ACT08','ACT09','ACT10','ACT11','ACT12','ACT13','ACT14','ACT15','ACT16','ACT17','ACT18')
+)
+UPDATE participations p
+SET completed_at=GREATEST(COALESCE(demo.submitted_at,demo.end_at),demo.checked_in_at),
+    updated_at=LOCALTIMESTAMP
+FROM demo_participations demo
+WHERE p.id=demo.id
+  AND p.completion_status='completed'
+  AND demo.attendance_status='present'
+  AND demo.checked_in_at IS NOT NULL
+  AND p.completed_at IS NULL;
 
 COMMIT;
