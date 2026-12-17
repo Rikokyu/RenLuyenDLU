@@ -54,7 +54,11 @@ func (h *activityIntegrationHandler) Activities(c *gin.Context) {
 		 (a.school_year_id IS NOT NULL AND sy.year IS NOT NULL AND sy.semester BETWEEN 1 AND 3) AS academic_period_valid,
 		 a.timebegin AS start_time,
 		 a.timeend AS end_time,
-		 a.status AS activity_status,
+		 CASE
+		      WHEN a.status = 0 THEN 'cancelled'
+		      WHEN a.status = 1 THEN 'active'
+		      ELSE 'unknown' END AS activity_status,
+		 a.status AS activity_status_code,
 		 a.is_draft,
 		 a.updated_at`,
 		`a.id`, `a.updated_at`, `sy.year`, `sy.semester`,
@@ -134,6 +138,7 @@ func (h *activityIntegrationHandler) Participations(c *gin.Context) {
 		 p.student_class_history_id,
 		 sc.class_id,
 		 cl.class_code,
+		 p.is_assigned,
 		 p.registration_status,
 		 p.attendance_status,
 		 p.completion_status,

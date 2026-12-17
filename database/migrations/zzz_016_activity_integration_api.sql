@@ -8,6 +8,51 @@ ALTER TABLE activity_attachment ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ 
 ALTER TABLE activity_attachments ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE participations ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP;
 ALTER TABLE participations ADD COLUMN IF NOT EXISTS registration_id BIGINT REFERENCES activity_registration(id);
+ALTER TABLE participations ADD COLUMN IF NOT EXISTS is_assigned BOOLEAN NOT NULL DEFAULT FALSE;
+ALTER TABLE participations ALTER COLUMN registration_status DROP NOT NULL;
+UPDATE participations
+SET attendance_status = 'present'
+WHERE attendance_status = 'late';
+
+DO $$
+DECLARE constraint_row RECORD;
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conrelid = 'participations'::regclass
+          AND contype = 'c'
+          AND pg_get_constraintdef(oid) ILIKE '%attendance_status%'
+          AND (
+            pg_get_constraintdef(oid) NOT ILIKE '%excused%'
+            OR pg_get_constraintdef(oid) ILIKE '%late%'
+          )
+    ) THEN
+        FOR constraint_row IN
+            SELECT conname
+            FROM pg_constraint
+            WHERE conrelid = 'participations'::regclass
+              AND contype = 'c'
+              AND pg_get_constraintdef(oid) ILIKE '%attendance_status%'
+        LOOP
+            EXECUTE format('ALTER TABLE participations DROP CONSTRAINT %I', constraint_row.conname);
+        END LOOP;
+    END IF;
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conrelid = 'participations'::regclass
+          AND contype = 'c'
+          AND pg_get_constraintdef(oid) ILIKE '%attendance_status%'
+          AND pg_get_constraintdef(oid) ILIKE '%excused%'
+          AND pg_get_constraintdef(oid) NOT ILIKE '%late%'
+    ) THEN
+        ALTER TABLE participations
+            ADD CONSTRAINT participations_attendance_status_check
+            CHECK (attendance_status IN ('not_checked','present','absent','excused'));
+    END IF;
+END;
+$$;
 CREATE UNIQUE INDEX IF NOT EXISTS student_student_code_integration_uq ON student(student_code);
 
 UPDATE participations p
@@ -21,6 +66,40 @@ WHERE p.registration_id IS NULL
 CREATE UNIQUE INDEX IF NOT EXISTS participations_registration_id_integration_uq
     ON participations(registration_id)
     WHERE registration_id IS NOT NULL;
+
+UPDATE participations p
+SET is_assigned = TRUE
+FROM activity_sessions session
+JOIN activities target ON target.id = session.activity_id
+JOIN activity legacy ON legacy.id = target.id
+WHERE p.session_id = session.id
+  AND legacy.participation_type = 'Bắt buộc'
+  AND p.is_assigned IS DISTINCT FROM TRUE;
+
+UPDATE activities target
+SET status = CASE
+        WHEN legacy.status = 0 THEN 'cancelled'
+        WHEN legacy.is_draft THEN 'draft'
+        ELSE 'published'
+    END,
+    updated_at = CURRENT_TIMESTAMP
+FROM activity legacy
+WHERE target.id = legacy.id;
+
+UPDATE activity_sessions session
+SET status = CASE
+        WHEN legacy.status = 0 THEN 'cancelled'
+        WHEN legacy.is_draft THEN 'draft'
+        ELSE 'published'
+    END,
+    updated_at = CURRENT_TIMESTAMP
+FROM activity legacy
+WHERE session.activity_id = legacy.id
+  AND session.status IS DISTINCT FROM CASE
+        WHEN legacy.status = 0 THEN 'cancelled'
+        WHEN legacy.is_draft THEN 'draft'
+        ELSE 'published'
+    END;
 
 DO $$
 BEGIN
@@ -41,21 +120,6 @@ BEGIN
           )
     ) THEN
         RAISE EXCEPTION 'Every ACT01-ACT18 registration must have a matching participation link';
-    END IF;
-    IF EXISTS (
-        SELECT 1
-        FROM participations p
-        JOIN activity_sessions session ON session.id = p.session_id
-        JOIN activities target ON target.id = session.activity_id
-        JOIN activity legacy ON legacy.id = target.id
-        WHERE legacy.activity_code IN (
-            'ACT01','ACT02','ACT03','ACT04','ACT05','ACT06',
-            'ACT07','ACT08','ACT09','ACT10','ACT11','ACT12',
-            'ACT13','ACT14','ACT15','ACT16','ACT17','ACT18'
-        )
-          AND p.registration_id IS NULL
-    ) THEN
-        RAISE EXCEPTION 'Every ACT01-ACT18 participation must have a registration_id';
     END IF;
 END;
 $$;
@@ -141,7 +205,10 @@ SET school_year_id = (
     SELECT sy.id
     FROM school_year sy
     WHERE sy.year = '2026-2027'
-      AND sy.semester = CASE WHEN a.timebegin < TIMESTAMP '2026-12-15 00:00:00' THEN 1 ELSE 2 END
+      AND sy.semester = CASE
+          WHEN a.timebegin::date <= DATE '2026-12-29' THEN 1
+          WHEN a.timebegin::date >= DATE '2027-01-01' THEN 2
+          ELSE NULL END
     ORDER BY sy.id
     LIMIT 1
 ),
@@ -155,7 +222,10 @@ WHERE a.activity_code IN (
       SELECT 1
       FROM school_year sy
       WHERE sy.year = '2026-2027'
-        AND sy.semester = CASE WHEN a.timebegin < TIMESTAMP '2026-12-15 00:00:00' THEN 1 ELSE 2 END
+        AND sy.semester = CASE
+            WHEN a.timebegin::date <= DATE '2026-12-29' THEN 1
+            WHEN a.timebegin::date >= DATE '2027-01-01' THEN 2
+            ELSE NULL END
   );
 
 DO $$
@@ -172,8 +242,13 @@ BEGIN
           AND (
             sy.year IS DISTINCT FROM '2026-2027'
             OR sy.semester IS DISTINCT FROM CASE
-                WHEN a.timebegin < TIMESTAMP '2026-12-15 00:00:00' THEN 1
-                ELSE 2 END
+                WHEN a.timebegin::date <= DATE '2026-12-29' THEN 1
+                WHEN a.timebegin::date >= DATE '2027-01-01' THEN 2
+                ELSE sy.semester END
+            OR (
+                a.timebegin::date BETWEEN DATE '2026-12-30' AND DATE '2026-12-31'
+                AND (sy.semester IS NULL OR sy.semester NOT IN (1, 2))
+            )
           )
     ) THEN
         RAISE EXCEPTION 'ACT01-ACT18 require matching 2026-2027 school_year rows for the configured semester mapping';

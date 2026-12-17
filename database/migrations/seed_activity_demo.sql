@@ -107,6 +107,21 @@ ON CONFLICT (id) DO UPDATE SET
     activity_category = EXCLUDED.activity_category,
     participation_type = EXCLUDED.participation_type;
 
+UPDATE activity
+SET status = 0,
+    updated_at = CURRENT_TIMESTAMP
+WHERE activity_code = 'ACT15';
+
+UPDATE activities target
+SET status = CASE
+        WHEN legacy.status = 0 THEN 'cancelled'
+        WHEN legacy.is_draft THEN 'draft'
+        ELSE 'published'
+    END,
+    updated_at = LOCALTIMESTAMP
+FROM activity legacy
+WHERE target.id = legacy.id;
+
 UPDATE activity a
 SET school_year_id = sy.id,
     updated_at = CURRENT_TIMESTAMP
@@ -117,7 +132,10 @@ WHERE a.activity_code IN (
     'ACT13','ACT14','ACT15','ACT16','ACT17','ACT18'
 )
   AND sy.year = '2026-2027'
-  AND sy.semester = CASE WHEN a.timebegin < TIMESTAMP '2026-12-15 00:00:00' THEN 1 ELSE 2 END;
+  AND sy.semester = CASE
+      WHEN a.timebegin::date <= DATE '2026-12-29' THEN 1
+      WHEN a.timebegin::date >= DATE '2027-01-01' THEN 2
+      ELSE NULL END;
 
 DELETE FROM activity_period p
 USING activity a
@@ -282,7 +300,8 @@ BEGIN
         SELECT ap.id,target.id,ap.name,COALESCE(sy.year,''),COALESCE(sy.semester,1),
                ap.capacity,ap.location,ap.registration_begin,ap.registration_end,
                ap.time_begin,ap.time_end,ap.time_end,TRUE,
-               CASE WHEN legacy.is_draft THEN 'draft' ELSE 'published' END
+               CASE WHEN legacy.status=0 THEN 'cancelled'
+                    WHEN legacy.is_draft THEN 'draft' ELSE 'published' END
         FROM activity_period ap
         JOIN activities target ON target.id=ap.activity_id
         JOIN activity legacy ON legacy.id=target.id
@@ -390,6 +409,26 @@ BEGIN
             period_id
         FROM numbered_participants;
 
+        UPDATE activity_registration ar
+        SET status = 0
+        FROM activity a
+        WHERE ar.idactivity = a.id
+          AND a.activity_code = 'ACT15';
+
+        WITH first_act02_registration AS (
+            SELECT ar.id
+            FROM activity_registration ar
+            JOIN activity a ON a.id = ar.idactivity
+            WHERE a.activity_code = 'ACT02'
+              AND ar.status = 1
+            ORDER BY ar.id
+            LIMIT 1
+        )
+        UPDATE activity_registration ar
+        SET status = 0
+        FROM first_act02_registration selected
+        WHERE ar.id = selected.id;
+
         WITH ranked_registrations AS (
             SELECT
                 activity_registration.id AS registration_id,
@@ -413,18 +452,30 @@ BEGIN
         proof_candidates AS (
             SELECT *
             FROM ranked_registrations
-            WHERE timeend < LOCALTIMESTAMP
-                OR (
-                    timebegin <= LOCALTIMESTAMP
-                    AND timeend > LOCALTIMESTAMP
-                    AND (
-                        participant_number % 5 = 0
-                        OR (
-                            activity_code = 'ACT17'
-                            AND participant_number <= ROUND(total_registrations * 0.35)
+            WHERE (
+                    timeend < LOCALTIMESTAMP
+                    OR (
+                        timebegin <= LOCALTIMESTAMP
+                        AND timeend > LOCALTIMESTAMP
+                        AND (
+                            participant_number % 5 = 0
+                            OR (
+                                activity_code = 'ACT17'
+                                AND participant_number <= ROUND(total_registrations * 0.35)
+                            )
                         )
                     )
                 )
+              AND NOT (
+                  activity_code = 'ACT02'
+                  AND (
+                      ((('x'||substr(md5(student_code),1,8))::bit(32)::bigint & 2147483647) % 10) = 0
+                      OR (
+                          ((('x'||substr(md5(student_code),1,8))::bit(32)::bigint & 2147483647) % 10) <> 0
+                          AND ((('x'||substr(md5(student_code),1,8))::bit(32)::bigint & 2147483647) % 13) = 0
+                      )
+                  )
+              )
         ),
         numbered_proofs AS (
             SELECT
@@ -523,14 +574,22 @@ SELECT registration_id,registeredat,
 FROM numbered
 ON CONFLICT(id) DO NOTHING;
 
-INSERT INTO participations(id,registration_id,session_id,student_id,student_class_history_id,registration_status,
-                          attendance_status,completion_status,registered_at,checked_in_at,completed_at)
+UPDATE activity_registration ar
+SET status=0
+FROM activity a
+WHERE ar.idactivity=a.id
+  AND a.activity_code='ACT15';
+
+INSERT INTO participations(id,registration_id,session_id,student_id,student_class_history_id,is_assigned,registration_status,
+                          attendance_status,completion_status,registered_at,cancelled_at,checked_in_at,completed_at)
 SELECT ar.id,ar.id,ar.period_id,ar.idstudent,sc.id,
+       a.participation_type='Bắt buộc',
        CASE WHEN ar.status=1 THEN 'approved' WHEN ar.status=2 THEN 'pending'
             WHEN ar.status=3 THEN 'rejected' ELSE 'cancelled' END,
        CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1 THEN 'present' ELSE 'not_checked' END,
        CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1 THEN 'completed' ELSE 'not_completed' END,
        ar.registeredat,
+       CASE WHEN ar.status=0 THEN LOCALTIMESTAMP END,
        CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1
             THEN ap.time_begin + (ap.time_end - ap.time_begin) / 2 END,
        CASE WHEN ap.time_end<LOCALTIMESTAMP AND ar.status=1 THEN ap.time_end END
@@ -542,10 +601,14 @@ WHERE ar.period_id IS NOT NULL
 ON CONFLICT(session_id,student_id) DO UPDATE SET
        registration_id=EXCLUDED.registration_id,
        registration_status=EXCLUDED.registration_status,
+       is_assigned=EXCLUDED.is_assigned,
+       cancelled_at=EXCLUDED.cancelled_at,
        attendance_status=CASE
+           WHEN EXCLUDED.registration_status='cancelled' THEN 'not_checked'
            WHEN EXCLUDED.attendance_status='present' OR participations.attendance_status='present' THEN 'present'
            ELSE EXCLUDED.attendance_status END,
        completion_status=CASE
+           WHEN EXCLUDED.registration_status='cancelled' THEN 'not_completed'
            WHEN EXCLUDED.completion_status='completed' OR participations.completion_status='completed' THEN 'completed'
            ELSE EXCLUDED.completion_status END,
        registered_at=EXCLUDED.registered_at,
@@ -556,10 +619,66 @@ ON CONFLICT(session_id,student_id) DO UPDATE SET
                 FROM activity_period ap WHERE ap.id=EXCLUDED.session_id))
            ELSE NULL END,
        completed_at=CASE
+           WHEN EXCLUDED.registration_status='cancelled' THEN NULL
            WHEN EXCLUDED.completion_status='completed' OR participations.completion_status='completed'
            THEN COALESCE(participations.completed_at, EXCLUDED.completed_at,
                (SELECT ap.time_end FROM activity_period ap WHERE ap.id=EXCLUDED.session_id))
            ELSE NULL END;
+
+INSERT INTO participations(
+    session_id,student_id,student_class_history_id,is_assigned,registration_status,attendance_status,completion_status
+)
+SELECT session.id,student.id,student_classes.id,TRUE,NULL,'not_checked','not_completed'
+FROM activity_sessions session
+JOIN activities target ON target.id=session.activity_id
+JOIN activity legacy ON legacy.id=target.id
+JOIN student ON TRUE
+JOIN "User" ON "User".id=student.iduser AND COALESCE("User".status,1)<>0
+LEFT JOIN student_classes ON student_classes.student_id=student.id AND student_classes.is_current
+WHERE legacy.activity_code='ACT16'
+  AND legacy.participation_type='Bắt buộc'
+  AND NOT EXISTS (
+      SELECT 1 FROM participations existing
+      WHERE existing.session_id=session.id AND existing.student_id=student.id
+  );
+
+WITH assigned_students AS (
+    SELECT student.id AS student_id,period.id AS session_id
+    FROM student
+    JOIN "User" ON "User".id=student.iduser AND COALESCE("User".status,1)<>0
+    CROSS JOIN activity_period period
+    JOIN activities target ON target.id=period.activity_id
+    JOIN activity legacy ON legacy.id=target.id
+    WHERE legacy.activity_code='ACT04'
+      AND NOT EXISTS (
+          SELECT 1 FROM participations existing
+          WHERE existing.session_id=period.id AND existing.student_id=student.id
+      )
+    ORDER BY md5(student.student_code||':ACT04-assigned-only')
+    LIMIT 5
+)
+INSERT INTO participations(
+    session_id,student_id,student_class_history_id,is_assigned,registration_status,
+    attendance_status,completion_status,checked_in_at
+)
+SELECT session.id,assigned_students.student_id,student_classes.id,TRUE,NULL,
+       'present','not_completed',
+       session.start_at+(session.end_at-session.start_at)/2
+FROM assigned_students
+JOIN activity_sessions session ON session.id=assigned_students.session_id
+LEFT JOIN student_classes ON student_classes.student_id=assigned_students.student_id
+    AND student_classes.is_current;
+
+UPDATE participations p
+SET is_assigned=TRUE,
+    updated_at=LOCALTIMESTAMP
+FROM activity_sessions session
+JOIN activities target ON target.id=session.activity_id
+JOIN activity legacy ON legacy.id=target.id
+WHERE p.session_id=session.id
+  AND legacy.activity_code='ACT16'
+  AND legacy.participation_type='Bắt buộc'
+  AND p.is_assigned IS DISTINCT FROM TRUE;
 
 SELECT setval(
     pg_get_serial_sequence('participations','id'),
@@ -769,5 +888,38 @@ WHERE p.id=demo.id
   AND demo.attendance_status='present'
   AND demo.checked_in_at IS NOT NULL
   AND p.completed_at IS NULL;
+
+WITH act02_attendance AS (
+    SELECT p.id,
+           ((('x'||substr(md5(st.student_code),1,8))::bit(32)::bigint & 2147483647) % 10) AS absence_bucket,
+           ((('x'||substr(md5(st.student_code),1,8))::bit(32)::bigint & 2147483647) % 13) AS excuse_bucket
+    FROM participations p
+    JOIN activity_registration ar ON ar.id=p.registration_id
+    JOIN activity a ON a.id=ar.idactivity
+    JOIN student st ON st.id=p.student_id
+    WHERE a.activity_code='ACT02'
+      AND ar.status=1
+)
+UPDATE participations p
+SET attendance_status=CASE
+        WHEN sample.absence_bucket=0 THEN 'absent'
+        WHEN sample.excuse_bucket=0 THEN 'excused'
+        ELSE p.attendance_status END,
+    completion_status=CASE
+        WHEN sample.absence_bucket=0 OR sample.excuse_bucket=0 THEN 'not_completed'
+        ELSE p.completion_status END,
+    checked_in_at=CASE
+        WHEN sample.absence_bucket=0 OR sample.excuse_bucket=0 THEN NULL
+        ELSE p.checked_in_at END,
+    completed_at=CASE
+        WHEN sample.absence_bucket=0 OR sample.excuse_bucket=0 THEN NULL
+        ELSE p.completed_at END,
+    completed_by=CASE
+        WHEN sample.absence_bucket=0 OR sample.excuse_bucket=0 THEN NULL
+        ELSE p.completed_by END,
+    updated_at=LOCALTIMESTAMP
+FROM act02_attendance sample
+WHERE p.id=sample.id
+  AND (sample.absence_bucket=0 OR sample.excuse_bucket=0);
 
 COMMIT;
