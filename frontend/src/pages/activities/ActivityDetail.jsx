@@ -565,19 +565,6 @@ export default function ActivityDetail() {
             )}
           </aside>
         </div>
-        {activity.isDraft && (
-          <div className="activity-detail-draft-note">
-            <p>Hoạt động này đang ở trạng thái bản nháp.</p>
-            {canEditActivity && (
-              <Link
-                className="activity-detail-draft-edit"
-                to={`/activities/${encodeURIComponent(id)}/edit`}
-              >
-                Chỉnh sửa bản nháp để lưu hoặc đăng hoạt động
-              </Link>
-            )}
-          </div>
-        )}
         {(canReviewAll || canEditActivity) && (
           <section className="activity-detail-panel activity-detail-management">
             <h2>Quản lý hoạt động</h2>
