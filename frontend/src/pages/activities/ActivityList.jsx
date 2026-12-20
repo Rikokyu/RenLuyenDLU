@@ -211,22 +211,14 @@ export default function ActivityList() {
             </p>
           </div>
         </div>
-        {endedPage && (
-          <button
-            className="saved-drafts-button"
-            type="button"
-            onClick={() => navigate("/activities")}
-          >
-            ← Quay lại danh sách hoạt động
-          </button>
-        )}
         {canManageActivities && (
           <div className="activities-header__actions">
             {canManageAllActivities && (
               <button
                 className="saved-drafts-button"
                 type="button"
-                onClick={() => navigate("/activities/ended")}
+                aria-pressed={endedPage}
+                onClick={() => navigate(endedPage ? "/activities" : "/activities/ended")}
               >
                 Hoạt động đã kết thúc
               </button>
@@ -250,10 +242,12 @@ export default function ActivityList() {
                 Bản nháp đã lưu <span>{savedDraftCount}</span>
               </button>
             )}
-          <button className="create-activity-button" type="button" onClick={startCreate}>
-            <span aria-hidden="true">＋</span>
-            Tạo hoạt động mới
-          </button>
+          {canManageAllActivities && (
+            <button className="create-activity-button" type="button" onClick={startCreate}>
+              <span aria-hidden="true">＋</span>
+              Tạo hoạt động mới
+            </button>
+          )}
           </div>
         )}
       </header>

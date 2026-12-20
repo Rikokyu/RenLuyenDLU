@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { useCurrentUser } from "../../hooks/useAuth";
 import {
   createActivity,
@@ -14,6 +14,7 @@ import {
 } from "../../services/activityService";
 import { getManagerClasses } from "../../services/managerService";
 import { sanitizeActivityHtml } from "./activityDescription";
+import ActivityBackLink from "./ActivityBackLink";
 import "./ActivityList.css";
 
 const locations = [
@@ -568,16 +569,14 @@ export default function ActivityForm() {
     return (
       <section className="activity-form-page">
         <p role="alert">{error || "Bạn không có quyền chỉnh sửa hoạt động này."}</p>
-        <Link to="/activities">Quay lại danh sách hoạt động</Link>
+        <ActivityBackLink />
       </section>
     );
   }
 
   return (
     <section className="activity-form-page" aria-labelledby="activity-form-heading">
-      <Link className="activity-form-back" to="/activities">
-        ← Quay lại danh sách hoạt động
-      </Link>
+      <ActivityBackLink />
       <header className="activity-form-page__title-row">
         <div>
           <h1 id="activity-form-heading">{isEditing ? "Cập nhật hoạt động" : "Tạo hoạt động mới"}</h1>

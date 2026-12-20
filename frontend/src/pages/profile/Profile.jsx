@@ -77,12 +77,14 @@ export default function Profile() {
           </div>
         </div>
 
-        <div className="profile-actions">
-          <Link className="profile-button profile-button--blue" to="/activities">
-            <span aria-hidden="true">＋</span>
-            Đăng ký thêm hoạt động
-          </Link>
-        </div>
+        {user.role !== "HOMEROOM_TEACHER" && (
+          <div className="profile-actions">
+            <Link className="profile-button profile-button--blue" to="/activities">
+              <span aria-hidden="true">＋</span>
+              Đăng ký thêm hoạt động
+            </Link>
+          </div>
+        )}
       </div>
 
       <section className="profile-account" aria-labelledby="profile-account-heading">

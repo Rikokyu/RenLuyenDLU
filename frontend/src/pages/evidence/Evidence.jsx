@@ -263,12 +263,12 @@ const mapBackendToFrontend = (item) => {
 
   const handleStatsClick = (status) => {
     const filters = { ...latestFilters.current };
-    if (status === null) {
+    if (status === null || filters.status === status) {
       delete filters.status;
     } else {
       filters.status = status;
     }
-    setSelectedStatus(status === null ? '' : String(status));
+    setSelectedStatus(filters.status === undefined ? '' : String(filters.status));
     setSearchQuery(filters.search || '');
     setFromDate(toDisplayDate(filters.fromDate));
     setToDate(toDisplayDate(filters.toDate));

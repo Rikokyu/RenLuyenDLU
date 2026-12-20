@@ -196,7 +196,7 @@ export default function EvidenceForStu() {
           const active = (appliedFilters.status ?? '') === status;
           return (
             <button key={status} type="button" className={`stat-box${active ? ' stat-box-selected' : ''}`}
-              aria-pressed={active} onClick={() => handleSearch(false, status)} disabled={loading}>
+              aria-pressed={active} onClick={() => handleSearch(false, active ? '' : status)} disabled={loading}>
               <span className={style ? `evidence-admin-badge ${style}` : 'evidence-admin-muted'}>{title}</span>
               <strong className="text-large">{count ?? 0}</strong>
             </button>

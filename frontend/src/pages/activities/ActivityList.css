@@ -1033,21 +1033,6 @@
   background: var(--content-bg);
 }
 
-.activity-form-back {
-  display: inline-flex;
-  align-items: center;
-  margin-bottom: 14px;
-  color: var(--accent-orange);
-  font-weight: 700;
-  text-decoration: none;
-  transition: color 0.18s ease;
-}
-
-.activity-form-back:hover {
-  color: #d65b00;
-  text-decoration: underline;
-}
-
 .activity-form-page__title-row {
   display: flex;
   align-items: center;

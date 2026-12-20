@@ -1,6 +1,5 @@
 .evidence-permission-page{padding:24px}
 .evidence-permission-header{display:flex;justify-content:space-between;margin-bottom:18px}
-.evidence-permission-back{border:0;background:none;color:#168a63;cursor:pointer;margin-bottom:8px}
 .evidence-permission-header h1{margin:0}
 .evidence-permission-header p{color:#65758b}
 .evidence-permission-layout{display:grid;grid-template-columns:280px 1fr;gap:16px}

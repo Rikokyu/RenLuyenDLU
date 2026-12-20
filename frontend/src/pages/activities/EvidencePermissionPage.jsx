@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
 import {
   getRunningEvidenceActivities,
   getEvidencePermissionCandidates,
   updateEvidencePermission,
   getActivityErrorMessage,
 } from "../../services/activityService";
+import ActivityBackLink from "./ActivityBackLink";
 import "./EvidencePermissionPage.css";
 
 export default function EvidencePermissionPage() {
-  const navigate = useNavigate();
   const [activities, setActivities] = useState([]);
   const [selectedId, setSelectedId] = useState("");
   const [candidates, setCandidates] = useState({ students: [], lecturers: [], classes: 0 });
@@ -80,7 +79,7 @@ export default function EvidencePermissionPage() {
     <section className="evidence-permission-page">
       <header className="evidence-permission-header">
         <div>
-          <button type="button" className="evidence-permission-back" onClick={() => navigate("/activities")}>← Quay lại hoạt động</button>
+          <ActivityBackLink>← Quay lại hoạt động</ActivityBackLink>
           <h1>Cấp quyền duyệt minh chứng</h1>
           <p>Chỉ hiển thị hoạt động đang diễn ra. Ban cán sự duyệt minh chứng cùng lớp; giảng viên duyệt chính thức.</p>
         </div>

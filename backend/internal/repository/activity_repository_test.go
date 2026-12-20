@@ -45,6 +45,35 @@ func TestActivityPeriodInsertOmitsComputedRegistrationCount(t *testing.T) {
 	}
 }
 
+func TestGetActivityIncludesPeriods(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set TEST_DATABASE_URL to run PostgreSQL integration tests")
+	}
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	var activityID int64
+	err = db.Table("activities a").
+		Select("a.id").
+		Joins("JOIN activity_period ap ON ap.activity_id = a.id").
+		Order("a.id").
+		Take(&activityID).Error
+	if err != nil {
+		t.Skipf("no activity with periods available: %v", err)
+	}
+
+	activity, err := NewActivityRepository(db).GetActivity(context.Background(), activityID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(activity.Periods) == 0 {
+		t.Fatalf("GetActivity(%d) returned no periods", activityID)
+	}
+}
+
 func TestSyncActivityReviewerAssignmentsPreservesManualPermissionsWhenUnset(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {

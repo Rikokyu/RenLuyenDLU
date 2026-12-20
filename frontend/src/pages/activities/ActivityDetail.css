@@ -62,22 +62,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-.activity-detail-back {
-  display: inline-flex;
-  align-items: center;
-  min-height: 38px;
-  margin-bottom: 14px;
-  color: var(--accent-orange);
-  font-weight: 750;
-  text-decoration: none;
-}
-
-.activity-detail-back:hover {
-  text-decoration: underline;
-}
-
-
-
 .activity-detail-periods {
   scroll-margin-top: 20px;
 }

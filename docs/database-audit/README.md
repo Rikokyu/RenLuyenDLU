@@ -1,5 +1,7 @@
 # Database audit — Rèn Luyện DLU
 
+**Cập nhật:** project đã bổ sung mô hình tích hợp hoạt động sau lần audit đầu. Các file `database_schema_report.md`, `database_schema.sql`, `database_erd.dbml` và `ERD_RenLuyen_DLU.md` là snapshot cũ hơn, chưa bao quát hết các bảng tích hợp mới như `activities`, `participations`, `evidences` và RBAC. Dùng [`../Tu_Dien_Du_Lieu_Cac_Bang.md`](../Tu_Dien_Du_Lieu_Cac_Bang.md) làm danh sách bảng đang dùng mới nhất; cần tái xuất schema/ERD đầy đủ trước khi dùng tài liệu cũ để thiết kế migration.
+
 ## Phạm vi và giới hạn xác minh
 
 Đợt audit này chỉ đọc source code/cấu hình và thực hiện một truy vấn PostgreSQL chỉ đọc. Không chạy container, migration, seed, hoặc lệnh ghi lên PostgreSQL. Trong môi trường audit không có `docker`, `psql` hay `pg_dump`; backend Go driver kết nối được endpoint `localhost:5434` và xác minh riêng `public.activity` (15 hàng, 16 cột, 5 constraints, 1 index) trong transaction `READ ONLY`. Không xác minh được container identity; endpoint/schema của các bảng còn lại, kích thước, dữ liệu mồ côi và các bảng khác vẫn chưa được kiểm tra runtime.
@@ -8,6 +10,7 @@ Các tài liệu dưới đây là **đối chiếu schema được khai báo tr
 
 ## Tệp
 
+- [`../Tu_Dien_Du_Lieu_Cac_Bang.md`](../Tu_Dien_Du_Lieu_Cac_Bang.md): phân nhóm bảng đang dùng và từ điển dữ liệu theo rà soát mới nhất.
 - `database_schema_report.md`: catalog bảng/cột, ràng buộc, index và đối chiếu source.
 - `database_schema.sql`: DDL tái dựng từ source để tham khảo, không phải file dump và không được chạy như migration.
 - `database_erd.dbml`: ERD theo ràng buộc được khai báo trong source; không tự vẽ FK suy luận.

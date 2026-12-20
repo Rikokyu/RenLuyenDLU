@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import {
   getActivity,
   getActivityErrorMessage,
@@ -12,6 +12,7 @@ import {
 import { getCurrentUser } from "../../store/authStore";
 import { sanitizeActivityHtml } from "./activityDescription";
 import { getActivityFallbackImage } from "../dashboard/activityArtwork";
+import ActivityBackLink from "./ActivityBackLink";
 import "./ActivityDetail.css";
 
 export default function ActivityDetail() {
@@ -313,7 +314,7 @@ export default function ActivityDetail() {
     return (
       <section className="activity-detail-page">
         <div className="activity-detail-feedback is-error" role="alert">{error}</div>
-        <Link className="activity-detail-back" to="/activities">← Quay lại danh sách hoạt động</Link>
+        <ActivityBackLink />
       </section>
     );
   }
@@ -340,9 +341,7 @@ export default function ActivityDetail() {
         </div>
       )}
       <div className="activity-detail-shell">
-        <Link className="activity-detail-back" to="/activities">
-          ← Quay lại danh sách hoạt động
-        </Link>
+        <ActivityBackLink />
         {attachmentCount > 0 ? null : attachmentsLoading ? (
           <p className="activity-detail-files-status" role="status">Đang kiểm tra tệp đính kèm...</p>
         ) : attachmentError ? (

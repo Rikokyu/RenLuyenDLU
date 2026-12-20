@@ -417,9 +417,11 @@ func (r *activityRepository) GetActivity(
 	if err != nil {
 		return nil, err
 	}
-	if err := r.loadActivityPeriods(ctx, []dto.ActivityListItem{item}); err != nil {
+	items := []dto.ActivityListItem{item}
+	if err := r.loadActivityPeriods(ctx, items); err != nil {
 		return nil, err
 	}
+	item = items[0]
 	return &item, nil
 }
 
@@ -796,6 +798,7 @@ func (r *activityRepository) CreateActivity(
 			return err
 		}
 		activityCode = fmt.Sprintf("ACT%02d", nextActivityNumber)
+		input.ActivityCode = activityCode
 		if err := tx.Raw(`SELECT COALESCE(MAX(id), 0) + 1 FROM activity`).Scan(&id).Error; err != nil {
 			return err
 		}
