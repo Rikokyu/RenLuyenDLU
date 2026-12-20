@@ -7,9 +7,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"image"
+	"image/png"
 	"io"
+	"mime/multipart"
+	"net/http"
 	"net/http/httptest"
 	"os"
+	"strings"
 	"testing"
 	"time"
 
@@ -33,6 +38,16 @@ func (s evidenceTestStorage) Get(_ context.Context, key string) (io.ReadCloser, 
 	return io.NopCloser(bytes.NewReader(s[key])), nil
 }
 func (s evidenceTestStorage) Delete(_ context.Context, key string) error { delete(s, key); return nil }
+
+type evidenceUnavailableStorage struct{}
+
+func (evidenceUnavailableStorage) Put(context.Context, string, string, []byte) error {
+	return errors.New("MinIO unavailable")
+}
+func (evidenceUnavailableStorage) Get(context.Context, string) (io.ReadCloser, error) {
+	return nil, errors.New("MinIO unavailable")
+}
+func (evidenceUnavailableStorage) Delete(context.Context, string) error { return nil }
 
 func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
@@ -71,6 +86,56 @@ func TestSubmissionDatabaseAndManagerReadback(t *testing.T) {
 	input.AdditionalImages = []service.EvidenceImage{
 		{Filename: "second.png", MIME: "image/png", Content: []byte("second object bytes")},
 	}
+	pngContent := &bytes.Buffer{}
+	if err := png.Encode(pngContent, image.NewRGBA(image.Rect(0, 0, 1, 1))); err != nil {
+		t.Fatal(err)
+	}
+	multipartBody := &bytes.Buffer{}
+	form := multipart.NewWriter(multipartBody)
+	if err := form.WriteField("registration_id", fmt.Sprint(registration.ID)); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.WriteField("request_key", input.RequestKey); err != nil {
+		t.Fatal(err)
+	}
+	imagePart, err := form.CreateFormFile("file", "storage-outage.png")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := imagePart.Write(pngContent.Bytes()); err != nil {
+		t.Fatal(err)
+	}
+	if err := form.Close(); err != nil {
+		t.Fatal(err)
+	}
+	router := gin.New()
+	router.POST("/student-evidences", func(c *gin.Context) {
+		c.Set("userID", registration.UserID)
+		c.Set("role", "STUDENT")
+	}, StudentEvidenceCreate(tx, evidenceUnavailableStorage{}))
+	request := httptest.NewRequest(http.MethodPost, "/student-evidences", multipartBody)
+	request.Header.Set("Content-Type", form.FormDataContentType())
+	response := httptest.NewRecorder()
+	router.ServeHTTP(response, request)
+	var storageError struct {
+		Code    string `json:"code"`
+		Message string `json:"message"`
+	}
+	if err := json.Unmarshal(response.Body.Bytes(), &storageError); err != nil {
+		t.Fatal(err)
+	}
+	if response.Code != http.StatusServiceUnavailable || storageError.Code != "storage_unavailable" ||
+		!strings.Contains(storageError.Message, "thử lại sau") {
+		t.Fatalf("unexpected storage outage response: %d %s", response.Code, response.Body.String())
+	}
+	var persistedUploads int64
+	if err := tx.Table("evidence_upload").Where("request_key = ?", input.RequestKey).Count(&persistedUploads).Error; err != nil {
+		t.Fatal(err)
+	}
+	if persistedUploads != 0 {
+		t.Fatalf("failed storage request persisted %d upload records", persistedUploads)
+	}
+
 	id, replayed, err := service.SaveEvidenceSubmission(context.Background(), tx, store, input)
 	if err != nil || replayed || id <= 0 {
 		t.Fatalf("save: id=%d replayed=%v error=%v", id, replayed, err)

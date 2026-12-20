@@ -1,5 +1,5 @@
-import { apiClient } from "./apiClient";
-import { API_BASE_URL } from "./apiConfig";
+import { apiClient } from "./apiClient.js";
+import { API_BASE_URL } from "./apiConfig.js";
 
 export function getActivityErrorMessage(error) {
   const message = error.response?.data?.message;
@@ -93,19 +93,25 @@ export async function getActivityImage(id, { signal } = {}) {
     `${API_BASE_URL}/activities/${encodeURIComponent(id)}/image`,
     { responseType: "blob", signal },
   );
-  return response.data;
+  return response.status === 204 ? null : response.data;
 }
 
 export async function getActivityThumbnail(id, { signal } = {}) {
+  let image;
   try {
-    return await getActivityImage(id, { signal });
+    image = await getActivityImage(id, { signal });
   } catch (requestError) {
     if (requestError.response?.status !== 404) throw requestError;
   }
+  if (image) return image;
 
   const attachments = await getActivityAttachments(id, { signal });
-  const image = attachments.find((attachment) => attachment.contentType?.startsWith("image/"));
-  return image ? getActivityAttachmentFile(id, image.id, { signal }) : null;
+  const attachmentImage = attachments.find((attachment) =>
+    attachment.contentType?.startsWith("image/"),
+  );
+  return attachmentImage
+    ? getActivityAttachmentFile(id, attachmentImage.id, { signal })
+    : null;
 }
 
 export async function createActivity(activity) {

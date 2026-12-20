@@ -263,17 +263,20 @@ func (r *evidenceRepository) ReviewPendingEvidences(ctx context.Context, reviewe
 			} else if status == model.EvidenceStatusNeedsSupplement {
 				newStatus = "revision_required"
 			}
-			if err := tx.Exec(`
+			modernEvidence := tx.Exec(`
 				UPDATE evidences SET status=?,rejection_reason=?,updated_at=LOCALTIMESTAMP
 				WHERE id=?
-			`, newStatus, rejectionReason, evidence.ID).Error; err != nil {
-				return err
+			`, newStatus, rejectionReason, evidence.ID)
+			if modernEvidence.Error != nil {
+				return modernEvidence.Error
 			}
-			if err := tx.Exec(`
-				INSERT INTO evidence_reviews(evidence_id,reviewer_user_id,stage,previous_status,new_status,reason,reviewed_at)
-				VALUES (?, ?, 'final', ?, ?, ?, LOCALTIMESTAMP)
-			`, evidence.ID, reviewerID, previousStatus, newStatus, rejectionReason).Error; err != nil {
-				return err
+			if modernEvidence.RowsAffected > 0 {
+				if err := tx.Exec(`
+					INSERT INTO evidence_reviews(evidence_id,reviewer_user_id,stage,previous_status,new_status,reason,reviewed_at)
+					VALUES (?, ?, 'final', ?, ?, ?, LOCALTIMESTAMP)
+				`, evidence.ID, reviewerID, previousStatus, newStatus, rejectionReason).Error; err != nil {
+					return err
+				}
 			}
 			if status == model.EvidenceStatusApproved {
 				if err := tx.Exec(`

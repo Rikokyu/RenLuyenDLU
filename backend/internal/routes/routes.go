@@ -26,21 +26,7 @@ func SetupRoutes(
 	// 1. Cấu hình Middleware toàn cục (Logger, Recovery, CORS, ...)
 	r.Use(gin.Logger())
 	r.Use(gin.Recovery())
-
-	// Cấu hình CORS cơ bản cho phép Frontend kết nối
-	r.Use(func(c *gin.Context) {
-		c.Writer.Header().Set("Access-Control-Allow-Origin", "*")
-		c.Writer.Header().Set("Access-Control-Allow-Credentials", "true")
-		c.Writer.Header().Set("Access-Control-Allow-Headers", "Content-Type, Content-Length, Accept-Encoding, X-CSRF-Token, Authorization, X-API-KEY, accept, origin, Cache-Control, X-Requested-With")
-		c.Writer.Header().Set("Access-Control-Allow-Methods", "POST, OPTIONS, GET, PUT, DELETE, PATCH")
-
-		if c.Request.Method == "OPTIONS" {
-			c.AbortWithStatus(204)
-			return
-		}
-
-		c.Next()
-	})
+	r.Use(middleware.CORSMiddleware(cfg.CORSAllowedOrigins))
 
 	// 2. Kiểm tra trạng thái Server (Health Check)
 	r.GET("/health", func(c *gin.Context) {
@@ -57,6 +43,9 @@ func SetupRoutes(
 		authMiddleware := middleware.RequireAuth(authService, db)
 		MapAuthRoutes(v1, authService, authMiddleware)
 		MapActivityRoutes(v1, db, authMiddleware, activityImages, objectStorage)
+		studentEvidenceRoutes := v1.Group("/evidences")
+		studentEvidenceRoutes.Use(authMiddleware)
+		MapStudentEvidenceRoutes(studentEvidenceRoutes, db)
 		integrationRoutes := v1.Group("/integration")
 		if cfg.ActivityIntegrationAPIKey != "" {
 			integrationRoutes.Use(middleware.RequireAPIKey(cfg.ActivityIntegrationAPIKey))

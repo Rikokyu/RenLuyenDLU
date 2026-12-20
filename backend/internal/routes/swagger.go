@@ -85,7 +85,7 @@ const openAPIDocument = `{
         "summary": "Lấy ảnh minh họa hoạt động",
         "security": [{"BearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
-        "responses": {"200": {"description": "Ảnh hoạt động", "content": {"image/jpeg": {}, "image/png": {}, "image/gif": {}, "image/webp": {}}}, "404": {"description": "Hoạt động chưa có ảnh"}}
+        "responses": {"200": {"description": "Ảnh hoạt động", "content": {"image/jpeg": {}, "image/png": {}, "image/gif": {}, "image/webp": {}}}, "204": {"description": "Hoạt động chưa có ảnh"}, "404": {"description": "Không tìm thấy hoạt động"}}
       },
       "post": {
         "tags": ["Hoạt động"],

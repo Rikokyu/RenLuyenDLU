@@ -1,5 +1,5 @@
 import axios from "axios";
-import { clearSession, getAuthToken } from "../store/authStore";
+import { clearSession, getAuthToken } from "../store/authStore.js";
 
 export const apiClient = axios.create();
 

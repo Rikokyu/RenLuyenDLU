@@ -5,7 +5,6 @@ import (
 
 	"renluyen-dlu-backend/internal/app"
 	"renluyen-dlu-backend/internal/config"
-	"renluyen-dlu-backend/internal/middleware"
 	"renluyen-dlu-backend/internal/routes"
 	"renluyen-dlu-backend/internal/storage"
 
@@ -48,7 +47,6 @@ func main() {
 	// 4. Khởi tạo Gin Framework
 	r := gin.Default()
 	routes.SetupRoutes(r, db, cfg, objectStorage, activityImages)
-	r.Use(middleware.CORSMiddleware())
 
 	// 5. API Endpoint kiểm tra Trạng thái Server & DB
 	r.GET("/ping", func(c *gin.Context) {

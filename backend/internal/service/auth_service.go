@@ -93,13 +93,50 @@ func (s *authService) Login(ctx context.Context, username, password string) (Aut
 		return AuthResult{}, ErrInvalidCredentials
 	}
 
-	var user AuthUser
-	err := s.userQuery(ctx).
+	var userID int64
+	err := s.db.WithContext(ctx).
+		Table(`"User" u`).
+		Select("u.id").
 		Where(`(
-			(s.student_code IS NOT NULL AND s.student_code = ?)
-			OR lower(split_part(u.email, '@', 1)) = lower(?)
+			lower(split_part(u.email, '@', 1)) = lower(?)
+			OR EXISTS (
+				SELECT 1 FROM student s
+				WHERE s.iduser = u.id AND s.student_code = ?
+			)
 		)`, username, username).
-		Where(`u.password = crypt(?, u.password)`, password).
+		Where(`COALESCE(u.status, 1) <> 0`).
+		Limit(1).
+		Scan(&userID).Error
+	if err != nil {
+		return AuthResult{}, err
+	}
+	if userID == 0 {
+		var dummyHash string
+		if err := s.db.WithContext(ctx).Raw(
+			"SELECT crypt(?, gen_salt('bf', 10))",
+			password,
+		).Scan(&dummyHash).Error; err != nil {
+			return AuthResult{}, err
+		}
+		return AuthResult{}, ErrInvalidCredentials
+	}
+
+	var passwordMatches bool
+	err = s.db.WithContext(ctx).Raw(`
+		SELECT password = crypt(?, password)
+		FROM "User"
+		WHERE id = ? AND COALESCE(status, 1) <> 0
+	`, password, userID).Scan(&passwordMatches).Error
+	if err != nil {
+		return AuthResult{}, err
+	}
+	if !passwordMatches {
+		return AuthResult{}, ErrInvalidCredentials
+	}
+
+	var user AuthUser
+	err = s.userQuery(ctx).
+		Where("u.id = ?", userID).
 		Where(`COALESCE(u.status, 1) <> 0`).
 		Limit(1).
 		Scan(&user).Error

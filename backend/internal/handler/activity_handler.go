@@ -32,6 +32,7 @@ func (h *ActivityHandler) ListActivities(c *gin.Context) {
 		return
 	}
 	query.IncludeDrafts = false
+	query.IncludeArchived = false
 	query.DraftOwnerID = 0
 	role, _ := c.Get("role")
 	if roleName, ok := role.(string); ok {
@@ -304,6 +305,10 @@ func (h *ActivityHandler) GetActivityImage(c *gin.Context) {
 	}
 	data, contentType, err := h.service.GetActivityImage(c.Request.Context(), id)
 	if err != nil {
+		if errors.Is(err, storage.ErrImageNotFound) {
+			c.Status(http.StatusNoContent)
+			return
+		}
 		writeActivityError(c, err)
 		return
 	}

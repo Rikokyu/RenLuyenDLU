@@ -315,10 +315,10 @@ func (r *activityRepository) ListActivities(
 	if req.Search != "" {
 		pattern := "%" + strings.TrimSpace(req.Search) + "%"
 		query = query.Where(`
-			a.activity_code ILIKE ?
+			(a.activity_code ILIKE ?
 			OR a.activity_name ILIKE ?
 			OR COALESCE(a.description, '') ILIKE ?
-			OR CONCAT_WS(' ', u.firstname, u.lastname) ILIKE ?
+			OR CONCAT_WS(' ', u.firstname, u.lastname) ILIKE ?)
 		`, pattern, pattern, pattern, pattern)
 	}
 	if req.Status != nil {

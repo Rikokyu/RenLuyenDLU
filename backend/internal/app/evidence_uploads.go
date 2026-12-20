@@ -42,7 +42,7 @@ func MigrateEvidenceUploads(db *gorm.DB) error {
 			`CREATE SEQUENCE IF NOT EXISTS evidence_id_seq`,
 			`ALTER TABLE evidence ALTER COLUMN id SET DEFAULT nextval('evidence_id_seq')`,
 			`ALTER SEQUENCE evidence_id_seq OWNED BY evidence.id`,
-			`CREATE TABLE evidence_upload (
+			`CREATE TABLE IF NOT EXISTS evidence_upload (
 				evidence_id BIGINT PRIMARY KEY REFERENCES evidence(id) ON DELETE CASCADE,
 				created_by BIGINT NOT NULL REFERENCES "User"(id),
 				request_key TEXT NOT NULL,

@@ -1,4 +1,4 @@
-import { saveDevAccountSession } from "../utils/devAccountSessions";
+import { saveDevAccountSession } from "../utils/devAccountSessions.js";
 
 const SESSION_KEY = "renluyen-session";
 

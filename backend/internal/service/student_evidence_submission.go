@@ -24,6 +24,9 @@ var ErrEvidenceRequestConflict = errors.New("Yêu cầu đã được sử dụn
 
 var ErrEvidenceAlreadySubmitted = errors.New("Hoạt động này đã có minh chứng.")
 var ErrEvidenceCannotResubmit = errors.New("Minh chứng không còn ở lần yêu cầu bổ sung này. Vui lòng mở lại chi tiết.")
+var ErrEvidenceStorageUnavailable = errors.New("evidence object storage is unavailable")
+
+const evidenceStoragePutTimeout = 10 * time.Second
 
 type EvidenceSubmission struct {
 	UserID, ActorID, RegistrationID int64
@@ -73,6 +76,9 @@ func SaveEvidenceSubmission(
 	objectStorage storage.Storage,
 	input EvidenceSubmission,
 ) (id int64, replayed bool, err error) {
+	storageContext, cancelStorage := context.WithTimeout(ctx, evidenceStoragePutTimeout)
+	defer cancelStorage()
+
 	digest := fmt.Sprintf("%x", sha256.Sum256(input.Content))
 	// Each attempt owns its object, so rollback cleanup cannot delete a retry's file.
 	var attempt [16]byte
@@ -93,11 +99,14 @@ func SaveEvidenceSubmission(
 	if err != nil {
 		return id, replayed, err
 	}
-	var attemptedKeys []string
+	var uploadedKeys []string
 	var replacedKeys []string
 	putImage := func(key, mediaType string, content []byte) error {
-		attemptedKeys = append(attemptedKeys, key)
-		return objectStorage.Put(ctx, key, mediaType, content)
+		if err := objectStorage.Put(storageContext, key, mediaType, content); err != nil {
+			return fmt.Errorf("%w: %w", ErrEvidenceStorageUnavailable, err)
+		}
+		uploadedKeys = append(uploadedKeys, key)
+		return nil
 	}
 	readyToCommit := false
 
@@ -303,10 +312,10 @@ func SaveEvidenceSubmission(
 	}
 	// A lost COMMIT response does not prove rollback. Preserve the object in that
 	// case: the database may already reference it and a retry can recover the row.
-	if err != nil && len(attemptedKeys) > 0 && !readyToCommit {
+	if err != nil && len(uploadedKeys) > 0 && !readyToCommit {
 		cleanupContext, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
-		for _, key := range attemptedKeys {
+		for _, key := range uploadedKeys {
 			if cleanupErr := objectStorage.Delete(cleanupContext, key); cleanupErr != nil {
 				err = errors.Join(err, fmt.Errorf("không thể dọn ảnh MinIO sau khi lưu DB thất bại: %w", cleanupErr))
 			}

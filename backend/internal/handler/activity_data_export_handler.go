@@ -240,10 +240,6 @@ func (h *activityDataExportHandler) exportRows(c *gin.Context, tableName string)
 	if tableName == "evidence_upload" {
 		query = "SELECT evidence_id, created_by, request_key, filename, mime_type, sha256, object_key, additional_images FROM evidence_upload"
 	}
-	if tableName == "evidence_upload" || tableName == "evidence" || tableName == "evidences" {
-		query = query
-	}
-
 	rows, err := h.db.WithContext(c.Request.Context()).Raw(query).Rows()
 	if err != nil {
 		return nil, err

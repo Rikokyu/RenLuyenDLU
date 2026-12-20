@@ -74,6 +74,53 @@ func TestGetActivityIncludesPeriods(t *testing.T) {
 	}
 }
 
+func TestListActivitiesSearchDoesNotIncludeArchivedMatches(t *testing.T) {
+	dsn := os.Getenv("TEST_DATABASE_URL")
+	if dsn == "" {
+		t.Skip("set TEST_DATABASE_URL to run PostgreSQL integration tests")
+	}
+	db, err := gorm.Open(postgres.Open(dsn), &gorm.Config{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	tx := db.Begin()
+	if tx.Error != nil {
+		t.Fatal(tx.Error)
+	}
+	defer tx.Rollback()
+
+	marker := "QA-ARCHIVED-FILTER-" + strconv.FormatInt(time.Now().UnixNano(), 10)
+	var expectedID int64
+	for _, status := range []string{"archived", "published"} {
+		code := marker + "-" + status
+		var id int64
+		if err := tx.Raw(`
+			INSERT INTO activities(activity_code,activity_name,status)
+			VALUES (?, ?, ?) RETURNING id
+		`, code, marker+" activity", status).Scan(&id).Error; err != nil {
+			t.Fatal(err)
+		}
+		if status == "published" {
+			expectedID = id
+		}
+	}
+
+	items, total, err := NewActivityRepository(tx).ListActivities(
+		context.Background(),
+		dto.ActivityQuery{Search: marker},
+	)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if total != 1 || len(items) != 1 || items[0].ID != expectedID {
+		gotIDs := make([]int64, 0, len(items))
+		for _, item := range items {
+			gotIDs = append(gotIDs, item.ID)
+		}
+		t.Fatalf("search returned IDs=%v total=%d, want only active ID %d", gotIDs, total, expectedID)
+	}
+}
+
 func TestSyncActivityReviewerAssignmentsPreservesManualPermissionsWhenUnset(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {

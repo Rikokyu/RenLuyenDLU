@@ -211,6 +211,12 @@ func saveStudentEvidence(db *gorm.DB, objectStorage storage.Storage, resubmit bo
 			c.JSON(http.StatusConflict, gin.H{"code": "evidence_already_submitted", "message": err.Error()})
 		case errors.Is(err, service.ErrEvidenceRequestConflict), errors.Is(err, service.ErrEvidenceCannotResubmit):
 			c.JSON(409, gin.H{"message": err.Error()})
+		case errors.Is(err, service.ErrEvidenceStorageUnavailable):
+			log.Printf("Không thể lưu minh chứng vào object storage: %v", err)
+			c.JSON(http.StatusServiceUnavailable, gin.H{
+				"code":    "storage_unavailable",
+				"message": "Dịch vụ lưu trữ ảnh tạm thời không khả dụng. Chưa ghi nhận minh chứng; vui lòng thử lại sau.",
+			})
 		case err != nil:
 			log.Printf("Không thể lưu minh chứng: %v", err)
 			c.JSON(500, gin.H{"message": "Không thể lưu minh chứng. Bạn có thể thử gửi lại."})

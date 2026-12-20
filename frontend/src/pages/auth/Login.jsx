@@ -141,6 +141,7 @@ export default function Login() {
             className={`login-field${submitted && !username.trim() ? " is-invalid" : ""}`}
           >
             <input
+              id="loginUsername"
               type="text"
               placeholder=" "
               value={username}
@@ -148,7 +149,7 @@ export default function Login() {
               required
               onChange={(e) => setUsername(e.target.value)}
             />
-            <label>Tên tài khoản</label>
+            <label htmlFor="loginUsername">Tên tài khoản</label>
             <p className="login-error">Tên đăng nhập là bắt buộc</p>
           </div>
 
@@ -156,6 +157,7 @@ export default function Login() {
             className={`login-field${submitted && !password.trim() ? " is-invalid" : ""}`}
           >
             <input
+              id="loginPassword"
               type={showPassword ? "text" : "password"}
               placeholder=" "
               value={password}
@@ -163,7 +165,7 @@ export default function Login() {
               required
               onChange={(e) => setPassword(e.target.value)}
             />
-            <label>Mật khẩu</label>
+            <label htmlFor="loginPassword">Mật khẩu</label>
             <p className="login-error">Mật khẩu là bắt buộc</p>
           </div>
 
