@@ -129,7 +129,7 @@ func (h *AuthHandler) UpdateProfile(c *gin.Context) {
 	if err != nil {
 		switch {
 		case errors.Is(err, service.ErrInvalidProfile):
-			c.JSON(http.StatusBadRequest, gin.H{"message": "Họ tên, giới tính, ngày sinh và số điện thoại phải hợp lệ; ngày sinh không được ở tương lai."})
+			c.JSON(http.StatusBadRequest, gin.H{"message": "Họ tên chỉ được chứa chữ cái và dấu cách, dấu gạch nối hoặc dấu nháy hợp lệ (tối đa 100 ký tự mỗi phần); giới tính, ngày sinh (không ở tương lai) và số điện thoại phải hợp lệ."})
 		case errors.Is(err, gorm.ErrRecordNotFound):
 			c.JSON(http.StatusNotFound, gin.H{"message": "Không tìm thấy tài khoản đang hoạt động."})
 		default:

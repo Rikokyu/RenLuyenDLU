@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="720" viewBox="0 0 1200 720">
+<defs><style>.bg{fill:#fff}.box{fill:#f7f9fc;stroke:#29445f;stroke-width:2}.title{font:700 27px Arial,sans-serif;fill:#17324d}.label{font:700 17px Arial,sans-serif;fill:#17324d}.small{font:14px Arial,sans-serif;fill:#40566c}.edge{stroke:#526d82;stroke-width:2;fill:none}.card{fill:#e7f0f8;stroke:#29445f;stroke-width:2}</style><marker id="arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="none" stroke="#526d82" stroke-width="1.5"/></marker></defs>
+<rect class="bg" width="1200" height="720"/><text x="600" y="42" text-anchor="middle" class="title">LƯỢC ĐỒ THỰC THỂ – KẾT HỢP (ERD)</text>
+<!-- connectors first -->
+<path class="edge" marker-end="url(#arr)" d="M200 160H280"/><text x="238" y="150" text-anchor="middle" class="small">1 — N</text>
+<path class="edge" marker-end="url(#arr)" d="M390 160H470"/><text x="430" y="150" text-anchor="middle" class="small">1 — N</text>
+<path class="edge" marker-end="url(#arr)" d="M580 160H660"/><text x="620" y="150" text-anchor="middle" class="small">1 — N</text>
+<path class="edge" marker-end="url(#arr)" d="M770 160H850"/><text x="810" y="150" text-anchor="middle" class="small">1 — N</text>
+<path class="edge" marker-end="url(#arr)" d="M960 160H1040"/><text x="1000" y="150" text-anchor="middle" class="small">1 — N</text>
+<path class="edge" marker-end="url(#arr)" d="M335 205V310H405V355"/><text x="345" y="286" class="small">thuộc lớp</text>
+<path class="edge" marker-end="url(#arr)" d="M525 205V310H475V355"/><text x="493" y="286" class="small">mở phiên</text>
+<path class="edge" marker-end="url(#arr)" d="M715 205V355"/><text x="725" y="286" class="small">ghi nhận lượt tham gia</text>
+<path class="edge" marker-end="url(#arr)" d="M905 205V310H790V355"/><text x="830" y="286" class="small">có minh chứng</text>
+<path class="edge" marker-end="url(#arr)" d="M1095 205V310H950V355"/><text x="1002" y="286" class="small">duyệt bởi</text>
+<path class="edge" marker-end="url(#arr)" d="M145 205V520H300V560"/><text x="155" y="500" class="small">tài khoản</text>
+<path class="edge" marker-end="url(#arr)" d="M335 405V560"/><text x="345" y="490" class="small">tham gia</text>
+<!-- entities -->
+<g><rect class="box" x="90" y="90" width="110" height="115" rx="7"/><text x="145" y="122" text-anchor="middle" class="label">Role</text><text x="105" y="150" class="small">Id (PK)</text><text x="105" y="173" class="small">Name</text><text x="105" y="194" class="small">Status</text></g>
+<g><rect class="box" x="280" y="90" width="110" height="115" rx="7"/><text x="335" y="122" text-anchor="middle" class="label">Faculty</text><text x="295" y="150" class="small">Id (PK)</text><text x="295" y="173" class="small">Code</text><text x="295" y="194" class="small">Name</text></g>
+<g><rect class="box" x="470" y="90" width="110" height="115" rx="7"/><text x="525" y="122" text-anchor="middle" class="label">Major</text><text x="485" y="150" class="small">Id (PK)</text><text x="485" y="173" class="small">IdFaculty (FK)</text><text x="485" y="194" class="small">Name</text></g>
+<g><rect class="box" x="660" y="90" width="110" height="115" rx="7"/><text x="715" y="122" text-anchor="middle" class="label">Class</text><text x="675" y="150" class="small">Id (PK)</text><text x="675" y="173" class="small">IdMajor (FK)</text><text x="675" y="194" class="small">ClassCode</text></g>
+<g><rect class="box" x="850" y="90" width="110" height="115" rx="7"/><text x="905" y="122" text-anchor="middle" class="label">Student</text><text x="865" y="150" class="small">Id (PK)</text><text x="865" y="173" class="small">IdClass (FK)</text><text x="865" y="194" class="small">StudentCode</text></g>
+<g><rect class="box" x="1040" y="90" width="110" height="115" rx="7"/><text x="1095" y="122" text-anchor="middle" class="label">User</text><text x="1055" y="150" class="small">Id (PK)</text><text x="1055" y="173" class="small">IdRole (FK)</text><text x="1055" y="194" class="small">Email</text></g>
+<g><rect class="box" x="280" y="355" width="110" height="115" rx="7"/><text x="335" y="387" text-anchor="middle" class="label">Activity</text><text x="295" y="415" class="small">Id (PK)</text><text x="295" y="438" class="small">IdUser (FK)</text><text x="295" y="459" class="small">Title</text></g>
+<g><rect class="box" x="470" y="355" width="110" height="115" rx="7"/><text x="525" y="387" text-anchor="middle" class="label">ActivityPeriod</text><text x="485" y="415" class="small">Id (PK)</text><text x="485" y="438" class="small">ActivityId (FK)</text><text x="485" y="459" class="small">Capacity</text></g>
+<g><rect class="box" x="660" y="355" width="110" height="115" rx="7"/><text x="715" y="387" text-anchor="middle" class="label">ActivityRegistration</text><text x="675" y="415" class="small">Id (PK)</text><text x="675" y="438" class="small">IdStudent (FK)</text><text x="675" y="459" class="small">IdActivity (FK)</text></g>
+<g><rect class="box" x="850" y="355" width="110" height="115" rx="7"/><text x="905" y="387" text-anchor="middle" class="label">Evidence</text><text x="865" y="415" class="small">Id (PK)</text><text x="865" y="438" class="small">IdAcregis (FK)</text><text x="865" y="459" class="small">Status</text></g>
+<g><rect class="box" x="1040" y="355" width="110" height="115" rx="7"/><text x="1095" y="387" text-anchor="middle" class="label">EvidenceReview</text><text x="1055" y="415" class="small">Id (PK)</text><text x="1055" y="438" class="small">EvidenceId (FK)</text><text x="1055" y="459" class="small">ReviewerId (FK)</text></g>
+<g><rect class="box" x="280" y="560" width="110" height="115" rx="7"/><text x="335" y="592" text-anchor="middle" class="label">Student</text><text x="295" y="620" class="small">Id (PK)</text><text x="295" y="643" class="small">IdUser (FK)</text><text x="295" y="664" class="small">IdClass (FK)</text></g>
+<text x="600" y="704" text-anchor="middle" class="small">Phạm vi rút gọn: quan hệ tài khoản, đào tạo, hoạt động, đăng ký và minh chứng; không gồm bảng phụ trợ.</text>
+</svg>

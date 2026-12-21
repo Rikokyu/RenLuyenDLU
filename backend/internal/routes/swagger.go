@@ -43,6 +43,14 @@ const openAPIDocument = `{
         "summary": "Lấy hồ sơ, điểm rèn luyện và lịch sử hoạt động của tài khoản hiện tại",
         "security": [{"BearerAuth": []}],
         "responses": {"200": {"description": "Thông tin người dùng và dữ liệu hiển thị hồ sơ"}, "401": {"description": "Chưa đăng nhập"}}
+      },
+      "put": {
+        "tags": ["Hồ sơ"],
+        "summary": "Cập nhật thông tin cá nhân của tài khoản hiện tại",
+        "description": "Chỉ giảng viên chủ nhiệm và trợ lý công tác sinh viên được cập nhật hồ sơ. Họ và tên chỉ chứa chữ cái cùng dấu cách, dấu gạch nối hoặc dấu nháy; mỗi phần tối đa 100 ký tự.",
+        "security": [{"BearerAuth": []}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["firstName", "lastName", "gender", "birthDay", "phone"], "properties": {"firstName": {"type": "string", "maxLength": 100}, "lastName": {"type": "string", "maxLength": 100}, "gender": {"type": "string", "enum": ["Nam", "Nữ", "Khác"]}, "birthDay": {"type": "string", "format": "date"}, "birthPlace": {"type": "string"}, "phone": {"type": "string"}}}}}},
+        "responses": {"200": {"description": "Hồ sơ đã được cập nhật"}, "400": {"description": "Thông tin hồ sơ không hợp lệ"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Vai trò không được phép cập nhật hồ sơ"}}
       }
     },
     "/auth/password": {
@@ -85,7 +93,7 @@ const openAPIDocument = `{
         "summary": "Lấy ảnh minh họa hoạt động",
         "security": [{"BearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
-        "responses": {"200": {"description": "Ảnh hoạt động", "content": {"image/jpeg": {}, "image/png": {}, "image/gif": {}, "image/webp": {}}}, "204": {"description": "Hoạt động chưa có ảnh"}, "404": {"description": "Không tìm thấy hoạt động"}}
+        "responses": {"200": {"description": "Ảnh hoạt động", "content": {"image/jpeg": {}, "image/png": {}, "image/gif": {}, "image/webp": {}}}, "204": {"description": "Hoạt động chưa có ảnh"}, "404": {"description": "Không tìm thấy hoạt động"}, "503": {"description": "Kho lưu trữ ảnh tạm thời không khả dụng"}}
       },
       "post": {
         "tags": ["Hoạt động"],
@@ -93,7 +101,7 @@ const openAPIDocument = `{
         "security": [{"BearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
         "requestBody": {"required": true, "content": {"multipart/form-data": {"schema": {"type": "object", "required": ["image"], "properties": {"image": {"type": "string", "format": "binary"}}}}}},
-        "responses": {"200": {"description": "Đã lưu ảnh"}, "400": {"description": "Ảnh không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Ảnh vượt quá 5 MB"}}
+        "responses": {"200": {"description": "Đã lưu ảnh"}, "400": {"description": "Ảnh không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Ảnh vượt quá 5 MB"}, "503": {"description": "Kho lưu trữ ảnh tạm thời không khả dụng"}}
       }
     },
     "/activities/{id}/attachments": {
@@ -114,7 +122,7 @@ const openAPIDocument = `{
           {"name": "period_index", "in": "query", "required": false, "description": "Vị trí đợt trong hoạt động, bắt đầu từ 0; dùng khi tải tệp cho một đợt.", "schema": {"type": "integer", "minimum": 0}}
         ],
         "requestBody": {"required": true, "content": {"multipart/form-data": {"schema": {"type": "object", "required": ["files"], "properties": {"files": {"type": "array", "items": {"type": "string", "format": "binary"}}}}}}},
-        "responses": {"201": {"description": "Đã lưu các tệp"}, "400": {"description": "Tệp không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Tổng dung lượng tệp vượt giới hạn"}}
+        "responses": {"201": {"description": "Đã lưu các tệp"}, "400": {"description": "Tệp không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Tổng dung lượng tệp vượt giới hạn"}, "503": {"description": "Kho lưu trữ tệp tạm thời không khả dụng; không ghi metadata"}}
       }
     },
     "/activities/{id}/attachments/{attachmentID}": {
@@ -126,7 +134,7 @@ const openAPIDocument = `{
           {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
           {"name": "attachmentID", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}
         ],
-        "responses": {"200": {"description": "Nội dung tệp"}, "404": {"description": "Không tìm thấy tệp"}}
+        "responses": {"200": {"description": "Nội dung tệp"}, "404": {"description": "Không tìm thấy tệp"}, "502": {"description": "Không thể truy cập kho lưu trữ"}}
       }
     },
     "/activities/{id}/registrations": {

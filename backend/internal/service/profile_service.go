@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode"
 
 	"renluyen-dlu-backend/internal/dto"
 
@@ -137,6 +138,36 @@ func (s *authService) GetProfile(ctx context.Context, userID int64) (Profile, er
 	return profile, err
 }
 
+func validProfileName(name string) bool {
+	if len(name) > 400 {
+		return false
+	}
+	runes := []rune(name)
+	if len(runes) == 0 || len(runes) > 100 {
+		return false
+	}
+
+	previousWasNameCharacter := false
+	for index, current := range runes {
+		switch {
+		case unicode.IsLetter(current):
+			previousWasNameCharacter = true
+		case unicode.IsMark(current):
+			if !previousWasNameCharacter {
+				return false
+			}
+		case current == ' ' || current == '-' || current == '\'' || current == '’':
+			if !previousWasNameCharacter || index == len(runes)-1 || !unicode.IsLetter(runes[index+1]) {
+				return false
+			}
+			previousWasNameCharacter = false
+		default:
+			return false
+		}
+	}
+	return previousWasNameCharacter
+}
+
 func (s *authService) UpdateProfile(
 	ctx context.Context,
 	userID int64,
@@ -150,7 +181,7 @@ func (s *authService) UpdateProfile(
 	input.Phone = strings.TrimSpace(input.Phone)
 	birthDay, err := time.Parse("2006-01-02", input.BirthDay)
 	validGender := input.Gender == "Nam" || input.Gender == "Nữ" || input.Gender == "Khác"
-	if userID <= 0 || input.FirstName == "" || input.LastName == "" ||
+	if userID <= 0 || !validProfileName(input.FirstName) || !validProfileName(input.LastName) ||
 		!validGender || input.Phone == "" || err != nil ||
 		birthDay.After(time.Now()) {
 		return Profile{}, ErrInvalidProfile

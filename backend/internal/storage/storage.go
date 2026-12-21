@@ -2,7 +2,13 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"io"
+)
+
+var (
+	ErrStorageUnavailable = errors.New("object storage unavailable")
+	ErrObjectNotFound     = errors.New("object not found")
 )
 
 type Storage interface {

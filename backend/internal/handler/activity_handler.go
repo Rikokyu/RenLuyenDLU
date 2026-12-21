@@ -346,6 +346,8 @@ func writeActivityError(c *gin.Context, err error) {
 		status, message = http.StatusBadRequest, err.Error()
 	case errors.Is(err, service.ErrInvalidActivityImage):
 		status, message = http.StatusBadRequest, err.Error()
+	case errors.Is(err, storage.ErrStorageUnavailable):
+		status, message = http.StatusServiceUnavailable, "Kho lưu trữ ảnh tạm thời không khả dụng. Vui lòng thử lại sau."
 	case errors.Is(err, storage.ErrImageNotFound):
 		status, message = http.StatusNotFound, "Hoạt động chưa có ảnh minh họa"
 	case errors.Is(err, service.ErrNotActivityManager):

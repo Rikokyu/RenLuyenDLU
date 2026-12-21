@@ -2,13 +2,39 @@ package storage
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
 	"net/http/httptest"
 	"strings"
 	"testing"
+
+	"github.com/minio/minio-go/v7"
 )
+
+func TestWrapMinIOErrorDistinguishesMissingObjectFromUnavailableStorage(t *testing.T) {
+	missing := wrapMinIOError("get", minio.ErrorResponse{Code: "NoSuchKey"})
+	if !errors.Is(missing, ErrObjectNotFound) {
+		t.Fatalf("expected missing-object error, got %v", missing)
+	}
+	if errors.Is(missing, ErrStorageUnavailable) {
+		t.Fatalf("missing object must not be reported as unavailable storage: %v", missing)
+	}
+
+	missingBucket := wrapMinIOError("get", minio.ErrorResponse{Code: "NoSuchBucket"})
+	if !errors.Is(missingBucket, ErrStorageUnavailable) {
+		t.Fatalf("missing bucket must be reported as unavailable storage: %v", missingBucket)
+	}
+
+	unavailable := wrapMinIOError("get", errors.New("connection refused"))
+	if !errors.Is(unavailable, ErrStorageUnavailable) {
+		t.Fatalf("expected unavailable-storage error, got %v", unavailable)
+	}
+	if errors.Is(unavailable, ErrObjectNotFound) {
+		t.Fatalf("storage outage must not be reported as a missing object: %v", unavailable)
+	}
+}
 
 func TestMinIOStorageObjectLifecycle(t *testing.T) {
 	const content = "image bytes"

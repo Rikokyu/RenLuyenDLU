@@ -1,16 +1,19 @@
 package handler
 
 import (
+	"context"
 	"crypto/rand"
 	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
+	"log"
 	"mime"
 	"net/http"
 	"path"
 	"strconv"
 	"strings"
+	"time"
 	"unicode"
 
 	"renluyen-dlu-backend/internal/repository"
@@ -216,7 +219,7 @@ func (h *ActivityAttachmentHandler) Upload(c *gin.Context) {
 		contentType := http.DetectContentType(data)
 		if putErr := h.storage.Put(c.Request.Context(), objectKey, contentType, data); putErr != nil {
 			h.cleanupUploaded(c, uploadedObjects)
-			c.JSON(http.StatusInternalServerError, gin.H{"status": "error", "message": "Không thể tải tệp lên kho lưu trữ"})
+			writeAttachmentUploadStorageError(c, putErr)
 			return
 		}
 		uploadedObjects = append(uploadedObjects, objectKey)
@@ -275,12 +278,16 @@ func (h *ActivityAttachmentHandler) Download(c *gin.Context) {
 	}
 	object, err := h.storage.Get(c.Request.Context(), attachment.ObjectKey)
 	if err != nil {
-		c.JSON(http.StatusNotFound, gin.H{"status": "error", "message": "Tệp đính kèm chưa được tải lên kho lưu trữ"})
+		writeAttachmentDownloadStorageError(c, err)
 		return
 	}
 	defer object.Close()
 	data, err := io.ReadAll(io.LimitReader(object, maxActivityAttachmentSize+1))
-	if err != nil || len(data) > maxActivityAttachmentSize {
+	if err != nil {
+		writeAttachmentDownloadStorageError(c, fmt.Errorf("read activity attachment from storage: %w", errors.Join(storage.ErrStorageUnavailable, err)))
+		return
+	}
+	if len(data) > maxActivityAttachmentSize {
 		c.JSON(http.StatusInternalServerError, gin.H{"status": "error", "message": "Không thể đọc tệp đính kèm"})
 		return
 	}
@@ -290,9 +297,38 @@ func (h *ActivityAttachmentHandler) Download(c *gin.Context) {
 	c.Data(http.StatusOK, attachment.ContentType, data)
 }
 
+func writeAttachmentDownloadStorageError(c *gin.Context, err error) {
+	if errors.Is(err, storage.ErrObjectNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{
+			"status":  "error",
+			"code":    "attachment_not_found",
+			"message": "Không tìm thấy tệp đính kèm trong kho lưu trữ.",
+		})
+		return
+	}
+	log.Printf("activity attachment storage download failed: %v", err)
+	c.JSON(http.StatusBadGateway, gin.H{
+		"status":  "error",
+		"code":    "storage_unavailable",
+		"message": "Không thể tải tệp từ kho lưu trữ. Vui lòng thử lại sau.",
+	})
+}
+
+func writeAttachmentUploadStorageError(c *gin.Context, err error) {
+	log.Printf("activity attachment storage upload failed: %v", err)
+	c.JSON(http.StatusServiceUnavailable, gin.H{
+		"status":  "error",
+		"code":    "storage_unavailable",
+		"message": "Kho lưu trữ tệp tạm thời không khả dụng. Chưa ghi nhận tệp; vui lòng thử lại sau.",
+	})
+}
+
 func (h *ActivityAttachmentHandler) cleanupUploaded(c *gin.Context, objectKeys []string) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
 	for _, objectKey := range objectKeys {
-		if err := h.storage.Delete(c.Request.Context(), objectKey); err != nil {
+		if err := h.storage.Delete(ctx, objectKey); err != nil {
+			log.Printf("activity attachment cleanup failed for %q: %v", objectKey, err)
 			c.Error(fmt.Errorf("cleanup failed activity attachment %q: %w", objectKey, err))
 		}
 	}

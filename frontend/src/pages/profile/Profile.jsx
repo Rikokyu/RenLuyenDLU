@@ -150,6 +150,7 @@ export default function Profile() {
                 value={form?.firstName || ""}
                 onChange={(event) => setForm({ ...form, firstName: event.target.value })}
                 required
+                maxLength={100}
               />
             </label>
             <label>
@@ -158,6 +159,7 @@ export default function Profile() {
                 value={form?.lastName || ""}
                 onChange={(event) => setForm({ ...form, lastName: event.target.value })}
                 required
+                maxLength={100}
               />
             </label>
             <label>
