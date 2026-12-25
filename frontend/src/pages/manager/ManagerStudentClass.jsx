@@ -31,6 +31,13 @@ function classStats(students, code) {
   };
 }
 
+function majorCategory(programCode) {
+  const code = String(programCode || "").trim().toUpperCase();
+  if (/(^|-)PM$/.test(code)) return "PM";
+  if (/(^|-)MMT$/.test(code)) return "MMT";
+  return "";
+}
+
 const academicStatuses = [
   ["STUDYING", "Đang học"],
   ["LEAVE", "Nghỉ học"],
@@ -60,7 +67,6 @@ export default function ManagerStudentClass({
   isSyncing,
   dataError,
   onOpenClassModal,
-  onOpenScores,
   onImport,
   onDownloadTemplate,
   isImporting,
@@ -76,18 +82,29 @@ export default function ManagerStudentClass({
   const importInputRef = useRef(null);
   const faculties = [...new Set(classes.map((item) => item.faculty).filter(Boolean))];
   const availableMajors = [
-    ...new Map(
-      classes
-        .filter((item) => facultyFilter === "Tất cả khoa" || item.faculty === facultyFilter)
-        .filter((item) => item.majorCode)
-        .map((item) => [item.majorCode, item]),
-    ).values(),
-  ];
-  const availableClasses = classes.filter(
-    (item) =>
-      (facultyFilter === "Tất cả khoa" || item.faculty === facultyFilter) &&
-      (majorFilter === "Tất cả chuyên ngành" || item.majorCode === majorFilter),
+    { code: "PM", name: "PM (Phần mềm)" },
+    { code: "MMT", name: "MMT (Mạng máy tính)" },
+  ].filter((major) =>
+    students.some(
+      (student) =>
+        (facultyFilter === "Tất cả khoa" ||
+          student.facultyName === facultyFilter) &&
+        majorCategory(student.studyProgramId) === major.code,
+    ),
   );
+  const availableClasses = classes.filter((item) => {
+    if (facultyFilter !== "Tất cả khoa" && item.faculty !== facultyFilter) {
+      return false;
+    }
+    if (majorFilter === "Tất cả chuyên ngành") return true;
+    return students.some(
+      (student) =>
+        student.classCode === item.code &&
+        (facultyFilter === "Tất cả khoa" ||
+          student.facultyName === facultyFilter) &&
+        majorCategory(student.studyProgramId) === majorFilter,
+    );
+  });
   const filteredStudents = useMemo(
     () =>
       students.filter((item) => {
@@ -99,7 +116,7 @@ export default function ManagerStudentClass({
           (facultyFilter === "Tất cả khoa" ||
             item.facultyName === facultyFilter) &&
           (majorFilter === "Tất cả chuyên ngành" ||
-            item.studyProgramId === majorFilter) &&
+            majorCategory(item.studyProgramId) === majorFilter) &&
           (statusFilter === "Tất cả trạng thái" ||
             (item.academicStatus || "STUDYING") === statusFilter)
         );
@@ -258,8 +275,8 @@ export default function ManagerStudentClass({
             >
               <option value="Tất cả chuyên ngành">Tất cả chuyên ngành</option>
               {availableMajors.map((item) => (
-                <option key={item.majorCode} value={item.majorCode}>
-                  {item.majorName || item.majorCode}
+                <option key={item.code} value={item.code}>
+                  {item.name}
                 </option>
               ))}
             </select>
@@ -327,7 +344,7 @@ export default function ManagerStudentClass({
                       <small>{item.studyProgramName || item.studyProgramId || "Chưa cập nhật"}</small>
                     </td>
                     <td>
-                      <strong>{item.phone || "Chưa cập nhật SĐT"}</strong>
+                      {item.phone && <strong>{item.phone}</strong>}
                       <small>Giới tính: {item.gender || "Chưa cập nhật"}</small>
                       <small>Ngày sinh: {formatBirthDay(item.birthDay)}</small>
                     </td>
@@ -347,7 +364,7 @@ export default function ManagerStudentClass({
                           <option key={value} value={value}>{label}</option>
                         ))}
                       </select>
-                      <small>{item.isInClass ? "Đang trong lớp" : "Lớp không hoạt động"}</small>
+                      <small>{item.isInClass ? "Đang trong lớp" : "Không trong lớp"}</small>
                     </td>
                     <td>
                       <div className="manager-row-actions">
@@ -358,12 +375,6 @@ export default function ManagerStudentClass({
                           aria-label="Sửa sinh viên"
                         >
                           <Icon name="custom" />
-                        </button>
-                        <button
-                          onClick={() => onOpenScores(item.classCode)}
-                          aria-label="Xem điểm rèn luyện"
-                        >
-                          <Icon name="report" />
                         </button>
                         <button
                           onClick={() => onDelete("student", item.id)}
@@ -394,7 +405,6 @@ export default function ManagerStudentClass({
         <ClassGrid
           classes={classes}
           students={students}
-          onOpenScores={onOpenScores}
           onOpenClassModal={onOpenClassModal}
           onDelete={onDelete}
         />
@@ -406,7 +416,6 @@ export default function ManagerStudentClass({
 function ClassGrid({
   classes,
   students,
-  onOpenScores,
   onOpenClassModal,
   onDelete,
 }) {
@@ -494,9 +503,6 @@ function ClassGrid({
                 </dd>
               </dl>
               <footer>
-                <button onClick={() => onOpenScores(item.code)}>
-                  <Icon name="report" /> Xem điểm rèn luyện
-                </button>
                 <button
                   onClick={() => onOpenClassModal(item)}
                   aria-label={`Sửa lớp ${item.code}`}

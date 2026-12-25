@@ -43,6 +43,14 @@ const openAPIDocument = `{
         "summary": "Lấy hồ sơ, điểm rèn luyện và lịch sử hoạt động của tài khoản hiện tại",
         "security": [{"BearerAuth": []}],
         "responses": {"200": {"description": "Thông tin người dùng và dữ liệu hiển thị hồ sơ"}, "401": {"description": "Chưa đăng nhập"}}
+      },
+      "put": {
+        "tags": ["Hồ sơ"],
+        "summary": "Cập nhật thông tin cá nhân của tài khoản hiện tại",
+        "description": "Chỉ giảng viên chủ nhiệm và trợ lý công tác sinh viên được cập nhật hồ sơ. Họ và tên chỉ chứa chữ cái cùng dấu cách, dấu gạch nối hoặc dấu nháy; mỗi phần tối đa 100 ký tự.",
+        "security": [{"BearerAuth": []}],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["firstName", "lastName", "gender", "birthDay", "phone"], "properties": {"firstName": {"type": "string", "maxLength": 100}, "lastName": {"type": "string", "maxLength": 100}, "gender": {"type": "string", "enum": ["Nam", "Nữ", "Khác"]}, "birthDay": {"type": "string", "format": "date"}, "birthPlace": {"type": "string"}, "phone": {"type": "string"}}}}}},
+        "responses": {"200": {"description": "Hồ sơ đã được cập nhật"}, "400": {"description": "Thông tin hồ sơ không hợp lệ"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Vai trò không được phép cập nhật hồ sơ"}}
       }
     },
     "/auth/password": {
@@ -54,13 +62,38 @@ const openAPIDocument = `{
         "responses": {"200": {"description": "Đổi mật khẩu thành công"}, "400": {"description": "Yêu cầu không hợp lệ"}, "401": {"description": "Mật khẩu hiện tại không đúng"}}
       }
     },
+    "/notifications": {
+      "get": {
+        "tags": ["Thông báo"],
+        "summary": "Lấy thông báo đã lưu của tài khoản hiện tại",
+        "security": [{"BearerAuth": []}],
+        "responses": {"200": {"description": "Danh sách tối đa 30 thông báo gần nhất"}, "401": {"description": "Chưa đăng nhập"}}
+      }
+    },
+    "/notifications/read-all": {
+      "put": {
+        "tags": ["Thông báo"],
+        "summary": "Đánh dấu tất cả thông báo là đã đọc",
+        "security": [{"BearerAuth": []}],
+        "responses": {"204": {"description": "Đã cập nhật"}, "401": {"description": "Chưa đăng nhập"}}
+      }
+    },
+    "/notifications/{id}/read": {
+      "put": {
+        "tags": ["Thông báo"],
+        "summary": "Đánh dấu một thông báo là đã đọc",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "responses": {"204": {"description": "Đã cập nhật"}, "400": {"description": "Mã thông báo không hợp lệ"}, "404": {"description": "Không tìm thấy thông báo"}}
+      }
+    },
     "/activities/{id}/image": {
       "get": {
         "tags": ["Hoạt động"],
         "summary": "Lấy ảnh minh họa hoạt động",
         "security": [{"BearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
-        "responses": {"200": {"description": "Ảnh hoạt động", "content": {"image/jpeg": {}, "image/png": {}, "image/gif": {}, "image/webp": {}}}, "404": {"description": "Hoạt động chưa có ảnh"}}
+        "responses": {"200": {"description": "Ảnh hoạt động", "content": {"image/jpeg": {}, "image/png": {}, "image/gif": {}, "image/webp": {}}}, "204": {"description": "Hoạt động chưa có ảnh"}, "404": {"description": "Không tìm thấy hoạt động"}, "503": {"description": "Kho lưu trữ ảnh tạm thời không khả dụng"}}
       },
       "post": {
         "tags": ["Hoạt động"],
@@ -68,7 +101,70 @@ const openAPIDocument = `{
         "security": [{"BearerAuth": []}],
         "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
         "requestBody": {"required": true, "content": {"multipart/form-data": {"schema": {"type": "object", "required": ["image"], "properties": {"image": {"type": "string", "format": "binary"}}}}}},
-        "responses": {"200": {"description": "Đã lưu ảnh"}, "400": {"description": "Ảnh không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Ảnh vượt quá 5 MB"}}
+        "responses": {"200": {"description": "Đã lưu ảnh"}, "400": {"description": "Ảnh không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Ảnh vượt quá 5 MB"}, "503": {"description": "Kho lưu trữ ảnh tạm thời không khả dụng"}}
+      }
+    },
+    "/activities/{id}/attachments": {
+      "get": {
+        "tags": ["Hoạt động"],
+        "summary": "Lấy danh sách tệp đính kèm của hoạt động",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "responses": {"200": {"description": "Danh sách tệp"}, "404": {"description": "Không tìm thấy hoạt động"}}
+      },
+      "post": {
+        "tags": ["Hoạt động"],
+        "summary": "Tải tối đa 10 tệp, mỗi tệp tối đa 20 MB, lên MinIO",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "period_id", "in": "query", "required": false, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "period_index", "in": "query", "required": false, "description": "Vị trí đợt trong hoạt động, bắt đầu từ 0; dùng khi tải tệp cho một đợt.", "schema": {"type": "integer", "minimum": 0}}
+        ],
+        "requestBody": {"required": true, "content": {"multipart/form-data": {"schema": {"type": "object", "required": ["files"], "properties": {"files": {"type": "array", "items": {"type": "string", "format": "binary"}}}}}}},
+        "responses": {"201": {"description": "Đã lưu các tệp"}, "400": {"description": "Tệp không hợp lệ"}, "403": {"description": "Không có quyền sửa hoạt động"}, "413": {"description": "Tổng dung lượng tệp vượt giới hạn"}, "503": {"description": "Kho lưu trữ tệp tạm thời không khả dụng; không ghi metadata"}}
+      }
+    },
+    "/activities/{id}/attachments/{attachmentID}": {
+      "get": {
+        "tags": ["Hoạt động"],
+        "summary": "Tải một tệp đính kèm của hoạt động",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "attachmentID", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}
+        ],
+        "responses": {"200": {"description": "Nội dung tệp"}, "404": {"description": "Không tìm thấy tệp"}, "502": {"description": "Không thể truy cập kho lưu trữ"}}
+      }
+    },
+    "/activities/{id}/registrations": {
+      "post": {
+        "tags": ["Hoạt động"],
+        "summary": "Đăng ký hoạt động hoặc gửi yêu cầu chờ duyệt",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "requestBody": {"content": {"application/json": {"schema": {"type": "object", "properties": {"periodId": {"type": "integer", "format": "int64"}}}}}},
+        "responses": {"201": {"description": "Đã đăng ký hoặc đã gửi yêu cầu"}, "400": {"description": "Đợt hoạt động không hợp lệ"}, "409": {"description": "Đăng ký đóng hoặc hoạt động đã đủ chỗ"}}
+      },
+      "get": {
+        "tags": ["Hoạt động"],
+        "summary": "Lấy đăng ký đang chờ duyệt (người quản lý hoạt động)",
+        "security": [{"BearerAuth": []}],
+        "parameters": [{"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}],
+        "responses": {"200": {"description": "Danh sách đăng ký chờ duyệt"}, "403": {"description": "Không có quyền duyệt"}}
+      }
+    },
+    "/activities/{id}/registrations/{registrationID}": {
+      "put": {
+        "tags": ["Hoạt động"],
+        "summary": "Duyệt hoặc từ chối yêu cầu đăng ký",
+        "security": [{"BearerAuth": []}],
+        "parameters": [
+          {"name": "id", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}},
+          {"name": "registrationID", "in": "path", "required": true, "schema": {"type": "integer", "format": "int64", "minimum": 1}}
+        ],
+        "requestBody": {"required": true, "content": {"application/json": {"schema": {"type": "object", "required": ["status"], "properties": {"status": {"type": "integer", "enum": [1, 3], "description": "1: duyệt, 3: từ chối"}}}}}},
+        "responses": {"200": {"description": "Đã cập nhật trạng thái"}, "403": {"description": "Không có quyền duyệt"}, "409": {"description": "Đăng ký không còn chờ duyệt hoặc đã hết chỗ"}}
       }
     },
     "/manager/students": {
@@ -198,6 +294,14 @@ const openAPIDocument = `{
         "responses": {"200": {"description": "Danh sách vai trò"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
       }
     },
+    "/manager/faculties": {
+      "get": {
+        "tags": ["Quản lý"],
+        "summary": "Admin: lấy danh sách khoa để phân công trợ lý công tác sinh viên",
+        "security": [{"BearerAuth": []}],
+        "responses": {"200": {"description": "Danh sách khoa đang hoạt động"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
+      }
+    },
     "/student-evidences": {
       "post": {
         "tags": ["Minh chứng"],
@@ -213,7 +317,7 @@ const openAPIDocument = `{
                 "properties": {
                   "registration_id": {"type": "integer", "format": "int64", "minimum": 1},
                   "request_key": {"type": "string"},
-                  "file": {"type": "string", "format": "binary", "description": "Ảnh JPG/PNG, tối đa 5 MB và 20 megapixel"}
+                  "file": {"type": "array", "minItems": 1, "maxItems": 5, "items": {"type": "string", "format": "binary"}, "description": "Mỗi ảnh JPG/PNG tối đa 5 MB và 20 megapixel"}
                 }
               }
             }
@@ -307,7 +411,7 @@ const openAPIDocument = `{
     "/dashboard/overview": {
       "get": {
         "tags": ["Dashboard"],
-        "summary": "Lấy số liệu tổng quan theo vai trò và lớp/khoa được phân công",
+        "summary": "Lấy chỉ số tham gia, hoàn thành và biểu đồ theo phạm vi được phân quyền",
         "security": [{"BearerAuth": []}],
         "responses": {"200": {"description": "Số liệu tổng quan và hoạt động trong phạm vi"}, "401": {"description": "Chưa đăng nhập"}, "403": {"description": "Không đủ quyền"}}
       }
@@ -319,10 +423,10 @@ const openAPIDocument = `{
       "LoginRequest": {"type": "object", "required": ["username", "password"], "properties": {"username": {"type": "string", "example": "2312610"}, "password": {"type": "string", "example": "DLU@2026"}}},
       "GoogleLoginRequest": {"type": "object", "required": ["credential"], "properties": {"credential": {"type": "string", "description": "Google Identity Services ID token"}}},
       "ChangePasswordRequest": {"type": "object", "required": ["oldPassword", "newPassword"], "properties": {"oldPassword": {"type": "string"}, "newPassword": {"type": "string", "minLength": 8}}},
-      "StudentMutation": {"type": "object", "properties": {"studentId": {"type": "string", "example": "2312660"}, "email": {"type": "string"}, "classCode": {"type": "string", "example": "MKK50A"}, "faculty": {"type": "string"}, "gender": {"type": "string"}, "birthDay": {"type": "string", "example": "2005-01-15"}, "firstName": {"type": "string"}, "lastName": {"type": "string"}, "studentName": {"type": "string"}, "isInClass": {"type": "boolean"}, "birthPlace": {"type": "string"}, "phone": {"type": "string"}, "classRoleId": {"type": "integer"}, "studyProgramId": {"type": "string"}, "permanentResidence": {"type": "string"}, "hometownCountry": {"type": "string"}, "hometownProvince": {"type": "string"}, "hometownCity": {"type": "string"}, "hometownAddress": {"type": "string"}}},
+      "StudentMutation": {"type": "object", "properties": {"studentId": {"type": "string", "pattern": "^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$", "example": "2346A001"}, "email": {"type": "string"}, "classCode": {"type": "string", "example": "MKK50A"}, "faculty": {"type": "string"}, "gender": {"type": "string"}, "birthDay": {"type": "string", "example": "2005-01-15"}, "firstName": {"type": "string"}, "lastName": {"type": "string"}, "studentName": {"type": "string"}, "isInClass": {"type": "boolean"}, "birthPlace": {"type": "string"}, "phone": {"type": "string"}, "classRoleId": {"type": "integer"}, "studyProgramId": {"type": "string"}, "permanentResidence": {"type": "string"}, "hometownCountry": {"type": "string"}, "hometownProvince": {"type": "string"}, "hometownCity": {"type": "string"}, "hometownAddress": {"type": "string"}}},
       "ClassMutation": {"type": "object", "properties": {"code": {"type": "string", "example": "MKK50A"}, "faculty": {"type": "string"}, "academicYear": {"type": "string"}}},
       "AccountMutation": {"type": "object", "properties": {"name": {"type": "string"}, "username": {"type": "string"}, "email": {"type": "string"}, "password": {"type": "string", "description": "Không gửi để giữ nguyên mật khẩu khi cập nhật"}, "gender": {"type": "string"}, "birthDay": {"type": "string"}, "phone": {"type": "string"}, "roleCode": {"type": "string"}, "unit": {"type": "string"}, "classCode": {"type": "string"}, "position": {"type": "string"}, "active": {"type": "boolean"}}},
-      "EvidenceStatusMutation": {"type": "object", "required": ["evidence_id", "status"], "properties": {"evidence_id": {"type": "integer", "format": "int64", "minimum": 1}, "status": {"type": "integer", "description": "1: duyệt, 2: từ chối"}}},
+      "EvidenceStatusMutation": {"type": "object", "required": ["evidence_id", "status"], "properties": {"evidence_id": {"type": "integer", "format": "int64", "minimum": 1}, "status": {"type": "integer", "enum": [1, 2, 3], "description": "1: duyệt, 2: từ chối, 3: yêu cầu bổ sung"}, "rejection_reason": {"type": "string", "maxLength": 1000, "description": "Bắt buộc khi từ chối hoặc yêu cầu bổ sung"}}},
       "EvidenceApproveMutation": {"type": "object", "required": ["evidence_ids"], "properties": {"evidence_ids": {"type": "array", "minItems": 1, "items": {"type": "integer", "format": "int64", "minimum": 1}}}}
       ,"EvidenceSubmitMutation": {"type": "object", "required": ["activityId", "data"], "properties": {"activityId": {"type": "integer", "format": "int64", "minimum": 1}, "data": {"type": "string", "description": "Data URL ảnh JPEG hoặc PNG, tối đa 5 MB"}}}
     }

@@ -1,0 +1,20 @@
+{
+    "data":  [
+                 {
+                     "class_code":  "ITK46A",
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "is_current":  true,
+                     "started_at":  "2026-12-15T08:38:46.623353Z",
+                     "student_class_history_id":  7,
+                     "student_code":  "2246A002",
+                     "student_id":  7,
+                     "updated_at":  "2026-12-16T13:44:25.151626Z"
+                 }
+             ],
+    "message":  "Lấy lịch sử lớp sinh viên thành công",
+    "page":  1,
+    "page_size":  500,
+    "success":  true,
+    "total":  1
+}

@@ -8,7 +8,10 @@ import {
   deleteManagerStudent,
   getManagerAccounts,
   getManagerClasses,
+  getManagerFaculties,
   getManagerRoles,
+  getManagerPermissions,
+  getRolePermissions,
   getManagerStudents,
   resetManagerAccountPassword,
   saveManagerAccount,
@@ -91,9 +94,18 @@ function ModalShell({
   );
 }
 
-function AccountModal({ initialData, roles, classes, onClose, onSave }) {
+function AccountModal({
+  initialData,
+  roles,
+  classes,
+  faculties,
+  onClose,
+  onSave,
+}) {
   const [assignmentError, setAssignmentError] = useState("");
-  const faculties = [...new Set(classes.map((item) => item.faculty).filter(Boolean))];
+  const classFaculties = [
+    ...new Set(classes.map((item) => item.faculty).filter(Boolean)),
+  ];
   const initialClass = classes.find(
     (item) => item.code === initialData?.classCode,
   );
@@ -115,7 +127,7 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
     academicStatus: initialData?.academicStatus || "STUDYING",
     roleCode:
       initialData?.roleCode ||
-      roles.find((role) => role.code === "STUDENT_AFFAIRS_ASSISTANT")?.code ||
+      roles.find((role) => role.code === "STUDENT")?.code ||
       roles[0]?.code ||
       "",
     unit: initialData?.unit || "",
@@ -123,6 +135,15 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
     position: initialData?.position || "",
     active: initialData?.active ?? true,
   }));
+  const availableRoles = roles.filter((role) => {
+    if (initialData?.roleCode === "ADMIN" || initialData?.roleCode === "STUDENT_AFFAIRS_ASSISTANT") {
+      return role.code === initialData.roleCode;
+    }
+    if (role.code === "ADMIN" || role.code === "STUDENT_AFFAIRS_ASSISTANT") {
+      return Boolean(initialData && role.code === initialData.roleCode);
+    }
+    return true;
+  });
   function update(key, value) {
     if (key === "classCode" || key === "position" || key === "unit") {
       setAssignmentError("");
@@ -177,8 +198,11 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
       setAssignmentError("Chọn khoa phụ trách cho trợ lý công tác sinh viên.");
       return;
     }
-    if (isStudent && !/^\d{7}$/.test(form.studentId)) {
-      setAssignmentError("Mã sinh viên phải gồm đúng 7 chữ số.");
+    if (
+      isStudent &&
+      !/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$/.test(form.studentId)
+    ) {
+      setAssignmentError("Mã sinh viên phải gồm đúng 8 ký tự chữ và số.");
       return;
     }
 
@@ -262,7 +286,6 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
             inputMode="numeric"
             maxLength={10}
             pattern="[0-9]{10}"
-            required
           />
         </label>
 
@@ -273,7 +296,7 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
             onChange={(event) => update("roleCode", event.target.value)}
             required
           >
-            {roles.map((role) => (
+            {availableRoles.map((role) => (
                 <option key={role.code} value={role.code}>
                   {role.name}
                 </option>
@@ -287,9 +310,9 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
             <input
               value={form.studentId}
               onChange={(event) => update("studentId", event.target.value)}
-              inputMode="numeric"
-              maxLength={7}
-              pattern="[0-9]{7}"
+              inputMode="text"
+              maxLength={8}
+              pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}"
               required
             />
           </label>
@@ -322,9 +345,12 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
             >
               <option value="">Chọn khoa phụ trách</option>
               {faculties.map((faculty) => (
-                <option key={faculty} value={faculty}>{faculty}</option>
+                <option key={faculty.code} value={faculty.name}>
+                  {faculty.name}
+                </option>
               ))}
             </select>
+            <small>Khoa phụ trách được lưu trong hồ sơ tài khoản trợ lý.</small>
             {assignmentError && (
               <small className="manager-form-error" role="alert">
                 {assignmentError}
@@ -344,7 +370,7 @@ function AccountModal({ initialData, roles, classes, onClose, onSave }) {
               required
             >
               <option value="">Chọn khoa</option>
-              {faculties.map((faculty) => (
+              {classFaculties.map((faculty) => (
                 <option key={faculty} value={faculty}>{faculty}</option>
               ))}
             </select>
@@ -504,7 +530,7 @@ function StudentModal({ initialData, classes, onClose, onSave }) {
     event.preventDefault();
     if (
       !form.name.trim() ||
-      !/^\d{7}$/.test(form.mssv) ||
+      !/^(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}$/.test(form.mssv) ||
       !/^[^\s@]+@dlu\.edu\.vn$/i.test(form.email.trim()) ||
       (form.phone && !/^\d{10}$/.test(form.phone)) ||
       !form.classCode ||
@@ -553,10 +579,10 @@ function StudentModal({ initialData, classes, onClose, onSave }) {
           <input
             value={form.mssv}
             onChange={(event) => update("mssv", event.target.value)}
-            placeholder="21120045"
-            inputMode="numeric"
-            maxLength={7}
-            pattern="[0-9]{7}"
+            placeholder="2346A001"
+            inputMode="text"
+            maxLength={8}
+            pattern="(?=.*[A-Za-z])(?=.*[0-9])[A-Za-z0-9]{8}"
             required
           />
         </label>
@@ -792,7 +818,20 @@ function ClassModal({ initialData, students, onClose, onSave }) {
 }
 
 function PermissionModal({ onClose }) {
-  const rows = [
+  const [apiPermissions, setApiPermissions] = useState([]);
+  const [rolePermissions, setRolePermissions] = useState([]);
+  const [loadingPermissions, setLoadingPermissions] = useState(true);
+
+  useEffect(() => {
+    Promise.all([getManagerPermissions(), getRolePermissions()])
+      .then(([permissions, assignments]) => {
+        setApiPermissions(permissions || []);
+        setRolePermissions(assignments || []);
+      })
+      .finally(() => setLoadingPermissions(false));
+  }, []);
+
+  const legacyRows = [
     {
       group: "1. Dashboard & Tin tức",
       action: "Xem bảng tin / Tin tức hệ thống",
@@ -802,11 +841,6 @@ function PermissionModal({ onClose }) {
       group: "",
       action: "Xem tổng quan số lượng hoạt động, tỷ lệ tham gia",
       values: ["Toàn trường", "Cấp Khoa", "Cấp Lớp", "✕"],
-    },
-    {
-      group: "",
-      action: "Xem cảnh báo điểm rèn luyện",
-      values: ["Toàn trường", "Cấp Khoa", "Cấp Lớp", "Cá nhân"],
     },
     {
       group: "2. Quản lý Hoạt động",
@@ -884,6 +918,27 @@ function PermissionModal({ onClose }) {
       values: ["✓", "✓", "✓", "✓"],
     },
   ];
+
+  const scopeLabels = {
+    all: "Toàn trường",
+    faculty: "Cấp khoa",
+    assigned_classes: "Cấp lớp",
+    owner: "Cá nhân",
+    public: "Công khai",
+  };
+  const roleCodes = ["admin", "ctsv", "teacher", "student"];
+  const rows = loadingPermissions
+    ? []
+    : apiPermissions.map((permission) => ({
+        group: permission.resource,
+        action: `${permission.name} (${permission.code})`,
+        values: roleCodes.map((roleCode) => {
+          const assignment = rolePermissions.find(
+            (item) => item.roleCode === roleCode && item.permission === permission.code,
+          );
+          return assignment ? scopeLabels[assignment.dataScope] || assignment.dataScope : "✕";
+        }),
+      }));
 
   const headers = [
     "Nhóm chức năng",
@@ -966,84 +1021,13 @@ function PermissionModal({ onClose }) {
   );
 }
 
-function ScoreModal({ classCode, students, onClose }) {
-  const rows = useMemo(
-    () =>
-      students
-        .filter((student) => student.classCode === classCode)
-        .slice(0, 50)
-        .map((student, index) => ({
-          ...student,
-          score: 70 + ((index * 7) % 31),
-          classification: index % 8 === 0 ? "Khá" : "Tốt",
-        })),
-    [classCode, students],
-  );
-
-  return (
-    <ModalShell
-      title={`Điểm rèn luyện — lớp ${classCode}`}
-      subtitle={`Hiển thị ${rows.length} sinh viên đầu tiên của dữ liệu demo.`}
-      icon="report"
-      wide
-      onClose={onClose}
-    >
-      {rows.length === 0 ? (
-        <div className="manager-score-state">
-          Chưa có dữ liệu điểm rèn luyện cho lớp này.
-        </div>
-      ) : (
-        <div className="manager-score-table-wrap">
-          <table className="manager-table manager-score-table">
-            <thead>
-              <tr>
-                <th>STT</th>
-                <th>MSSV</th>
-                <th>HỌ VÀ TÊN</th>
-                <th>LỚP</th>
-                <th>ĐIỂM RL</th>
-                <th>XẾP LOẠI</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((student, index) => (
-                <tr key={student.id}>
-                  <td>{index + 1}</td>
-                  <td>{student.mssv}</td>
-                  <td>
-                    <strong>{student.name}</strong>
-                  </td>
-                  <td>{student.classCode}</td>
-                  <td>
-                    <strong>{student.score}</strong>
-                  </td>
-                  <td>{student.classification}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      <div className="manager-permission-footer">
-        <button
-          type="button"
-          className="manager-button manager-button--outline"
-          onClick={onClose}
-        >
-          Đóng
-        </button>
-      </div>
-    </ModalShell>
-  );
-}
-
 export default function Manager() {
   const currentUser = useCurrentUser();
   const isAdmin = currentUser?.role === "ADMIN";
   const [activeMainTab, setActiveMainTab] = useState("students");
   const [accounts, setAccounts] = useState([]);
   const [roles, setRoles] = useState([]);
+  const [faculties, setFaculties] = useState([]);
 
   const [students, setStudents] = useState([]);
   const [classes, setClasses] = useState([]);
@@ -1069,11 +1053,18 @@ export default function Manager() {
 
   async function reloadManagerData() {
     setDataError("");
-    const [studentResult, classRows, accountRows, roleRows] = await Promise.all([
+    const [
+      studentResult,
+      classRows,
+      accountRows,
+      roleRows,
+      facultyRows,
+    ] = await Promise.all([
       getManagerStudents(),
       getManagerClasses(),
       isAdmin ? getManagerAccounts() : Promise.resolve([]),
       isAdmin ? getManagerRoles() : Promise.resolve([]),
+      isAdmin ? getManagerFaculties() : Promise.resolve([]),
     ]);
     const studentsFromDatabase = Array.isArray(studentResult.data)
       ? studentResult.data
@@ -1082,6 +1073,7 @@ export default function Manager() {
     setClasses(Array.isArray(classRows) ? classRows : []);
     setAccounts(Array.isArray(accountRows) ? accountRows : []);
     setRoles(Array.isArray(roleRows) ? roleRows : []);
+    setFaculties(Array.isArray(facultyRows) ? facultyRows : []);
   }
 
   function notify(message) {
@@ -1222,6 +1214,9 @@ export default function Manager() {
         email: data.email,
         phone: data.phone,
         classCode: data.classCode,
+        studyProgramId: data.studyProgramId,
+        classRoleId: data.classRoleId,
+        isInClass: data.isInClass,
         gender: data.gender,
         birthDay: data.birthDay ? data.birthDay.slice(0, 10) : "",
         studentName: data.studentName,
@@ -1340,6 +1335,9 @@ export default function Manager() {
             email: student.email,
             phone: student.phone,
             classCode: student.classCode,
+            studyProgramId: student.studyProgramId,
+            classRoleId: student.classRoleId,
+            isInClass: student.isInClass,
             gender: student.gender,
             birthDay: student.birthDay,
             firstName: nameParts.join(" "),
@@ -1494,7 +1492,6 @@ export default function Manager() {
           onOpenClassModal={(classData) =>
             setModal({ type: "class", data: classData })
           }
-          onOpenScores={(classCode) => setModal({ type: "scores", classCode })}
         />
       )}
 
@@ -1507,6 +1504,7 @@ export default function Manager() {
           initialData={modal.data}
           roles={roles}
           classes={classes}
+          faculties={faculties}
           onClose={closeModal}
           onSave={saveAccount}
         />
@@ -1527,14 +1525,6 @@ export default function Manager() {
           students={students}
           onClose={closeModal}
           onSave={saveClass}
-        />
-      )}
-
-      {modal?.type === "scores" && (
-        <ScoreModal
-          classCode={modal.classCode}
-          students={students}
-          onClose={closeModal}
         />
       )}
 

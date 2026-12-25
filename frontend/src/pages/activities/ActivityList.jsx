@@ -1,22 +1,25 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useCurrentUser } from "../../hooks/useAuth";
 import {
-  createActivity,
   deleteActivity,
   getActivityErrorMessage,
+  getActivityThumbnail,
   getActivities,
-  getActivityImage,
-  uploadActivityImage,
-  updateActivity,
 } from "../../services/activityService";
+import { getActivityFallbackImage } from "../dashboard/activityArtwork";
+import { sanitizeActivityHtml } from "./activityDescription";
 import "./ActivityList.css";
 
 const statusOptions = [
   "Tất cả trạng thái",
   "Đang mở đăng ký",
   "Đang diễn ra",
+  "Sắp diễn ra",
   "Đã đủ chỗ",
+  "Đã kết thúc",
+  "Đã lưu trữ",
+  "Bản nháp",
 ];
 
 const activityManagerRoles = [
@@ -25,39 +28,39 @@ const activityManagerRoles = [
   "HOMEROOM_TEACHER",
 ];
 const activityManagerAllRoles = ["ADMIN", "STUDENT_AFFAIRS_ASSISTANT"];
-
-const emptyForm = {
-  activityCode: "",
-  title: "",
-  timeBegin: "",
-  timeEnd: "",
-  slot: "",
-  detail: "",
-  score: "0",
-  location: "",
-};
+const activityCategories = [
+  "Tình nguyện",
+  "Học thuật",
+  "Văn – Thể – Mỹ",
+  "Kỹ năng",
+  "Hướng nghiệp",
+  "Câu lạc bộ",
+  "Cuộc thi",
+  "Hội thảo – Tọa đàm",
+  "Thể thao",
+  "Đoàn – Hội",
+];
 
 export default function ActivityList() {
   const user = useCurrentUser();
   const navigate = useNavigate();
+  const location = useLocation();
   const [searchParams] = useSearchParams();
   const statusParam = searchParams.get("status");
   const canManageActivities = activityManagerRoles.includes(user?.role);
   const canManageAllActivities = activityManagerAllRoles.includes(user?.role);
+  const endedPage = location.pathname === "/activities/ended";
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState(() => getStatusFromQuery(statusParam));
+  const [category, setCategory] = useState("");
   const [activities, setActivities] = useState([]);
   const [total, setTotal] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [viewMode, setViewMode] = useState("grid");
+  const [activityImages, setActivityImages] = useState({});
+  const [activityImagesError, setActivityImagesError] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
-  const [editingActivity, setEditingActivity] = useState(null);
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [form, setForm] = useState(emptyForm);
-  const [imageFile, setImageFile] = useState(null);
-  const [saving, setSaving] = useState(false);
-  const [formError, setFormError] = useState("");
   const [toast, setToast] = useState("");
 
   useEffect(() => {
@@ -66,11 +69,22 @@ export default function ActivityList() {
     return () => window.clearTimeout(timer);
   }, [toast]);
 
+  useEffect(() => {
+    if (!location.state?.notice) return;
+    setToast(location.state.notice);
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.pathname, location.state, navigate]);
+
   const loadActivities = useCallback(async (signal) => {
     setLoading(true);
     setError("");
     try {
-      const result = await getActivities({ search, signal });
+      const result = await getActivities({
+        search,
+        includeDrafts: canManageActivities,
+        includeArchived: canManageAllActivities && (endedPage || status === "Đã lưu trữ"),
+        signal,
+      });
       setActivities(result.items);
       setTotal(result.total);
     } catch (requestError) {
@@ -80,7 +94,7 @@ export default function ActivityList() {
     } finally {
       if (!signal.aborted) setLoading(false);
     }
-  }, [search]);
+  }, [canManageActivities, canManageAllActivities, endedPage, search, status]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -98,106 +112,71 @@ export default function ActivityList() {
   const filteredActivities = useMemo(
     () => activities.filter((activity) => {
       const activityStatus = getActivityStatus(activity).label;
-      return activityStatus !== "Đã kết thúc" &&
-        (status === statusOptions[0] || activityStatus === status);
+      if (!endedPage && activityStatus === "Đã kết thúc") return false;
+      if (endedPage && activityStatus !== "Đã kết thúc" && activityStatus !== "Đã lưu trữ") return false;
+      if (!canManageAllActivities && activityStatus === "Đã lưu trữ") return false;
+      return (status === statusOptions[0] || activityStatus === status) &&
+        (!category || activity.activityCategory === category);
+    }).sort((left,right) => {
+      const leftStatus=getActivityStatus(left).label;
+      const rightStatus=getActivityStatus(right).label;
+      const rank=(item)=>{
+        const label=getActivityStatus(item).label;
+        if(label==="Đang diễn ra") return 0;
+        if(label==="Đang mở đăng ký") return 1;
+        if(label==="Đã đủ chỗ") return 2;
+        if(label==="Sắp diễn ra") return 3;
+        if(label==="Đã kết thúc") return 4;
+        if(label==="Đã lưu trữ") return 5;
+        return 6;
+      };
+      if(rank(left)!==rank(right)) return rank(left)-rank(right);
+      return new Date(left.timeBegin).getTime()-new Date(right.timeBegin).getTime();
     }),
-    [activities, status],
+    [activities, category, status, endedPage, canManageAllActivities],
   );
+  const savedDraftCount = activities.filter((activity) => activity.isDraft).length;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    const objectUrls = [];
+
+    if (viewMode !== "grid" || filteredActivities.length === 0) {
+      setActivityImages({});
+      setActivityImagesError("");
+      return () => controller.abort();
+    }
+
+    setActivityImages({});
+    setActivityImagesError("");
+    Promise.all(filteredActivities.map(async (activity) => {
+      try {
+        const image = await getActivityThumbnail(activity.id, { signal: controller.signal });
+        if (!image || controller.signal.aborted) return null;
+        const url = URL.createObjectURL(image);
+        objectUrls.push(url);
+        return { id: activity.id, url };
+      } catch (requestError) {
+        if (requestError.name === "AbortError" || requestError.code === "ERR_CANCELED") return null;
+        return { id: activity.id, error: getActivityErrorMessage(requestError) };
+      }
+    })).then((results) => {
+      if (controller.signal.aborted) return;
+      setActivityImages(Object.fromEntries(
+        results.filter((result) => result?.url).map(({ id, url }) => [id, url]),
+      ));
+      const failedImage = results.find((result) => result?.error);
+      if (failedImage) setActivityImagesError(failedImage.error);
+    });
+
+    return () => {
+      controller.abort();
+      objectUrls.forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [filteredActivities, viewMode]);
 
   function startCreate() {
-    setEditingActivity(null);
-    setIsFormOpen(true);
-    setForm(emptyForm);
-    setImageFile(null);
-    setFormError("");
-    setToast("");
-  }
-
-  function startEdit(activity) {
-    setEditingActivity(activity);
-    setIsFormOpen(true);
-    setForm({
-      activityCode: activity.activityCode || "",
-      title: activity.title || "",
-      timeBegin: toDateTimeLocal(activity.timeBegin),
-      timeEnd: toDateTimeLocal(activity.timeEnd),
-      slot: String(activity.slot ?? ""),
-      detail: activity.detail || "",
-      score: String(activity.score ?? 0),
-      location: activity.location || "",
-    });
-    setImageFile(null);
-    setFormError("");
-    setToast("");
-  }
-
-  async function submitActivity(event) {
-    event.preventDefault();
-    setSaving(true);
-    setFormError("");
-    try {
-      if (imageFile && imageFile.size > 5 * 1024 * 1024) {
-        setFormError("Ảnh minh họa không được vượt quá 5 MB.");
-        return;
-      }
-      if (imageFile && imageFile.type &&
-          !["image/jpeg", "image/png", "image/gif", "image/webp"].includes(imageFile.type)) {
-        setFormError("Chỉ chấp nhận ảnh JPEG, PNG, GIF hoặc WebP.");
-        return;
-      }
-      const timeBegin = new Date(form.timeBegin);
-      const timeEnd = new Date(form.timeEnd);
-      if (
-        Number.isNaN(timeBegin.getTime()) ||
-        Number.isNaN(timeEnd.getTime()) ||
-        timeEnd <= timeBegin
-      ) {
-        setFormError("Thời gian kết thúc phải sau thời gian bắt đầu.");
-        return;
-      }
-      const payload = {
-        ...(editingActivity ? { activityCode: form.activityCode.trim() } : {}),
-        title: form.title.trim(),
-        detail: form.detail.trim(),
-        timeBegin: timeBegin.toISOString(),
-        timeEnd: timeEnd.toISOString(),
-        slot: Number(form.slot),
-        score: Number(form.score),
-        location: form.location.trim(),
-      };
-      let savedActivity;
-      if (editingActivity) {
-        const result = await updateActivity(editingActivity.id, payload);
-        savedActivity = result?.data;
-      } else {
-        const result = await createActivity(payload);
-        savedActivity = result?.data;
-      }
-      const savedActivityId = editingActivity?.id || savedActivity?.id;
-      let imageUploadError = imageFile && !savedActivityId
-        ? "Không nhận được mã hoạt động sau khi lưu."
-        : "";
-      if (imageFile && savedActivityId) {
-        try {
-          await uploadActivityImage(savedActivityId, imageFile);
-        } catch (uploadError) {
-          imageUploadError = getActivityErrorMessage(uploadError);
-        }
-      }
-      setEditingActivity(null);
-      setIsFormOpen(false);
-      setImageFile(null);
-      setRefreshKey((key) => key + 1);
-      setToast(imageUploadError
-        ? `Đã lưu hoạt động nhưng tải ảnh lên MinIO thất bại: ${imageUploadError}`
-        : editingActivity
-          ? "Đã cập nhật hoạt động."
-          : "Đã đăng hoạt động mới.");
-    } catch (requestError) {
-      setFormError(getActivityErrorMessage(requestError));
-    } finally {
-      setSaving(false);
-    }
+    navigate("/activities/new");
   }
 
   async function removeActivity(activity) {
@@ -220,7 +199,9 @@ export default function ActivityList() {
           <div className="activities-heading-icon" aria-hidden="true">▦</div>
           <div>
             <h1 id="activities-heading">
-              {canManageActivities
+              {endedPage
+                ? "Hoạt động đã kết thúc"
+                : canManageActivities
                 ? "Quản lý danh sách hoạt động"
                 : "Danh sách hoạt động rèn luyện"}
             </h1>
@@ -231,10 +212,43 @@ export default function ActivityList() {
           </div>
         </div>
         {canManageActivities && (
-          <button className="create-activity-button" type="button" onClick={startCreate}>
-            <span aria-hidden="true">＋</span>
-            Tạo hoạt động mới
-          </button>
+          <div className="activities-header__actions">
+            {canManageAllActivities && (
+              <button
+                className="saved-drafts-button"
+                type="button"
+                aria-pressed={endedPage}
+                onClick={() => navigate(endedPage ? "/activities" : "/activities/ended")}
+              >
+                Hoạt động đã kết thúc
+              </button>
+            )}
+            {canManageAllActivities && (
+              <button
+                className="saved-drafts-button"
+                type="button"
+                onClick={() => navigate("/activities/evidence-permissions")}
+              >
+                Cấp quyền duyệt minh chứng
+              </button>
+            )}
+            {canManageAllActivities && (
+              <button
+                className="saved-drafts-button"
+                type="button"
+                aria-pressed={status === "Bản nháp"}
+                onClick={() => setStatus((current) => current === "Bản nháp" ? statusOptions[0] : "Bản nháp")}
+              >
+                Bản nháp đã lưu <span>{savedDraftCount}</span>
+              </button>
+            )}
+          {canManageAllActivities && (
+            <button className="create-activity-button" type="button" onClick={startCreate}>
+              <span aria-hidden="true">＋</span>
+              Tạo hoạt động mới
+            </button>
+          )}
+          </div>
         )}
       </header>
 
@@ -253,6 +267,13 @@ export default function ActivityList() {
           <span className="visually-hidden">Trạng thái</span>
           <select value={status} onChange={(event) => setStatus(event.target.value)}>
             {statusOptions.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </label>
+        <label className="activity-filter">
+          <span className="visually-hidden">Loại hoạt động</span>
+          <select value={category} onChange={(event) => setCategory(event.target.value)} aria-label="Lọc theo loại hoạt động">
+            <option value="">Tất cả loại hoạt động</option>
+            {activityCategories.map((item) => <option key={item} value={item}>{item}</option>)}
           </select>
         </label>
         <div className="activities-view-switch" aria-label="Chuyển chế độ hiển thị">
@@ -281,6 +302,11 @@ export default function ActivityList() {
           <button type="button" onClick={() => setRefreshKey((key) => key + 1)}>Thử lại</button>
         </div>
       )}
+      {activityImagesError && viewMode === "grid" && (
+        <p className="activities-feedback activities-error" role="status">
+          Không tải được một số ảnh hoạt động: {activityImagesError}
+        </p>
+      )}
       {!error && !loading && (
         <p className="activities-result-count">
           Hiển thị {filteredActivities.length} / {total} hoạt động
@@ -294,19 +320,19 @@ export default function ActivityList() {
               <tr>
                 <th>Mã HĐ</th>
                 <th>Tên hoạt động & mô tả</th>
-                <th>Đơn vị tổ chức</th>
+                <th>Loại hoạt động</th>
                 <th>Thời gian & địa điểm</th>
-                <th>Điểm</th>
-                <th>Đăng ký</th>
+                <th>Số lượng</th>
                 <th>Trạng thái</th>
-                <th>Thao tác</th>
+                <th>{canManageActivities ? "Thao tác" : "Hình thức tham gia"}</th>
               </tr>
             </thead>
             <tbody>
               {loading ? (
-                <tr><td className="activities-table-message" colSpan="8">Đang tải hoạt động...</td></tr>
+                <tr><td className="activities-table-message" colSpan="7">Đang tải hoạt động...</td></tr>
               ) : filteredActivities.map((activity) => {
                 const activityStatus = getActivityStatus(activity);
+                const description = getDescriptionPreview(activity.detail);
                 return (
                   <tr
                     key={activity.id}
@@ -330,17 +356,24 @@ export default function ActivityList() {
                     </td>
                     <td>
                       <Link className="activity-name" to={`/activities/${activity.id}`}>{activity.title}</Link>
-                      <span className="activity-subtext">{activity.detail || "Chưa có mô tả"}</span>
+                      <span className="activity-subtext activity-description-preview">{description}</span>
+                      {description.length > 100 && (
+                        <Link className="activity-description-more" to={`/activities/${activity.id}`}>Xem thêm</Link>
+                      )}
                     </td>
-                    <td><span className="activity-cell-truncate">{activity.organizer || "Chưa cập nhật"}</span></td>
+                    <td><span className="activity-category-pill">{activity.activityCategory || "Chưa có loại hoạt động"}</span></td>
                     <td>
                       <span className="activity-date">{formatDate(activity.timeBegin)}</span>
                       <span className="activity-subtext">{activity.location || "Chưa cập nhật địa điểm"}</span>
                     </td>
-                    <td><strong className="activity-score">{activity.score}đ</strong></td>
                     <td><strong className="activity-registered">{activity.registeredCount}/{activity.slot}</strong></td>
                     <td><span className={`activity-status ${activityStatus.className}`}>{activityStatus.label}</span></td>
                     <td>
+                      {!canManageActivities ? (
+                        <span className={`activity-participation-type${activity.participationType === "Bắt buộc" ? " is-required" : ""}`}>
+                          {activity.participationType || "Tự nguyện"}
+                        </span>
+                      ) : (
                       <div className={`activity-row-actions${canManageThisActivity(activity, user, canManageAllActivities) ? " is-teacher" : ""}`}>
                         <Link
                           to={`/activities/${activity.id}`}
@@ -358,7 +391,7 @@ export default function ActivityList() {
                             <button
                               type="button"
                               className="activity-action-button"
-                              onClick={() => startEdit(activity)}
+                              onClick={() => navigate(`/activities/${activity.id}/edit`)}
                               aria-label={`Sửa ${activity.title}`}
                               title="Sửa hoạt động"
                             >
@@ -381,6 +414,7 @@ export default function ActivityList() {
                           </>
                         )}
                       </div>
+                      )}
                     </td>
                   </tr>
                 );
@@ -397,6 +431,7 @@ export default function ActivityList() {
             <p className="activities-empty">Đang tải hoạt động...</p>
           ) : filteredActivities.map((activity) => {
             const activityStatus = getActivityStatus(activity);
+            const description = getDescriptionPreview(activity.detail);
             return (
               <article
                 className="activity-card"
@@ -413,15 +448,27 @@ export default function ActivityList() {
                   navigate(`/activities/${activity.id}`);
                 }}
               >
-                <div className="activity-card__image" aria-label={activity.title} />
+                <div className="activity-card__image">
+                  <img
+                    src={activityImages[activity.id] || getActivityFallbackImage(activity.activityCategory)}
+                    alt={`Ảnh minh họa: ${activity.title}`}
+                    loading="lazy"
+                  />
+                </div>
                 <div className={`activity-card__badge ${activityStatus.className}`}>{activityStatus.label}</div>
-                <div className="activity-card__score">{activity.score}đ</div>
+                <div className={`activity-card__participation${activity.participationType === "Bắt buộc" ? " is-required" : ""}`}>
+                  {activity.participationType || "Tự nguyện"}
+                </div>
                 <div className="activity-card__body">
                   <h3>{activity.title}</h3>
-                  <p>{activity.detail || "Chưa có mô tả"}</p>
+                  <p className="activity-card__description-preview">{description}</p>
+                  {description.length > 100 && (
+                    <Link className="activity-description-more" to={`/activities/${activity.id}`}>Xem thêm</Link>
+                  )}
                   <div className="activity-card__meta">
                     <span>{formatDate(activity.timeBegin)} – {formatDate(activity.timeEnd)}</span>
-                    <span>{activity.location || "Chưa cập nhật địa điểm"}</span>
+                    <span>{activity.activityCategory || "Chưa có loại hoạt động"}</span>
+                    <span>{activity.periods?.[0]?.location || activity.location || "Chưa cập nhật địa điểm"}</span>
                   </div>
                   <div className="activity-card__footer">
                     <span>{activity.registeredCount}/{activity.slot} đăng ký</span>
@@ -429,7 +476,7 @@ export default function ActivityList() {
                       <Link to={`/activities/${activity.id}`}>Chi tiết</Link>
                       {canManageThisActivity(activity, user, canManageAllActivities) && (
                         <>
-                          <button type="button" onClick={() => startEdit(activity)}>Sửa</button>
+                          <button type="button" onClick={() => navigate(`/activities/${activity.id}/edit`)}>Sửa</button>
                           <button
                             className="is-danger"
                             type="button"
@@ -451,151 +498,36 @@ export default function ActivityList() {
         </div>
       )}
 
-      {canManageActivities && isFormOpen && (
-        <ActivityForm
-          activity={editingActivity}
-          form={form}
-          setForm={setForm}
-          imageFile={imageFile}
-          setImageFile={setImageFile}
-          error={formError}
-          saving={saving}
-          onSubmit={submitActivity}
-          onClose={() => {
-            setEditingActivity(null);
-            setIsFormOpen(false);
-            setForm(emptyForm);
-            setImageFile(null);
-            setFormError("");
-          }}
-        />
-      )}
     </section>
   );
 }
 
 function getStatusFromQuery(statusParam) {
   if (statusParam === "running") return "Đang diễn ra";
+  if (statusParam === "draft") return "Bản nháp";
   return statusOptions[0];
 }
 
-function ActivityForm({
-  activity,
-  form,
-  setForm,
-  imageFile,
-  setImageFile,
-  error,
-  saving,
-  onSubmit,
-  onClose,
-}) {
-  const [selectedImageUrl, setSelectedImageUrl] = useState("");
-  const [existingImageUrl, setExistingImageUrl] = useState("");
-
-  useEffect(() => {
-    if (!imageFile) {
-      setSelectedImageUrl("");
-      return undefined;
-    }
-    const url = URL.createObjectURL(imageFile);
-    setSelectedImageUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [imageFile]);
-
-  useEffect(() => {
-    if (!activity?.id) {
-      setExistingImageUrl("");
-      return undefined;
-    }
-    const controller = new AbortController();
-    let objectUrl = "";
-    getActivityImage(activity.id, { signal: controller.signal })
-      .then((blob) => {
-        objectUrl = URL.createObjectURL(blob);
-        setExistingImageUrl(objectUrl);
-      })
-      .catch((requestError) => {
-        if (requestError.response?.status !== 404 &&
-            requestError.name !== "AbortError" &&
-            requestError.code !== "ERR_CANCELED") {
-          setExistingImageUrl("");
-        }
-      });
-    return () => {
-      controller.abort();
-      if (objectUrl) URL.revokeObjectURL(objectUrl);
-    };
-  }, [activity?.id]);
-
-  function updateField(event) {
-    setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
-  }
-
-  return (
-    <div className="activity-modal-backdrop" role="presentation" onMouseDown={(event) => {
-      if (event.target === event.currentTarget) onClose();
-    }}>
-      <section className="activity-modal" role="dialog" aria-modal="true" aria-labelledby="activity-form-heading">
-        <div className="activity-modal__header">
-          <h2 id="activity-form-heading">{activity ? "Cập nhật hoạt động" : "Tạo hoạt động mới"}</h2>
-          <button type="button" onClick={onClose} aria-label="Đóng">×</button>
-        </div>
-        <form className="activity-form" onSubmit={onSubmit}>
-          <label>
-            Mã hoạt động
-            <input value={activity ? form.activityCode : "Tự động cấp theo thứ tự"} readOnly />
-          </label>
-          <label>Tên hoạt động<input name="title" value={form.title} onChange={updateField} required /></label>
-          <div className="activity-form__row">
-            <label>Bắt đầu<input name="timeBegin" type="datetime-local" value={form.timeBegin} onChange={updateField} required /></label>
-            <label>Kết thúc<input name="timeEnd" type="datetime-local" value={form.timeEnd} onChange={updateField} required /></label>
-          </div>
-          <div className="activity-form__row">
-            <label>Số chỗ<input name="slot" type="number" min="1" value={form.slot} onChange={updateField} required /></label>
-            <label>Điểm<input name="score" type="number" min="0" value={form.score} onChange={updateField} required /></label>
-          </div>
-          <label>Địa điểm<input name="location" value={form.location} onChange={updateField} required maxLength="300" placeholder="Ví dụ: Hội trường A, cơ sở 1" /></label>
-          <label>Mô tả<textarea name="detail" value={form.detail} onChange={updateField} rows="3" /></label>
-          <label className="activity-image-upload">
-            Chọn ảnh tải lên MinIO
-            <input
-              type="file"
-              accept="image/jpeg,image/png,image/gif,image/webp"
-              onChange={(event) => setImageFile(event.target.files?.[0] || null)}
-            />
-            <small>JPEG, PNG, GIF hoặc WebP; tối đa 5 MB.</small>
-          </label>
-          {(selectedImageUrl || existingImageUrl) && (
-            <div className="activity-image-preview">
-              <img src={selectedImageUrl || existingImageUrl} alt="Ảnh minh họa hoạt động" />
-              {imageFile && <span>Ảnh đã chọn</span>}
-            </div>
-          )}
-          <p className="activity-form__hint">
-            Người tạo được xác định tự động từ tài khoản đang đăng nhập. Mã hoạt động được cấp tự động theo thứ tự.
-          </p>
-          {error && <p className="activity-form__error" role="alert">{error}</p>}
-          <div className="activity-form__actions">
-            <button type="button" onClick={onClose}>Hủy</button>
-            <button type="submit" disabled={saving}>{saving ? "Đang lưu..." : "Lưu hoạt động"}</button>
-          </div>
-        </form>
-      </section>
-    </div>
-  );
+function getDescriptionPreview(description) {
+  if (!description) return "Chưa có mô tả";
+  const parsed = new DOMParser().parseFromString(sanitizeActivityHtml(description), "text/html");
+  return (parsed.body.innerText || parsed.body.textContent || "")
+    .replace(/\s+/g, " ")
+    .trim() || "Chưa có mô tả";
 }
 
 function getActivityStatus(activity) {
+  if (activity.isDraft) return { label: "Bản nháp", className: "is-draft" };
   const now = Date.now();
   const start = new Date(activity.timeBegin).getTime();
   const end = new Date(activity.timeEnd).getTime();
-  if (Number(activity.status) === 0) return { label: "Đã ngừng", className: "is-ended" };
+  if (Number(activity.status) === 0) return { label: "Đã lưu trữ", className: "is-ended" };
   if (end <= now) return { label: "Đã kết thúc", className: "is-ended" };
   if (start <= now) return { label: "Đang diễn ra", className: "is-open" };
   if (Number(activity.registeredCount) >= Number(activity.slot)) {
     return { label: "Đã đủ chỗ", className: "is-ended" };
   }
+  if (start > now) return { label: "Sắp diễn ra", className: "is-registering" };
   return { label: "Đang mở đăng ký", className: "is-registering" };
 }
 
@@ -609,11 +541,4 @@ function formatDate(value) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "Chưa xác định";
   return new Intl.DateTimeFormat("vi-VN", { dateStyle: "medium" }).format(date);
-}
-
-function toDateTimeLocal(value) {
-  if (!value) return "";
-  const date = new Date(value);
-  const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
-  return local.toISOString().slice(0, 16);
 }

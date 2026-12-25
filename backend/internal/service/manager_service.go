@@ -16,7 +16,8 @@ import (
 
 var (
 	managerPhonePattern = regexp.MustCompile(`^[0-9]{10}$`)
-	studentIDPattern    = regexp.MustCompile(`^[0-9]{7}$`)
+	studentIDPattern    = regexp.MustCompile(`^[A-Za-z0-9]{8}$`)
+	managerClassPattern = regexp.MustCompile(`^ITK(46[AB]|47[ABC]|48[AB]|49[ABC])$`)
 )
 
 type ManagerService interface {
@@ -25,6 +26,7 @@ type ManagerService interface {
 		req dto.ManagerStudentQuery,
 	) ([]dto.ManagerStudent, error)
 	GetClasses(ctx context.Context) ([]dto.ManagerClass, error)
+	GetFaculties(ctx context.Context) ([]dto.ManagerFaculty, error)
 	GetAccounts(ctx context.Context) ([]dto.ManagerAccount, error)
 	GetRoles(ctx context.Context) ([]dto.ManagerRole, error)
 	ResetAccountPassword(ctx context.Context, id int64) error
@@ -64,6 +66,10 @@ func (s *managerService) GetClasses(ctx context.Context) ([]dto.ManagerClass, er
 	return s.repo.GetClasses(ctx)
 }
 
+func (s *managerService) GetFaculties(ctx context.Context) ([]dto.ManagerFaculty, error) {
+	return s.repo.GetFaculties(ctx)
+}
+
 func (s *managerService) GetAccounts(ctx context.Context) ([]dto.ManagerAccount, error) {
 	return s.repo.GetAccounts(ctx)
 }
@@ -84,14 +90,41 @@ func (s *managerService) SaveAccount(ctx context.Context, id int64, account dto.
 	account.BirthDay = strings.TrimSpace(account.BirthDay)
 	account.Phone = strings.TrimSpace(account.Phone)
 	if account.Name == "" || account.Email == "" || account.RoleCode == "" ||
-		account.Gender == "" || account.BirthDay == "" || account.Phone == "" {
-		return errors.New("họ tên, email, vai trò, giới tính, ngày sinh và số điện thoại là bắt buộc")
+		account.Gender == "" || account.BirthDay == "" {
+		return errors.New("họ tên, email, vai trò, giới tính và ngày sinh là bắt buộc")
 	}
 	if !validUniversityEmail(account.Email) {
 		return errors.New("email phải đúng định dạng và có đuôi @dlu.edu.vn")
 	}
-	if !managerPhonePattern.MatchString(account.Phone) {
+	if account.Phone != "" && !managerPhonePattern.MatchString(account.Phone) {
 		return errors.New("số điện thoại phải gồm đúng 10 chữ số")
+	}
+	switch account.RoleCode {
+	case "ADMIN":
+		if id == 0 || account.Email != "2312610@dlu.edu.vn" {
+			return errors.New("chỉ tài khoản admin 2312610 được phép")
+		}
+		account.Unit = ""
+	case "STUDENT_AFFAIRS_ASSISTANT":
+		if id == 0 || account.Email != "hieunt@dlu.edu.vn" {
+			return errors.New("chỉ tài khoản trợ lý hieunt được phép")
+		}
+		if account.Unit != "Công nghệ thông tin" {
+			return errors.New("trợ lý công tác sinh viên phải phụ trách khoa Công nghệ thông tin")
+		}
+	case "HOMEROOM_CLASS_OFFICER":
+		if !managerClassPattern.MatchString(account.ClassCode) {
+			return errors.New("chỉ được phân công vào 10 lớp ITK46A/B, ITK47A/B/C, ITK48A/B và ITK49A/B/C")
+		}
+		if account.Unit != "" && account.Unit != "CT" && account.Unit != "Công nghệ thông tin" {
+			return errors.New("giảng viên chủ nhiệm chỉ thuộc khoa Công nghệ thông tin")
+		}
+		account.Unit = "Công nghệ thông tin"
+	case "STUDENT":
+		if !managerClassPattern.MatchString(account.ClassCode) {
+			return errors.New("chỉ được phân công vào 10 lớp ITK46A/B, ITK47A/B/C, ITK48A/B và ITK49A/B/C")
+		}
+		account.Unit = ""
 	}
 	if account.RoleCode == "HOMEROOM_CLASS_OFFICER" &&
 		(account.ClassCode == "" || account.Position == "") {
@@ -105,8 +138,8 @@ func (s *managerService) SaveAccount(ctx context.Context, id int64, account dto.
 	}
 	if account.RoleCode == "STUDENT" {
 		account.StudentID = strings.TrimSpace(account.StudentID)
-		if !studentIDPattern.MatchString(account.StudentID) {
-			return errors.New("mã sinh viên phải gồm đúng 7 chữ số")
+		if !validStudentID(account.StudentID) {
+			return errors.New("mã sinh viên phải gồm đúng 8 ký tự chữ và số")
 		}
 		if account.ClassCode == "" {
 			return errors.New("lớp là bắt buộc với vai trò sinh viên")
@@ -174,10 +207,20 @@ func (s *managerService) SaveClass(ctx context.Context, oldCode string, class dt
 	if class.Code == "" {
 		return errors.New("mã lớp là bắt buộc")
 	}
+	if !managerClassPattern.MatchString(class.Code) {
+		return errors.New("mã lớp phải thuộc 10 lớp ITK46A/B, ITK47A/B/C, ITK48A/B và ITK49A/B/C")
+	}
+	if class.Faculty != "CT" && class.Faculty != "Công nghệ thông tin" {
+		return errors.New("chỉ được quản lý lớp thuộc khoa Công nghệ thông tin")
+	}
 	return s.repo.UpsertClass(ctx, oldCode, class)
 }
 
 func (s *managerService) DeleteClass(ctx context.Context, code string) error {
+	code = strings.ToUpper(strings.TrimSpace(code))
+	if !managerClassPattern.MatchString(code) {
+		return errors.New("chỉ được xóa lớp thuộc danh sách 10 lớp khoa Công nghệ thông tin")
+	}
 	return s.repo.DeleteClass(ctx, code)
 }
 
@@ -185,6 +228,7 @@ func (s *managerService) SaveStudent(ctx context.Context, oldID string, student 
 	student.StudentID = strings.TrimSpace(student.StudentID)
 	student.Email = strings.ToLower(strings.TrimSpace(student.Email))
 	student.ClassCode = strings.ToUpper(strings.TrimSpace(student.ClassCode))
+	student.StudyProgramID = strings.TrimSpace(student.StudyProgramID)
 	student.Faculty = strings.TrimSpace(student.Faculty)
 	student.Phone = strings.TrimSpace(student.Phone)
 	student.HometownCountry = strings.TrimSpace(student.HometownCountry)
@@ -194,17 +238,23 @@ func (s *managerService) SaveStudent(ctx context.Context, oldID string, student 
 	student.FirstName = strings.TrimSpace(student.FirstName)
 	student.LastName = strings.TrimSpace(student.LastName)
 	student.StudentName = strings.TrimSpace(student.StudentName)
-	if !studentIDPattern.MatchString(student.StudentID) {
-		return errors.New("mã sinh viên phải gồm đúng 7 chữ số")
+	if !validStudentID(student.StudentID) {
+		return errors.New("mã sinh viên phải gồm đúng 8 ký tự chữ và số")
 	}
 	if student.ClassCode == "" || student.Email == "" || student.BirthDay == "" || student.StudentName == "" {
 		return errors.New("họ tên, mã sinh viên, email, lớp và ngày sinh là bắt buộc")
+	}
+	if !managerClassPattern.MatchString(student.ClassCode) {
+		return errors.New("chỉ được quản lý sinh viên thuộc 10 lớp ITK46A/B, ITK47A/B/C, ITK48A/B và ITK49A/B/C")
 	}
 	if !validUniversityEmail(student.Email) {
 		return errors.New("email phải đúng định dạng và có đuôi @dlu.edu.vn")
 	}
 	if student.Phone != "" && !managerPhonePattern.MatchString(student.Phone) {
 		return errors.New("số điện thoại phải gồm đúng 10 chữ số")
+	}
+	if student.ClassRoleID != nil && (*student.ClassRoleID < 0 || *student.ClassRoleID > 2) {
+		return errors.New("ClassRoleID phải là 0, 1 hoặc 2")
 	}
 	if _, err := time.Parse("2006-01-02", student.BirthDay); err != nil {
 		return errors.New("ngày sinh không hợp lệ")
@@ -234,6 +284,12 @@ func (s *managerService) UpdateStudentStatus(ctx context.Context, id, status str
 func validUniversityEmail(email string) bool {
 	address, err := mail.ParseAddress(email)
 	return err == nil && address.Address == email && strings.HasSuffix(strings.ToLower(email), "@dlu.edu.vn")
+}
+
+func validStudentID(studentID string) bool {
+	return studentIDPattern.MatchString(studentID) &&
+		strings.ContainsAny(studentID, "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz") &&
+		strings.ContainsAny(studentID, "0123456789")
 }
 
 func validAcademicStatus(status string) bool {

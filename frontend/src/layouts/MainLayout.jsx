@@ -7,6 +7,7 @@ const titles = {
   "/dashboard": "Trang chủ",
   "/activities": "Danh sách hoạt động",
   "/evidence": "Minh chứng sinh viên",
+  "/evidence/review": "Duyệt minh chứng lớp",
   "/reports": "Báo cáo và thống kê",
   "/profile": "Hồ sơ và lịch sử",
   "/manager": "Quản lý người dùng",

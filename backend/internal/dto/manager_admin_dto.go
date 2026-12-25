@@ -57,6 +57,11 @@ type ManagerClass struct {
 	StudentCount int64  `json:"studentCount"`
 }
 
+type ManagerFaculty struct {
+	Code string `json:"code"`
+	Name string `json:"name"`
+}
+
 type ManagerClassMutation struct {
 	Code         string `json:"code"`
 	Faculty      string `json:"faculty"`
@@ -73,10 +78,10 @@ type ManagerStudentMutation struct {
 	FirstName          string `json:"firstName"`
 	LastName           string `json:"lastName"`
 	StudentName        string `json:"studentName"`
-	IsInClass          bool   `json:"isInClass"`
+	IsInClass          *bool  `json:"isInClass"`
 	BirthPlace         string `json:"birthPlace"`
 	Phone              string `json:"phone"`
-	ClassRoleID        int    `json:"classRoleId"`
+	ClassRoleID        *int   `json:"classRoleId"`
 	StudyProgramID     string `json:"studyProgramId"`
 	PermanentResidence string `json:"permanentResidence"`
 	HometownCountry    string `json:"hometownCountry"`

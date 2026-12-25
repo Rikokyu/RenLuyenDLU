@@ -1,0 +1,6 @@
+.evidence-detail-navigation {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  margin-bottom: 12px;
+}

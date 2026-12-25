@@ -66,17 +66,17 @@ func (s *evidenceService) GetEvidenceDetail(ctx context.Context, evidenceID int6
 // 4. Cập nhật trạng thái duyệt/từ chối
 func (s *evidenceService) UpdateEvidenceStatus(ctx context.Context, reviewerID int64, req dto.UpdateStatusReq) (dto.EvidenceReviewResult, error) {
 	reviewStatus := model.EvidenceStatus(req.Status)
-	if reviewStatus != model.EvidenceStatusApproved && reviewStatus != model.EvidenceStatusRejected {
-		return dto.EvidenceReviewResult{}, fmt.Errorf("trạng thái minh chứng phải là 1 (duyệt) hoặc 2 (từ chối)")
+	if reviewStatus != model.EvidenceStatusApproved && reviewStatus != model.EvidenceStatusRejected && reviewStatus != model.EvidenceStatusNeedsSupplement {
+		return dto.EvidenceReviewResult{}, fmt.Errorf("trạng thái minh chứng phải là 1 (duyệt), 2 (từ chối) hoặc 3 (cần bổ sung)")
 	}
 	var reason string
-	if reviewStatus == model.EvidenceStatusRejected {
+	if reviewStatus != model.EvidenceStatusApproved {
 		reason = strings.TrimSpace(req.RejectionReason)
 		if reason == "" {
-			return dto.EvidenceReviewResult{}, fmt.Errorf("vui lòng nhập lý do từ chối minh chứng")
+			return dto.EvidenceReviewResult{}, fmt.Errorf("vui lòng nhập lý do từ chối hoặc yêu cầu bổ sung minh chứng")
 		}
 		if utf8.RuneCountInString(reason) > 1000 {
-			return dto.EvidenceReviewResult{}, fmt.Errorf("lý do từ chối tối đa 1000 ký tự")
+			return dto.EvidenceReviewResult{}, fmt.Errorf("lý do tối đa 1000 ký tự")
 		}
 	}
 	return s.reviewPendingEvidences(ctx, reviewerID, []int64{req.EvidenceID}, reviewStatus, reason)

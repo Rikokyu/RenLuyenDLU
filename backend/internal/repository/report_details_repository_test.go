@@ -9,6 +9,36 @@ import (
 )
 
 // Runs inside the isolated TEMP-table transaction of TestReportAnalyticsPostgres.
+func testITReportFixtures(t *testing.T, tx *gorm.DB) {
+	t.Helper()
+	ctx := context.Background()
+	period := model.ReportPeriod{FromDate: "2026-08-01", ToDate: "2026-08-31"}
+	summary, err := GetITReport(ctx, tx, 1, "ADMIN", period)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(summary.Classes) != 1 || summary.Classes[0].Name != "CT1" || summary.Classes[0].Students != 12 {
+		t.Fatalf("unexpected IT class scope: %+v", summary.Classes)
+	}
+	if len(summary.Events) != 2 || summary.Events[0].Registered != 3 || summary.Events[1].Registered != 2 {
+		t.Fatalf("registration totals must exclude other faculties, duplicates and cancelled registrations: %+v", summary.Events)
+	}
+	if len(summary.Students) == 0 || summary.Students[0].Registered != 2 {
+		t.Fatalf("unexpected student registration ranking: %+v", summary.Students)
+	}
+	repo := NewReportDetailsRepository(tx)
+	filter := model.ReportDetailQuery{Page: 1, PageSize: 10, ITOnly: true, Status: "unsubmitted", Export: true}
+	results, err := repo.GetDetails(ctx, 1, "ADMIN", filter)
+	if err != nil || results.Total != 1 || len(results.Items) != 1 || results.Items[0].ID != 11 ||
+		results.Items[0].ActivityScore != nil || results.Items[0].ActivityCode != "A2" {
+		t.Fatalf("unexpected IT export: %+v, %v", results, err)
+	}
+	results, err = repo.GetDetails(ctx, 3, "STUDENT_AFFAIRS_ASSISTANT", filter)
+	if err != nil || results.Total != 0 || len(results.Classes) != 0 {
+		t.Fatalf("non-IT assistant accessed IT data: %+v, %v", results, err)
+	}
+}
+
 func testReportDetailsFixtures(t *testing.T, tx *gorm.DB) {
 	t.Helper()
 	for _, statement := range []string{
@@ -21,6 +51,7 @@ func testReportDetailsFixtures(t *testing.T, tx *gorm.DB) {
 			t.Fatal(err)
 		}
 	}
+	testITReportFixtures(t, tx)
 	q := model.ReportDetailQuery{Page: 1, PageSize: 10}
 	repo := NewReportDetailsRepository(tx)
 	r, err := repo.GetDetails(context.Background(), 1, "ADMIN", q)
@@ -109,5 +140,62 @@ func testReportDetailsFixtures(t *testing.T, tx *gorm.DB) {
 	}
 	if _, err = repo.GetDetails(context.Background(), 1, "STUDENT", q); err != ErrReportForbidden {
 		t.Fatal("student must be forbidden")
+	}
+	testTeacherReportFixtures(t, tx)
+}
+
+func testTeacherReportFixtures(t *testing.T, tx *gorm.DB) {
+	t.Helper()
+	for _, statement := range []string{
+		`INSERT INTO lecturer(id,iduser) VALUES (7,77)`,
+		`UPDATE class SET status=1,idlecturer=7 WHERE id=2`,
+		`INSERT INTO class(id,idmajor,class_code,idlecturer,status) VALUES (3,2,'KT2',7,1),(4,2,'KT3',7,0)`,
+		`UPDATE evidence SET submitat='2026-08-03' WHERE id=4`,
+	} {
+		if err := tx.Exec(statement).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	ctx := context.Background()
+	role := "HOMEROOM_TEACHER"
+	period := model.ReportPeriod{FromDate: "2026-08-01", ToDate: "2026-08-31"}
+	summary, err := GetITReport(ctx, tx, 77, role, period)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(summary.Classes) != 2 || summary.Classes[0].ID != 2 || summary.Classes[1].ID != 3 ||
+		summary.Classes[0].Students != 1 || summary.Classes[0].Approved != 1 ||
+		len(summary.Events) != 1 || summary.Events[0].Registered != 1 ||
+		len(summary.Students) != 1 || summary.Students[0].Code != "SV3" ||
+		len(summary.Months) != 1 || summary.Months[0].Approved != 1 {
+		t.Fatalf("unexpected teacher summary: %+v", summary)
+	}
+	repo := NewReportDetailsRepository(tx)
+	q := model.ReportDetailQuery{ITOnly: true, Page: 1, PageSize: 10}
+	for _, export := range []bool{false, true} {
+		q.Export = export
+		q.ClassID = 0
+		data, err := repo.GetDetails(ctx, 77, role, q)
+		if err != nil || data.Total != 1 || len(data.Items) != 1 || data.Items[0].StudentID != "SV3" || len(data.Classes) != 2 {
+			t.Fatalf("incorrect teacher data, export=%t: %+v %v", export, data, err)
+		}
+		q.ClassID = 1
+		data, err = repo.GetDetails(ctx, 77, role, q)
+		if err != nil || data.Total != 0 {
+			t.Fatalf("unassigned class exposed, export=%t: %+v %v", export, data, err)
+		}
+	}
+	summary, err = GetITReport(ctx, tx, 78, role, period)
+	if err != nil || len(summary.Classes) != 0 || len(summary.Events) != 0 || len(summary.Months) != 0 {
+		t.Fatalf("teacher without a class received summary data: %+v %v", summary, err)
+	}
+	q.ClassID = 0
+	data, err := repo.GetDetails(ctx, 78, role, q)
+	if err != nil || data.Total != 0 || len(data.Classes) != 0 {
+		t.Fatalf("teacher without a class received detail data: %+v %v", data, err)
+	}
+	q.ITOnly = false
+	if _, err = repo.GetDetails(ctx, 77, role, q); err != ErrReportForbidden {
+		t.Fatalf("teacher accessed legacy report: %v", err)
 	}
 }

@@ -1,0 +1,57 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng class_year thành công",
+    "total":  10,
+    "data":  [
+                 {
+                     "idclass":  1,
+                     "idyear":  1,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  2,
+                     "idyear":  1,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  3,
+                     "idyear":  2,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  4,
+                     "idyear":  2,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  5,
+                     "idyear":  3,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  6,
+                     "idyear":  3,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  7,
+                     "idyear":  4,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  8,
+                     "idyear":  4,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  9,
+                     "idyear":  5,
+                     "status":  1
+                 },
+                 {
+                     "idclass":  10,
+                     "idyear":  5,
+                     "status":  1
+                 }
+             ]
+}

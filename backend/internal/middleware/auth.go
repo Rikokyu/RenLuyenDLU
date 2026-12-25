@@ -1,6 +1,7 @@
 package middleware
 
 import (
+	"crypto/subtle"
 	"net/http"
 	"strings"
 
@@ -9,6 +10,18 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
 )
+
+func RequireAPIKey(expected string) gin.HandlerFunc {
+	return func(c *gin.Context) {
+		provided := c.GetHeader("X-API-KEY")
+		if expected == "" || len(provided) != len(expected) ||
+			subtle.ConstantTimeCompare([]byte(provided), []byte(expected)) != 1 {
+			c.AbortWithStatusJSON(http.StatusUnauthorized, gin.H{"message": "API key không hợp lệ."})
+			return
+		}
+		c.Next()
+	}
+}
 
 func RequireAuth(auth service.AuthService, db *gorm.DB) gin.HandlerFunc {
 	return func(c *gin.Context) {
@@ -31,20 +44,31 @@ func RequireAuth(auth service.AuthService, db *gorm.DB) gin.HandlerFunc {
 			SELECT
 				u.id,
 				CASE
-					WHEN u.idrole = 1 THEN 'ADMIN'
-					WHEN u.idrole = 2 THEN 'STUDENT_AFFAIRS_ASSISTANT'
-					WHEN u.idrole = 3 AND EXISTS (SELECT 1 FROM lecturer l WHERE l.iduser = u.id) THEN 'HOMEROOM_TEACHER'
+					WHEN dynamic_role.code = 'admin' THEN 'ADMIN'
+					WHEN dynamic_role.code = 'ctsv' THEN 'STUDENT_AFFAIRS_ASSISTANT'
+					WHEN dynamic_role.code = 'teacher' THEN 'HOMEROOM_TEACHER'
 					WHEN u.idrole = 3 AND EXISTS (
 						SELECT 1
 						FROM user_post up
-						JOIN post p ON p.id = up.idpost
-						WHERE up.iduser = u.id AND p.status = 1
+						JOIN post p ON p.id=up.idpost
+						WHERE up.iduser=u.id AND p.status=1
 					) THEN 'CLASS_OFFICER'
+					WHEN dynamic_role.code = 'student' THEN 'STUDENT'
+					WHEN u.idrole = 1 THEN 'ADMIN'
+					WHEN u.idrole = 2 THEN 'STUDENT_AFFAIRS_ASSISTANT'
+					WHEN u.idrole = 3 AND EXISTS (SELECT 1 FROM lecturer l WHERE l.iduser = u.id) THEN 'HOMEROOM_TEACHER'
 					WHEN u.idrole = 3 AND EXISTS (SELECT 1 FROM student s WHERE s.iduser = u.id) THEN 'STUDENT'
-					WHEN u.idrole = 3 THEN 'STUDENT'
 					ELSE 'STUDENT'
 				END AS role
 			FROM "User" u
+			LEFT JOIN LATERAL (
+				SELECT r.code
+				FROM user_roles ur
+				JOIN roles r ON r.id=ur.role_id
+				WHERE ur.user_id=u.id
+				ORDER BY CASE r.code WHEN 'admin' THEN 1 WHEN 'ctsv' THEN 2 WHEN 'teacher' THEN 3 ELSE 4 END
+				LIMIT 1
+			) dynamic_role ON TRUE
 			WHERE u.id = ? AND COALESCE(u.status, 1) <> 0
 			`,
 			userID,

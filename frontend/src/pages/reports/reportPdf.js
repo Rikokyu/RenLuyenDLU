@@ -118,7 +118,7 @@ export function downloadA4Report({ title, filename, metadata, cards = [], sectio
   beginPage();
   for (let index = 0; index < cards.length; index += 2) {
     const w = (contentWidth - 8) / 2;
-    const group = cards.slice(index, index + 2).map((card) => ({ ...card, lines: wrap(card.detail, w - 22, 9) }));
+    const group = cards.slice(index, index + 2).map((card) => ({ ...card, lines: card.detail ? wrap(card.detail, w - 22, 9) : [] }));
     const h = 65 + Math.max(...group.map((card) => card.lines.length)) * 12;
     group.forEach((card, column) => {
       const x = margin + column * (w + 8);
@@ -127,7 +127,7 @@ export function downloadA4Report({ title, filename, metadata, cards = [], sectio
       text(card.label, x + 11, y + 9, { bold: true });
       text(card.value, x + 11, y + 24, { bold: true, size: 19, color: green });
       card.lines.forEach((line, i) => text(line, x + 11, y + 48 + i * 12, { size: 9, color: muted }));
-      text(`Kỳ trước: ${card.previous}`, x + 11, y + h - 15, { size: 9 });
+      if (card.previous != null) text(`Kỳ trước: ${card.previous}`, x + 11, y + h - 15, { size: 9 });
     });
     y += h + 8;
   }

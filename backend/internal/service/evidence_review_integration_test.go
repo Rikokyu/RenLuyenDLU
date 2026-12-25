@@ -26,6 +26,14 @@ func TestRejectEvidenceRequiresValidReason(t *testing.T) {
 	}
 }
 
+func TestSupplementReviewRequiresReason(t *testing.T) {
+	reviewer := NewEvidenceService(nil)
+	_, err := reviewer.UpdateEvidenceStatus(context.Background(), 11, dto.UpdateStatusReq{EvidenceID: 1, Status: 3})
+	if err == nil {
+		t.Fatal("expected a missing supplement reason to be rejected before writing")
+	}
+}
+
 func TestReviewOnlyPendingEvidences(t *testing.T) {
 	dsn := os.Getenv("TEST_DATABASE_URL")
 	if dsn == "" {
@@ -40,7 +48,26 @@ func TestReviewOnlyPendingEvidences(t *testing.T) {
 		t.Fatal(tx.Error)
 	}
 	defer tx.Rollback()
-	if err := tx.Exec("CREATE TEMP TABLE evidence (id bigint PRIMARY KEY, status integer NOT NULL, rejection_reason text NOT NULL DEFAULT '') ON COMMIT DROP").Error; err != nil {
+	if err := tx.Exec("CREATE TEMP TABLE evidence (id bigint PRIMARY KEY, idacregis bigint, status integer NOT NULL, rejection_reason text NOT NULL DEFAULT '') ON COMMIT DROP").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`CREATE TEMP TABLE evidences (
+		id bigint PRIMARY KEY,
+		status text NOT NULL,
+		rejection_reason text NOT NULL DEFAULT '',
+		updated_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+	) ON COMMIT DROP`).Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := tx.Exec(`CREATE TEMP TABLE evidence_reviews (
+		evidence_id bigint NOT NULL,
+		reviewer_user_id bigint NOT NULL,
+		stage text NOT NULL,
+		previous_status text,
+		new_status text NOT NULL,
+		reason text NOT NULL,
+		reviewed_at timestamp NOT NULL DEFAULT CURRENT_TIMESTAMP
+	) ON COMMIT DROP`).Error; err != nil {
 		t.Fatal(err)
 	}
 	if err := tx.Exec("INSERT INTO evidence (id, status) VALUES (1, 0), (2, 1), (3, 2), (4, 0)").Error; err != nil {

@@ -1,0 +1,87 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng class_advisors thành công",
+    "total":  10,
+    "data":  [
+                 {
+                     "class_id":  1,
+                     "ended_at":  null,
+                     "id":  1,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  3
+                 },
+                 {
+                     "class_id":  2,
+                     "ended_at":  null,
+                     "id":  2,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  4
+                 },
+                 {
+                     "class_id":  3,
+                     "ended_at":  null,
+                     "id":  3,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  5
+                 },
+                 {
+                     "class_id":  4,
+                     "ended_at":  null,
+                     "id":  4,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  6
+                 },
+                 {
+                     "class_id":  5,
+                     "ended_at":  null,
+                     "id":  5,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  7
+                 },
+                 {
+                     "class_id":  6,
+                     "ended_at":  null,
+                     "id":  6,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  8
+                 },
+                 {
+                     "class_id":  7,
+                     "ended_at":  null,
+                     "id":  7,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  9
+                 },
+                 {
+                     "class_id":  8,
+                     "ended_at":  null,
+                     "id":  8,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  10
+                 },
+                 {
+                     "class_id":  9,
+                     "ended_at":  null,
+                     "id":  9,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  11
+                 },
+                 {
+                     "class_id":  10,
+                     "ended_at":  null,
+                     "id":  10,
+                     "is_active":  true,
+                     "started_at":  "2026-12-15T08:38:46Z",
+                     "teacher_user_id":  12
+                 }
+             ]
+}

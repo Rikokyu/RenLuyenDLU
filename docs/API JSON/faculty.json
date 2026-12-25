@@ -1,0 +1,13 @@
+﻿{
+    "success":  true,
+    "message":  "Lấy dữ liệu bảng faculty thành công",
+    "total":  1,
+    "data":  [
+                 {
+                     "faculty_code":  "CT",
+                     "id":  1,
+                     "name":  "Công nghệ thông tin",
+                     "status":  1
+                 }
+             ]
+}

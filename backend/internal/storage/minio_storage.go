@@ -69,7 +69,7 @@ func (s *MinIOStorage) Put(ctx context.Context, objectKey, contentType string, c
 		ContentType: contentType,
 	})
 	if err != nil {
-		return fmt.Errorf("không thể tải object %q lên MinIO: %w", objectKey, err)
+		return wrapMinIOError(fmt.Sprintf("không thể tải object %q lên MinIO", objectKey), err)
 	}
 	return nil
 }
@@ -77,18 +77,29 @@ func (s *MinIOStorage) Put(ctx context.Context, objectKey, contentType string, c
 func (s *MinIOStorage) Get(ctx context.Context, objectKey string) (io.ReadCloser, error) {
 	object, err := s.client.GetObject(ctx, s.bucket, objectKey, minio.GetObjectOptions{})
 	if err != nil {
-		return nil, fmt.Errorf("không thể mở object %q từ MinIO: %w", objectKey, err)
+		return nil, wrapMinIOError(fmt.Sprintf("không thể mở object %q từ MinIO", objectKey), err)
 	}
 	if _, err := object.Stat(); err != nil {
 		_ = object.Close()
-		return nil, fmt.Errorf("không tìm thấy object %q trong MinIO: %w", objectKey, err)
+		return nil, wrapMinIOError(fmt.Sprintf("không thể lấy object %q từ MinIO", objectKey), err)
 	}
 	return object, nil
 }
 
 func (s *MinIOStorage) Delete(ctx context.Context, objectKey string) error {
 	if err := s.client.RemoveObject(ctx, s.bucket, objectKey, minio.RemoveObjectOptions{}); err != nil {
-		return fmt.Errorf("không thể xóa object %q khỏi MinIO: %w", objectKey, err)
+		return wrapMinIOError(fmt.Sprintf("không thể xóa object %q khỏi MinIO", objectKey), err)
 	}
 	return nil
+}
+
+func wrapMinIOError(operation string, err error) error {
+	if err == nil {
+		return nil
+	}
+	cause := ErrStorageUnavailable
+	if minio.ToErrorResponse(err).Code == "NoSuchKey" {
+		cause = ErrObjectNotFound
+	}
+	return fmt.Errorf("%s: %w", operation, errors.Join(cause, err))
 }

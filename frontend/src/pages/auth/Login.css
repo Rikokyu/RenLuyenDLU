@@ -276,15 +276,7 @@ button {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  color: var(--primary-green);
-  background: var(--panel-bg);
-  border: 1px solid var(--border-color);
-}
-
-.google-submit img {
-  width: 22px;
-  height: 22px;
+  width: 100%;
 }
 
 .login-submit:hover,

@@ -1,0 +1,1029 @@
+{
+    "data":  [
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Vũ Lan Vy",
+                     "is_in_class":  true,
+                     "student_code":  "2549B062",
+                     "student_id":  501,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Huỳnh Xuân An",
+                     "is_in_class":  true,
+                     "student_code":  "2549B001",
+                     "student_id":  502,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Lưu Thị Khanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549B076",
+                     "student_id":  503,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Hồ Hữu Huy",
+                     "is_in_class":  true,
+                     "student_code":  "2549B034",
+                     "student_id":  504,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Trọng Hồng Dũng",
+                     "is_in_class":  true,
+                     "student_code":  "2549B011",
+                     "student_id":  505,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Phan Tuấn Phúc",
+                     "is_in_class":  true,
+                     "student_code":  "2549B075",
+                     "student_id":  506,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Đỗ Anh Long",
+                     "is_in_class":  true,
+                     "student_code":  "2549B079",
+                     "student_id":  507,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Trần Lan Mạnh",
+                     "is_in_class":  true,
+                     "student_code":  "2549B002",
+                     "student_id":  508,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Lý Văn Nghĩa",
+                     "is_in_class":  true,
+                     "student_code":  "2549B030",
+                     "student_id":  509,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Vương Hương Kim",
+                     "is_in_class":  true,
+                     "student_code":  "2549B074",
+                     "student_id":  510,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Lý Hữu Tân",
+                     "is_in_class":  true,
+                     "student_code":  "2549B038",
+                     "student_id":  511,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Trọng Xuân Huy",
+                     "is_in_class":  true,
+                     "student_code":  "2549B050",
+                     "student_id":  512,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Cao Thị Trí",
+                     "is_in_class":  true,
+                     "student_code":  "2549B053",
+                     "student_id":  513,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Trương Kim Bình",
+                     "is_in_class":  true,
+                     "student_code":  "2549B057",
+                     "student_id":  514,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Đặng Thị Vỹ",
+                     "is_in_class":  true,
+                     "student_code":  "2549B020",
+                     "student_id":  515,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Ngô Quang Hoàn",
+                     "is_in_class":  true,
+                     "student_code":  "2549B064",
+                     "student_id":  516,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Vũ Tuấn Kiên",
+                     "is_in_class":  true,
+                     "student_code":  "2549B051",
+                     "student_id":  517,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Võ Lan Phong",
+                     "is_in_class":  true,
+                     "student_code":  "2549B067",
+                     "student_id":  518,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Nguyễn Hồng Quang",
+                     "is_in_class":  true,
+                     "student_code":  "2549B013",
+                     "student_id":  519,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49B",
+                     "class_id":  9,
+                     "full_name":  "Nguyễn Thanh Khanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549B017",
+                     "student_id":  520,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Anh Huy",
+                     "is_in_class":  true,
+                     "student_code":  "2549C042",
+                     "student_id":  521,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vũ Hồng Thông",
+                     "is_in_class":  true,
+                     "student_code":  "2549C025",
+                     "student_id":  522,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trương Phương Oanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C033",
+                     "student_id":  523,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trịnh Mai Tiến",
+                     "is_in_class":  true,
+                     "student_code":  "2549C018",
+                     "student_id":  524,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hoàng Anh Lâm",
+                     "is_in_class":  true,
+                     "student_code":  "2549C078",
+                     "student_id":  525,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Thái Quang Tuấn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C017",
+                     "student_id":  526,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Thái Lan Trí",
+                     "is_in_class":  true,
+                     "student_code":  "2549C062",
+                     "student_id":  527,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hán Quang Vân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C069",
+                     "student_id":  528,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phùng Hương Long",
+                     "is_in_class":  true,
+                     "student_code":  "2549C005",
+                     "student_id":  529,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Cao Thị Nghĩa",
+                     "is_in_class":  true,
+                     "student_code":  "2549C014",
+                     "student_id":  530,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Đức Quân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C016",
+                     "student_id":  531,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Kim Tuấn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C022",
+                     "student_id":  532,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phan Đức Quân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C002",
+                     "student_id":  533,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đỗ Thị Toàn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C066",
+                     "student_id":  534,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Huỳnh Hồng An",
+                     "is_in_class":  true,
+                     "student_code":  "2549C063",
+                     "student_id":  535,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lê Thị Quân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C074",
+                     "student_id":  536,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trần Mai Thiện",
+                     "is_in_class":  true,
+                     "student_code":  "2549C020",
+                     "student_id":  537,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đặng Văn Huy",
+                     "is_in_class":  true,
+                     "student_code":  "2549C053",
+                     "student_id":  538,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Ngô Thị Kỳ",
+                     "is_in_class":  true,
+                     "student_code":  "2549C038",
+                     "student_id":  539,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Cheng Thị Bình",
+                     "is_in_class":  true,
+                     "student_code":  "2549C043",
+                     "student_id":  540,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phan Thanh Lâm",
+                     "is_in_class":  true,
+                     "student_code":  "2549C057",
+                     "student_id":  541,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hán Hoàng Tuấn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C039",
+                     "student_id":  542,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Thái Minh Thắng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C064",
+                     "student_id":  543,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vũ Mai Phong",
+                     "is_in_class":  true,
+                     "student_code":  "2549C032",
+                     "student_id":  544,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hồ Tuấn Bình",
+                     "is_in_class":  true,
+                     "student_code":  "2549C075",
+                     "student_id":  545,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vũ Hoàng Tân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C035",
+                     "student_id":  546,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Huỳnh Quang Thắng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C006",
+                     "student_id":  547,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Võ Hữu Tiến",
+                     "is_in_class":  true,
+                     "student_code":  "2549C026",
+                     "student_id":  548,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trần Hương Hùng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C048",
+                     "student_id":  549,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lâm Văn Kiên",
+                     "is_in_class":  true,
+                     "student_code":  "2549C024",
+                     "student_id":  550,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đặng Hữu Tiến",
+                     "is_in_class":  true,
+                     "student_code":  "2549C054",
+                     "student_id":  551,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trịnh Thị Quân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C068",
+                     "student_id":  552,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Kim Sơn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C037",
+                     "student_id":  553,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đỗ Ngọc Nghĩa",
+                     "is_in_class":  true,
+                     "student_code":  "2549C004",
+                     "student_id":  554,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đỗ Đức Phi",
+                     "is_in_class":  true,
+                     "student_code":  "2549C034",
+                     "student_id":  555,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đỗ Thị Tiến",
+                     "is_in_class":  true,
+                     "student_code":  "2549C082",
+                     "student_id":  556,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Hoàng Thắng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C060",
+                     "student_id":  557,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hà Thị Kiên",
+                     "is_in_class":  true,
+                     "student_code":  "2549C052",
+                     "student_id":  558,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phạm Hoàng Nghĩa",
+                     "is_in_class":  true,
+                     "student_code":  "2549C019",
+                     "student_id":  559,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vũ Đức Thắng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C013",
+                     "student_id":  560,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đinh Quang Hải",
+                     "is_in_class":  true,
+                     "student_code":  "2549C009",
+                     "student_id":  561,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trương Thúy Giang",
+                     "is_in_class":  true,
+                     "student_code":  "2549C077",
+                     "student_id":  562,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đỗ Thị Giang",
+                     "is_in_class":  true,
+                     "student_code":  "2549C008",
+                     "student_id":  563,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Huỳnh Phương Hải",
+                     "is_in_class":  true,
+                     "student_code":  "2549C012",
+                     "student_id":  564,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hà Hoàng Hoàn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C076",
+                     "student_id":  565,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hồ Phương Đức",
+                     "is_in_class":  true,
+                     "student_code":  "2549C058",
+                     "student_id":  566,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đỗ Hữu Dũng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C023",
+                     "student_id":  567,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phạm Thanh Phú",
+                     "is_in_class":  true,
+                     "student_code":  "2549C081",
+                     "student_id":  568,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Ngô Quang Vinh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C030",
+                     "student_id":  569,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đoàn Thanh Long",
+                     "is_in_class":  true,
+                     "student_code":  "2549C067",
+                     "student_id":  570,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Cao Phương Sơn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C047",
+                     "student_id":  571,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Hữu Giang",
+                     "is_in_class":  true,
+                     "student_code":  "2549C028",
+                     "student_id":  572,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Bùi Tuấn Thanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C072",
+                     "student_id":  573,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Dương Văn Việt",
+                     "is_in_class":  true,
+                     "student_code":  "2549C049",
+                     "student_id":  574,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lê Đức Nga",
+                     "is_in_class":  true,
+                     "student_code":  "2549C044",
+                     "student_id":  575,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hà Đức Cường",
+                     "is_in_class":  true,
+                     "student_code":  "2549C015",
+                     "student_id":  576,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Hoàng Khanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C051",
+                     "student_id":  577,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Ngô Tuấn Lâm",
+                     "is_in_class":  true,
+                     "student_code":  "2549C031",
+                     "student_id":  578,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trương Thị Hoàn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C010",
+                     "student_id":  579,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phan Thanh Khanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C007",
+                     "student_id":  580,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trịnh Đức Phong",
+                     "is_in_class":  true,
+                     "student_code":  "2549C065",
+                     "student_id":  581,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trịnh Hữu Kiên",
+                     "is_in_class":  true,
+                     "student_code":  "2549C061",
+                     "student_id":  582,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hán Thị Kiên",
+                     "is_in_class":  true,
+                     "student_code":  "2549C046",
+                     "student_id":  583,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hoàng Ngọc Trí",
+                     "is_in_class":  true,
+                     "student_code":  "2549C080",
+                     "student_id":  584,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vương Mai Phúc",
+                     "is_in_class":  true,
+                     "student_code":  "2549C070",
+                     "student_id":  585,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phạm Anh Liên",
+                     "is_in_class":  true,
+                     "student_code":  "2549C021",
+                     "student_id":  586,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Thái Hoàng Dũng",
+                     "is_in_class":  true,
+                     "student_code":  "2549C041",
+                     "student_id":  587,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Ngô Anh Khanh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C073",
+                     "student_id":  588,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Nguyễn Thị Vinh",
+                     "is_in_class":  true,
+                     "student_code":  "2549C045",
+                     "student_id":  589,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Cheng Đức Trí",
+                     "is_in_class":  true,
+                     "student_code":  "2549C040",
+                     "student_id":  590,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Lưu Phương Tân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C079",
+                     "student_id":  591,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vương Đức Xuân",
+                     "is_in_class":  true,
+                     "student_code":  "2549C056",
+                     "student_id":  592,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phạm Ngọc Phong",
+                     "is_in_class":  true,
+                     "student_code":  "2549C071",
+                     "student_id":  593,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trịnh Lan Tuấn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C036",
+                     "student_id":  594,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phùng Phương Vy",
+                     "is_in_class":  true,
+                     "student_code":  "2549C027",
+                     "student_id":  595,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Thái Lan Trung",
+                     "is_in_class":  true,
+                     "student_code":  "2549C050",
+                     "student_id":  596,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Phạm Mai Hường",
+                     "is_in_class":  true,
+                     "student_code":  "2549C029",
+                     "student_id":  597,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Hoàng Thị Yến",
+                     "is_in_class":  true,
+                     "student_code":  "2549C003",
+                     "student_id":  598,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Vũ Thúy Sơn",
+                     "is_in_class":  true,
+                     "student_code":  "2549C055",
+                     "student_id":  599,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đoàn Hoàng Phong",
+                     "is_in_class":  true,
+                     "student_code":  "2549C059",
+                     "student_id":  600,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Đặng Hoàng Vỹ",
+                     "is_in_class":  true,
+                     "student_code":  "2549C011",
+                     "student_id":  601,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 },
+                 {
+                     "academic_status":  "STUDYING",
+                     "class_code":  "ITK49C",
+                     "class_id":  10,
+                     "full_name":  "Trần Anh Trâm",
+                     "is_in_class":  true,
+                     "student_code":  "2549C001",
+                     "student_id":  602,
+                     "updated_at":  "2026-12-16T13:44:25.149527Z"
+                 }
+             ],
+    "message":  "Lấy danh sách sinh viên tích hợp thành công",
+    "page":  2,
+    "page_size":  500,
+    "success":  true,
+    "total":  602
+}

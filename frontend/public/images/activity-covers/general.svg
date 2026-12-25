@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="405" viewBox="0 0 720 405" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="30" y1="20" x2="680" y2="390" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDF7E9"/>
+      <stop offset="1" stop-color="#FFF0DB"/>
+    </linearGradient>
+    <linearGradient id="card" x1="250" y1="90" x2="450" y2="300" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#12A85D"/>
+      <stop offset="1" stop-color="#087A45"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#bg)" d="M0 0h720v405H0z"/>
+  <circle cx="590" cy="82" r="118" fill="#F8D38B" fill-opacity=".52"/>
+  <circle cx="104" cy="321" r="155" fill="#8FD9B1" fill-opacity=".48"/>
+  <circle cx="641" cy="359" r="165" fill="#F2B986" fill-opacity=".34"/>
+  <rect x="244" y="75" width="232" height="255" rx="28" fill="white" fill-opacity=".72"/>
+  <rect x="272" y="105" width="176" height="194" rx="21" fill="url(#card)"/>
+  <path d="M321 204h78M360 165v78" stroke="white" stroke-width="16" stroke-linecap="round"/>
+  <circle cx="360" cy="204" r="58" stroke="white" stroke-opacity=".45" stroke-width="4"/>
+  <path d="m97 105 13 27 30 4-22 20 5 30-26-14-27 14 5-30-22-20 30-4 14-27Z" fill="#F5AE42" fill-opacity=".78"/>
+  <circle cx="574" cy="281" r="13" fill="#F5AE42"/>
+  <circle cx="604" cy="302" r="7" fill="#12A85D" fill-opacity=".72"/>
+  <circle cx="150" cy="225" r="9" fill="#12A85D" fill-opacity=".62"/>
+</svg>

@@ -9,6 +9,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
+	"renluyen-dlu-backend/internal/app"
 )
 
 func TestStudentEvidenceCancellationRejectsInvalidIDs(t *testing.T) {
@@ -37,6 +38,9 @@ func TestStudentEvidenceCancellation(t *testing.T) {
 		t.Fatal(tx.Error)
 	}
 	defer tx.Rollback()
+	if err := app.MigrateEvidenceUploads(tx); err != nil {
+		t.Fatal(err)
+	}
 	var registration struct{ ID, UserID int64 }
 	if err := tx.Table("activity_registration ar").Select("ar.id, s.iduser AS user_id").Joins("JOIN student s ON s.id=ar.idstudent").Take(&registration).Error; err != nil {
 		t.Fatal(err)

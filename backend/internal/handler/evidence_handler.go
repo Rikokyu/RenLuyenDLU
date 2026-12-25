@@ -152,6 +152,8 @@ func (h *EvidenceHandler) UpdateEvidenceStatus(c *gin.Context) {
 	message := "Cập nhật trạng thái minh chứng thành công"
 	if result.SkippedCount > 0 {
 		message = "Minh chứng đã được xử lý trước đó."
+	} else if body.Status == 3 {
+		message = "Đã yêu cầu bổ sung minh chứng."
 	}
 	c.JSON(http.StatusOK, gin.H{
 		"status":  "success",

@@ -3,8 +3,13 @@ import { useLocation, useNavigate } from "react-router-dom";
 import PasswordModal from "../password/PasswordModal";
 import { clearSession } from "../../store/authStore";
 import { getActivities } from "../../services/activityService";
-import { getProfile } from "../../services/authService";
+import { disableGoogleAutoSelect, getProfile } from "../../services/authService";
 import { getDashboardOverview } from "../../services/dashboardService";
+import {
+  getNotifications,
+  markAllNotificationsRead,
+  markNotificationRead,
+} from "../../services/notificationService";
 import { useCurrentUser } from "../../hooks/useAuth";
 
 export default function Topbar({ title }) {
@@ -19,6 +24,7 @@ export default function Topbar({ title }) {
   const [notifOpen, setNotifOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [activities, setActivities] = useState([]);
+  const [storedNotifications, setStoredNotifications] = useState([]);
   const [profile, setProfile] = useState(null);
   const [managementOverview, setManagementOverview] = useState(null);
   const [notificationError, setNotificationError] = useState("");
@@ -29,34 +35,56 @@ export default function Topbar({ title }) {
   const ref = useRef(null);
 
   const notifications = useMemo(
-    () => buildNotifications(user, activities, profile, managementOverview),
-    [activities, managementOverview, profile, user],
+    () => combineNotifications(
+      storedNotifications,
+      buildNotifications(user, activities, profile, managementOverview),
+    ),
+    [activities, managementOverview, profile, storedNotifications, user],
   );
   const unreadCount = notifications.filter(
-    (notification) => !readNotificationIds.has(notification.id),
+    (notification) => notification.persisted
+      ? !notification.readAt
+      : !readNotificationIds.has(notification.id),
   ).length;
 
   const refreshNotifications = useCallback(async (signal) => {
     if (!user?.id) {
       setActivities([]);
+      setStoredNotifications([]);
       setProfile(null);
       setManagementOverview(null);
       setNotificationError("");
       return;
     }
     try {
-      const requests = [getActivities({ signal })];
+      const requests = [getActivities({ signal }), getNotifications(signal)];
       if (user.studentId) requests.push(getProfile({ signal }));
       if (user.role === "STUDENT_AFFAIRS_ASSISTANT") {
+        for (const activity of activities) {
+          const start = new Date(activity.timeBegin).getTime();
+          const end = new Date(activity.timeEnd).getTime();
+          if (start <= now && end > now) {
+            notifications.push({
+              id: `evidence-permission-running-${activity.id}`,
+              title: "Cần cấp quyền duyệt minh chứng",
+              message: `Hoạt động "${activity.title}" đang diễn ra. Bạn có muốn cấp quyền duyệt minh chứng không?`,
+              to: "/activities/evidence-permissions",
+              time: now,
+            });
+          }
+        }
         requests.push(getDashboardOverview({ signal }));
       }
       const results = await Promise.all(requests);
       if (signal?.aborted) return;
       setActivities(results[0].items);
-      setProfile(user.studentId ? results[1] || null : null);
+      setStoredNotifications(results[1]);
+      let resultIndex = 2;
+      const nextProfile = user.studentId ? results[resultIndex++] || null : null;
+      setProfile(nextProfile);
       setManagementOverview(
         user.role === "STUDENT_AFFAIRS_ASSISTANT"
-          ? results[results.length - 1] || null
+          ? results[resultIndex] || null
           : null,
       );
       setNotificationError("");
@@ -68,6 +96,7 @@ export default function Topbar({ title }) {
       ) {
         setNotificationError("Không thể tải thông báo từ hoạt động hiện tại.");
         setActivities([]);
+        setStoredNotifications([]);
         setProfile(null);
         setManagementOverview(null);
       }
@@ -130,28 +159,54 @@ export default function Topbar({ title }) {
     setTheme((value) => (value === "dark" ? "light" : "dark"));
   }
 
-  function markNotificationAsRead(id) {
+  function markNotificationAsRead(notification) {
+    if (notification.persisted) {
+      setStoredNotifications((current) => current.map((item) => (
+        String(item.id) === String(notification.id)
+          ? { ...item, readAt: new Date().toISOString() }
+          : item
+      )));
+      markNotificationRead(notification.id).catch((requestError) => {
+        setNotificationError(
+          requestError.response?.data?.message || "Không thể cập nhật trạng thái thông báo.",
+        );
+        refreshNotifications();
+      });
+      return;
+    }
     setReadNotificationIds((current) => {
       const next = new Set(current);
-      next.add(id);
+      next.add(notification.id);
       saveReadNotificationIds(user?.id, next);
       return next;
     });
   }
 
   function markAllAsRead() {
-    const next = new Set(notifications.map((notification) => notification.id));
+    const next = new Set(
+      notifications.filter((notification) => !notification.persisted).map((notification) => notification.id),
+    );
     setReadNotificationIds(next);
     saveReadNotificationIds(user?.id, next);
+    setStoredNotifications((current) => current.map((notification) => (
+      notification.readAt ? notification : { ...notification, readAt: new Date().toISOString() }
+    )));
+    markAllNotificationsRead().catch((requestError) => {
+      setNotificationError(
+        requestError.response?.data?.message || "Không thể cập nhật trạng thái thông báo.",
+      );
+      refreshNotifications();
+    });
   }
 
   function openNotification(notification) {
-    markNotificationAsRead(notification.id);
+    markNotificationAsRead(notification);
     setNotifOpen(false);
     navigate(notification.to);
   }
 
   function logout() {
+    disableGoogleAutoSelect();
     clearSession();
     navigate("/login", { replace: true });
   }
@@ -237,7 +292,9 @@ export default function Topbar({ title }) {
                         : "Chưa có thông báo hoạt động mới."}
                     </li>
                   ) : notifications.map((notification) => {
-                    const isUnread = !readNotificationIds.has(notification.id);
+                    const isUnread = notification.persisted
+                      ? !notification.readAt
+                      : !readNotificationIds.has(notification.id);
 
                     return (
                       <li
@@ -391,6 +448,15 @@ function buildNotifications(user, activities, profile, managementOverview) {
     }
     const isRunning = start <= now;
     if (isStudent && registered) {
+      if (isRunning) {
+        notifications.push({
+          id: `evidence-needed-${activity.id}-${activity.timeBegin}`,
+          title: "Cần nộp minh chứng",
+          message: `${activity.title} đang diễn ra. Vui lòng nộp minh chứng nếu hoạt động yêu cầu.`,
+          to: "/evidence",
+          time: now,
+        });
+      }
       notifications.push({
         id: `registration-${activity.id}-${activity.timeBegin}-${isRunning ? "running" : "upcoming"}`,
         title: isRunning ? "Hoạt động bạn đã đăng ký đang diễn ra" : "Hoạt động bạn đã đăng ký sắp diễn ra",
@@ -406,6 +472,8 @@ function buildNotifications(user, activities, profile, managementOverview) {
     if (!isStudent || (!registered && (isRunning || hasSpace))) {
       notifications.push({
         id: `activity-${activity.id}-${activity.timeBegin}-${isRunning ? "running" : "upcoming"}`,
+        activityId: Number(activity.id),
+        source: "activity",
         title: isRunning ? "Hoạt động đang diễn ra" : "Hoạt động sắp diễn ra",
         message: `${activity.title} — ${isRunning ? "kết thúc" : "bắt đầu"} ${formatNotificationDate(isRunning ? activity.timeEnd : activity.timeBegin)}.`,
         to: `/activities/${activity.id}`,
@@ -456,6 +524,24 @@ function buildNotifications(user, activities, profile, managementOverview) {
   return notifications
     .sort((left, right) => left.time - right.time)
     .slice(0, 12);
+}
+
+function combineNotifications(storedNotifications, generatedNotifications) {
+  const stored = storedNotifications.map((notification) => ({
+    ...notification,
+    to: notification.targetUrl,
+    time: Date.parse(notification.createdAt) || 0,
+    persisted: true,
+  }));
+  const storedActivityIds = new Set(
+    stored.map((notification) => Number(notification.relatedActivityId)),
+  );
+  const generated = generatedNotifications
+    .filter((notification) => (
+      notification.source !== "activity" || !storedActivityIds.has(notification.activityId)
+    ))
+    .map((notification) => ({ ...notification, persisted: false }));
+  return [...stored, ...generated].slice(0, 12);
 }
 
 function formatNotificationDate(value) {

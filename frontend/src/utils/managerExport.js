@@ -56,6 +56,7 @@ export async function exportManagerWorkbook({ students, classes, accounts }) {
       { header: "Địa chỉ chi tiết", key: "hometownAddress", width: 36 },
       { header: "Vai trò lớp", key: "classRole", width: 18 },
       { header: "Trạng thái lớp", key: "status", width: 18 },
+      { header: "IsInClass", key: "isInClass", width: 14 },
     ],
     students.map((student) => ({
       studentId: student.mssv,
@@ -71,8 +72,9 @@ export async function exportManagerWorkbook({ students, classes, accounts }) {
       hometownProvince: student.hometownProvince,
       hometownCity: student.hometownCity,
       hometownAddress: student.hometownAddress,
-      classRole: student.classRoleId === 1 ? "Lớp trưởng" : "Học viên",
+      classRole: student.classRoleId || 0,
       status: academicStatusLabels[student.academicStatus] || "Đang học",
+      isInClass: student.isInClass,
     })),
   );
 

@@ -47,20 +47,20 @@ func (s *minioActivityImages) Save(
 ) error {
 	exists, err := s.client.BucketExists(ctx, s.bucket)
 	if err != nil {
-		return fmt.Errorf("check MinIO bucket: %w", err)
+		return wrapMinIOError("check MinIO bucket", err)
 	}
 	if !exists {
 		if err := s.client.MakeBucket(ctx, s.bucket, minio.MakeBucketOptions{}); err != nil {
 			response := minio.ToErrorResponse(err)
 			if response.Code != "BucketAlreadyOwnedByYou" && response.Code != "BucketAlreadyExists" {
-				return fmt.Errorf("create MinIO bucket: %w", err)
+				return wrapMinIOError("create MinIO bucket", err)
 			}
 		}
 	}
 	_, err = s.client.PutObject(ctx, s.bucket, activityImageKey(activityID), bytes.NewReader(data), int64(len(data)),
 		minio.PutObjectOptions{ContentType: contentType})
 	if err != nil {
-		return fmt.Errorf("upload activity image: %w", err)
+		return wrapMinIOError("upload activity image", err)
 	}
 	return nil
 }
@@ -69,20 +69,24 @@ func (s *minioActivityImages) Get(ctx context.Context, activityID int64) ([]byte
 	key := activityImageKey(activityID)
 	info, err := s.client.StatObject(ctx, s.bucket, key, minio.StatObjectOptions{})
 	if err != nil {
-		response := minio.ToErrorResponse(err)
-		if response.Code == "NoSuchKey" || response.Code == "NoSuchBucket" {
+		wrappedErr := wrapMinIOError("inspect activity image", err)
+		if errors.Is(wrappedErr, ErrObjectNotFound) {
 			return nil, "", ErrImageNotFound
 		}
-		return nil, "", fmt.Errorf("inspect activity image: %w", err)
+		return nil, "", wrappedErr
 	}
 	object, err := s.client.GetObject(ctx, s.bucket, key, minio.GetObjectOptions{})
 	if err != nil {
-		return nil, "", fmt.Errorf("read activity image: %w", err)
+		wrappedErr := wrapMinIOError("read activity image", err)
+		if errors.Is(wrappedErr, ErrObjectNotFound) {
+			return nil, "", ErrImageNotFound
+		}
+		return nil, "", wrappedErr
 	}
 	defer object.Close()
 	data, err := io.ReadAll(io.LimitReader(object, 5*1024*1024+1))
 	if err != nil {
-		return nil, "", fmt.Errorf("download activity image: %w", err)
+		return nil, "", fmt.Errorf("download activity image: %w", errors.Join(ErrStorageUnavailable, err))
 	}
 	if len(data) > 5*1024*1024 {
 		return nil, "", errors.New("stored activity image exceeds 5 MB")

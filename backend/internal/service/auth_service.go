@@ -93,13 +93,50 @@ func (s *authService) Login(ctx context.Context, username, password string) (Aut
 		return AuthResult{}, ErrInvalidCredentials
 	}
 
-	var user AuthUser
-	err := s.userQuery(ctx).
+	var userID int64
+	err := s.db.WithContext(ctx).
+		Table(`"User" u`).
+		Select("u.id").
 		Where(`(
-			(s.student_code IS NOT NULL AND s.student_code = ?)
-			OR lower(split_part(u.email, '@', 1)) = lower(?)
+			lower(split_part(u.email, '@', 1)) = lower(?)
+			OR EXISTS (
+				SELECT 1 FROM student s
+				WHERE s.iduser = u.id AND s.student_code = ?
+			)
 		)`, username, username).
-		Where(`u.password = crypt(?, u.password)`, password).
+		Where(`COALESCE(u.status, 1) <> 0`).
+		Limit(1).
+		Scan(&userID).Error
+	if err != nil {
+		return AuthResult{}, err
+	}
+	if userID == 0 {
+		var dummyHash string
+		if err := s.db.WithContext(ctx).Raw(
+			"SELECT crypt(?, gen_salt('bf', 10))",
+			password,
+		).Scan(&dummyHash).Error; err != nil {
+			return AuthResult{}, err
+		}
+		return AuthResult{}, ErrInvalidCredentials
+	}
+
+	var passwordMatches bool
+	err = s.db.WithContext(ctx).Raw(`
+		SELECT password = crypt(?, password)
+		FROM "User"
+		WHERE id = ? AND COALESCE(status, 1) <> 0
+	`, password, userID).Scan(&passwordMatches).Error
+	if err != nil {
+		return AuthResult{}, err
+	}
+	if !passwordMatches {
+		return AuthResult{}, ErrInvalidCredentials
+	}
+
+	var user AuthUser
+	err = s.userQuery(ctx).
+		Where("u.id = ?", userID).
 		Where(`COALESCE(u.status, 1) <> 0`).
 		Limit(1).
 		Scan(&user).Error
@@ -109,7 +146,7 @@ func (s *authService) Login(ctx context.Context, username, password string) (Aut
 	if user.ID == 0 {
 		return AuthResult{}, ErrInvalidCredentials
 	}
-	user.Permissions = permissionsForRole(user.Role)
+	user.Permissions = s.permissionsForUser(ctx, user.ID)
 	return s.result(user)
 }
 
@@ -162,7 +199,7 @@ func (s *authService) LoginWithGoogle(ctx context.Context, credential string) (A
 	if user.ID == 0 {
 		return AuthResult{}, ErrInvalidGoogleUser
 	}
-	user.Permissions = permissionsForRole(user.Role)
+	user.Permissions = s.permissionsForUser(ctx, user.ID)
 	return s.result(user)
 }
 
@@ -274,6 +311,30 @@ func permissionsForRole(role string) []string {
 	default:
 		return []string{"DASHBOARD", "ACTIVITY_VIEW", "EVIDENCE_SELF"}
 	}
+}
+
+func (s *authService) permissionsForUser(ctx context.Context, userID int64) []string {
+	var permissions []string
+	err := s.db.WithContext(ctx).Table(`permissions p`).
+		Distinct().
+		Select(`p.code`).
+		Joins(`JOIN role_permissions rp ON rp.permission_id=p.id`).
+		Joins(`JOIN user_roles ur ON ur.role_id=rp.role_id`).
+		Where(`ur.user_id=?`, userID).
+		Where(`COALESCE(p.status,'active')='active'`).
+		Pluck(`p.code`, &permissions).Error
+	if err == nil && len(permissions) > 0 {
+		return permissions
+	}
+	var role string
+	_ = s.db.WithContext(ctx).Table(`"User"`).
+		Select(`CASE
+			WHEN idrole=1 THEN 'ADMIN'
+			WHEN idrole=2 THEN 'STUDENT_AFFAIRS_ASSISTANT'
+			WHEN idrole=3 THEN 'HOMEROOM_TEACHER'
+			ELSE 'STUDENT' END`).
+		Where(`id=?`, userID).Scan(&role).Error
+	return permissionsForRole(role)
 }
 
 func (s *authService) issueToken(userID int64, role string) (string, error) {

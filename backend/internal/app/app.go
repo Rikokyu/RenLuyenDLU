@@ -3,6 +3,7 @@ package app
 import (
 	"fmt"
 	"log"
+	"time"
 
 	"renluyen-dlu-backend/internal/config"
 
@@ -19,17 +20,22 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	}
 
 	sqlDB, err := db.DB()
-	if err != nil || sqlDB.Ping() != nil {
+	if err != nil {
 		log.Fatalf("❌ Không thể PING tới Database: %v", err)
 	}
-	if err := migrateAuthentication(db); err != nil {
-		log.Fatalf("❌ Không thể cập nhật schema xác thực: %v", err)
+	sqlDB.SetMaxOpenConns(cfg.DBMaxOpenConns)
+	maxIdleConns := cfg.DBMaxOpenConns
+	if maxIdleConns > 10 {
+		maxIdleConns = 10
 	}
-	if err := migrateAssistantFacultyAssignments(db); err != nil {
-		log.Fatalf("❌ Không thể phân công khoa cho trợ lý công tác sinh viên: %v", err)
+	sqlDB.SetMaxIdleConns(maxIdleConns)
+	sqlDB.SetConnMaxIdleTime(5 * time.Minute)
+	sqlDB.SetConnMaxLifetime(30 * time.Minute)
+	if err := sqlDB.Ping(); err != nil {
+		log.Fatalf("❌ Không thể PING tới Database: %v", err)
 	}
-	if err := MigrateEvidenceUploads(db); err != nil {
-		log.Fatalf("Không thể cập nhật lưu trữ minh chứng: %v", err)
+	if err := migrateDatabase(db); err != nil {
+		log.Fatalf("❌ Không thể cập nhật schema database: %v", err)
 	}
 	fmt.Println("========================================")
 	fmt.Println("✅ KẾT NỐI DATABASE THÀNH CÔNG!")
@@ -38,40 +44,36 @@ func InitDatabase(cfg *config.Config) *gorm.DB {
 	return db
 }
 
-func migrateAssistantFacultyAssignments(db *gorm.DB) error {
-	return db.Transaction(func(tx *gorm.DB) error {
-		result := tx.Exec(`
-			INSERT INTO app_migrations (name)
-			VALUES ('20261209_assistant_faculty_assignments')
-			ON CONFLICT (name) DO NOTHING
-		`)
-		if result.Error != nil {
-			return result.Error
+func migrateDatabase(db *gorm.DB) error {
+	migrations := []struct {
+		name string
+		run  func(*gorm.DB) error
+	}{
+		{name: "schema xác thực", run: migrateAuthentication},
+		{name: "trường nhập sinh viên", run: migrateStudentImportFields},
+		{name: "RBAC và menu", run: MigrateRBACAndMenus},
+		{name: "schema hoạt động mục tiêu", run: MigrateActivityTargetSchema},
+		{name: "lưu trữ minh chứng", run: MigrateEvidenceUploads},
+		{name: "tệp hoạt động", run: MigrateActivityAttachments},
+		{name: "quy trình hoạt động", run: MigrateActivityWorkflow},
+		{name: "schema API tích hợp hoạt động", run: MigrateActivityIntegrationSchema},
+		{name: "thông báo", run: MigrateNotifications},
+	}
+	for _, migration := range migrations {
+		if err := migration.run(db); err != nil {
+			return fmt.Errorf("%s: %w", migration.name, err)
 		}
-		if result.RowsAffected == 0 {
-			return nil
-		}
-		return tx.Exec(`
-			UPDATE "User" AS u
-			SET responsiblefaculty = f.name
-			FROM (
-				VALUES
-					('hieunt', 'CT'),
-					('phattv', 'KT'),
-					('chault', 'AV'),
-					('baopq', 'QT'),
-					('maivt', 'DL'),
-					('annv', 'KC'),
-					('hanhtt', 'LU'),
-					('quanglm', 'SP'),
-					('longdh', 'TC'),
-					('tungbt', 'XH')
-			) AS assignment(username, faculty_code)
-			JOIN faculty AS f ON f.faculty_code = assignment.faculty_code
-			WHERE lower(split_part(u.email, '@', 1)) = assignment.username
-				AND u.idrole = 2
-		`).Error
-	})
+	}
+	return nil
+}
+
+func migrateStudentImportFields(db *gorm.DB) error {
+	return db.Exec(`
+		ALTER TABLE student
+			ADD COLUMN IF NOT EXISTS is_in_class BOOLEAN NOT NULL DEFAULT TRUE,
+			ADD COLUMN IF NOT EXISTS class_role_id INTEGER NOT NULL DEFAULT 0,
+			ADD COLUMN IF NOT EXISTS study_program_id TEXT NOT NULL DEFAULT ''
+	`).Error
 }
 
 func migrateManagerStudentProfile(db *gorm.DB) error {
@@ -102,32 +104,5 @@ func migrateAuthentication(db *gorm.DB) error {
 	`).Error; err != nil {
 		return err
 	}
-	if err := db.Exec(`
-		CREATE TABLE IF NOT EXISTS app_migrations (
-			name TEXT PRIMARY KEY,
-			applied_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
-		)
-	`).Error; err != nil {
-		return err
-	}
-
-	return db.Transaction(func(tx *gorm.DB) error {
-		result := tx.Exec(`
-			INSERT INTO app_migrations (name)
-			VALUES ('20261009_authentication_defaults')
-			ON CONFLICT (name) DO NOTHING
-		`)
-		if result.Error != nil {
-			return result.Error
-		}
-		if result.RowsAffected == 0 {
-			return nil
-		}
-		return tx.Exec(`
-			UPDATE "User"
-			SET password = crypt('DLU@2026', gen_salt('bf', 10)),
-			    password_changed = FALSE
-			WHERE password_changed = FALSE
-		`).Error
-	})
+	return nil
 }

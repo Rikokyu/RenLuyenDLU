@@ -77,23 +77,14 @@ export default function Profile() {
           </div>
         </div>
 
-        {isStudent && (
-          <div className="profile-score" aria-label="Điểm rèn luyện">
-            <span className="profile-score__label">Điểm rèn luyện hiện tại</span>
-            <strong>
-              {profile.trainingScore}
-              <small>/100</small>
-            </strong>
-            <span className="profile-score__rank">{profile.trainingRank}</span>
+        {user.role !== "HOMEROOM_TEACHER" && (
+          <div className="profile-actions">
+            <Link className="profile-button profile-button--blue" to="/activities">
+              <span aria-hidden="true">＋</span>
+              Đăng ký thêm hoạt động
+            </Link>
           </div>
         )}
-
-        <div className="profile-actions">
-          <Link className="profile-button profile-button--blue" to="/activities">
-            <span aria-hidden="true">＋</span>
-            Đăng ký thêm hoạt động
-          </Link>
-        </div>
       </div>
 
       <section className="profile-account" aria-labelledby="profile-account-heading">
@@ -159,6 +150,7 @@ export default function Profile() {
                 value={form?.firstName || ""}
                 onChange={(event) => setForm({ ...form, firstName: event.target.value })}
                 required
+                maxLength={100}
               />
             </label>
             <label>
@@ -167,6 +159,7 @@ export default function Profile() {
                 value={form?.lastName || ""}
                 onChange={(event) => setForm({ ...form, lastName: event.target.value })}
                 required
+                maxLength={100}
               />
             </label>
             <label>
@@ -275,7 +268,9 @@ export default function Profile() {
                     </span>
                   </div>
                   <p>
-                    {activity.category}
+                    {activity.category || "Chưa phân loại"}
+                    <span>•</span>
+                    Hình thức: <strong>{activity.participationType || "Tự nguyện"}</strong>
                     <span>•</span>
                     Ngày tham gia: {activity.registeredAt}
                     <span>•</span>

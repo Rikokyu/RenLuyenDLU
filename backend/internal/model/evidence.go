@@ -5,9 +5,10 @@ import "time"
 type EvidenceStatus int
 
 const (
-	EvidenceStatusPending  EvidenceStatus = 0
-	EvidenceStatusApproved EvidenceStatus = 1
-	EvidenceStatusRejected EvidenceStatus = 2
+	EvidenceStatusPending         EvidenceStatus = 0
+	EvidenceStatusApproved        EvidenceStatus = 1
+	EvidenceStatusRejected        EvidenceStatus = 2
+	EvidenceStatusNeedsSupplement EvidenceStatus = 3
 )
 
 // Evidence follows the database key and relationship: each evidence row

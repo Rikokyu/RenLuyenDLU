@@ -4,6 +4,8 @@ import "time"
 
 type ReportDetailQuery struct {
 	Export    bool
+	ITOnly    bool
+	Status    string
 	Search    string
 	FacultyID int64
 	MajorID   int64
@@ -18,6 +20,7 @@ type ReportDetailRow struct {
 	ClassName     string     `json:"className"`
 	Major         string     `json:"major"`
 	Faculty       string     `json:"faculty"`
+	ActivityCode  string     `json:"activityCode"`
 	EventName     string     `json:"eventName"`
 	SubmittedAt   *time.Time `json:"submittedAt"`
 	ActivityScore *int       `json:"activityScore"`

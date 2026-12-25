@@ -3,7 +3,6 @@ package repository
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"renluyen-dlu-backend/internal/dto"
 
@@ -42,6 +41,9 @@ func (r *dashboardRepository) GetOverview(
 	result := &dto.DashboardOverview{
 		ScopeName:           scope.name,
 		Activities:          []dto.DashboardActivity{},
+		Months:              []dto.DashboardMonth{},
+		Categories:          []dto.DashboardCategory{},
+		Classes:             []dto.DashboardClass{},
 		RecentRegistrations: []dto.DashboardEnrollment{},
 		RecentEvidence:      []dto.DashboardEvidence{},
 	}
@@ -71,9 +73,10 @@ func (r *dashboardRepository) GetOverview(
 			SELECT e.status
 			FROM evidence e
 			WHERE e.idacregis = ar.id
-			ORDER BY e.id DESC
+			ORDER BY e.submitat DESC NULLS LAST, e.id DESC
 			LIMIT 1
 		) latest_evidence ON TRUE`).
+		Joins(`LEFT JOIN participations target_participation ON target_participation.registration_id = ar.id`).
 		Where(`COALESCE(ar.status, 0) = 1`)
 	if scope.studentPredicate != "" {
 		query = query.Where(scope.studentPredicate, scope.studentArgs...)
@@ -82,8 +85,8 @@ func (r *dashboardRepository) GetOverview(
 		COUNT(DISTINCT s.id) AS participating_students,
 		COUNT(DISTINCT ar.id) AS registration_count,
 		COUNT(DISTINCT ar.id) FILTER (WHERE latest_evidence.status = 0) AS pending_evidence,
-		COUNT(DISTINCT ar.id) FILTER (WHERE a.timeend <= NOW()) AS eligible_registrations,
-		COUNT(DISTINCT ar.id) FILTER (WHERE a.timeend <= NOW() AND latest_evidence.status = 1) AS completed_registrations
+		COUNT(DISTINCT ar.id) FILTER (WHERE a.timeend <= NOW() OR target_participation.completion_status = 'completed') AS eligible_registrations,
+		COUNT(DISTINCT ar.id) FILTER (WHERE (a.timeend <= NOW() AND latest_evidence.status = 1) OR target_participation.completion_status = 'completed') AS completed_registrations
 	`).Scan(&metrics).Error
 	if err != nil {
 		return nil, err
@@ -106,10 +109,10 @@ func (r *dashboardRepository) GetOverview(
 		UpcomingActivities  int64 `gorm:"column:upcoming_activities"`
 	}
 	err = activityQuery.Select(`
-		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0) AS activity_count,
-		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND a.timeend <= NOW()) AS completed_activities,
-		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND a.timebegin <= NOW() AND a.timeend > NOW()) AS running_activities,
-		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND a.timebegin > NOW()) AS upcoming_activities
+		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND COALESCE(a.is_draft, FALSE) = FALSE) AS activity_count,
+		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND COALESCE(a.is_draft, FALSE) = FALSE AND a.timeend <= NOW()) AS completed_activities,
+		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND COALESCE(a.is_draft, FALSE) = FALSE AND a.timebegin <= NOW() AND a.timeend > NOW()) AS running_activities,
+		COUNT(*) FILTER (WHERE COALESCE(a.status, 0) <> 0 AND COALESCE(a.is_draft, FALSE) = FALSE AND a.timebegin > NOW()) AS upcoming_activities
 	`).Scan(&activityStats).Error
 	if err != nil {
 		return nil, err
@@ -119,12 +122,149 @@ func (r *dashboardRepository) GetOverview(
 	result.RunningActivities = activityStats.RunningActivities
 	result.UpcomingActivities = activityStats.UpcomingActivities
 
+	activityPredicate := scope.activityPredicate
+	if activityPredicate == "" {
+		activityPredicate = "TRUE"
+	}
+	studentPredicate := scope.studentPredicateOrTrue()
+	monthlyArgs := append([]any{}, scope.activityArgs...)
+	monthlyArgs = append(monthlyArgs, scope.studentArgs...)
+	err = r.db.WithContext(ctx).Raw(`
+		WITH months AS (
+			SELECT generate_series(
+				date_trunc('month', CURRENT_DATE) - INTERVAL '11 months',
+				date_trunc('month', CURRENT_DATE),
+				INTERVAL '1 month'
+			)::date AS month
+		), totals AS (
+			SELECT date_trunc('month', a.timebegin)::date AS month,
+				COUNT(DISTINCT ar.id) AS registrations,
+				COUNT(DISTINCT ar.id) FILTER (
+					WHERE (a.timeend <= NOW() AND latest_evidence.status = 1)
+					   OR target_participation.completion_status = 'completed'
+				) AS completed
+			FROM activity_registration ar
+			JOIN student s ON s.id = ar.idstudent
+			JOIN class c ON c.id = s.idclass
+			LEFT JOIN major m ON m.id = c.idmajor
+			JOIN activity a ON a.id = ar.idactivity
+			LEFT JOIN LATERAL (
+				SELECT e.status
+				FROM evidence e
+				WHERE e.idacregis = ar.id
+				ORDER BY e.submitat DESC NULLS LAST, e.id DESC
+				LIMIT 1
+			) latest_evidence ON TRUE
+			LEFT JOIN participations target_participation ON target_participation.registration_id = ar.id
+			WHERE COALESCE(ar.status, 0) = 1
+				AND COALESCE(a.status, 0) <> 0
+				AND COALESCE(a.is_draft, FALSE) = FALSE
+				AND a.timebegin >= date_trunc('month', CURRENT_DATE) - INTERVAL '11 months'
+				AND a.timebegin < date_trunc('month', CURRENT_DATE) + INTERVAL '1 month'
+				AND (`+activityPredicate+`)
+				AND (`+studentPredicate+`)
+			GROUP BY 1
+		)
+		SELECT to_char(months.month, 'YYYY-MM') AS month,
+			COALESCE(totals.registrations, 0) AS registrations,
+			COALESCE(totals.completed, 0) AS completed
+		FROM months
+		LEFT JOIN totals ON totals.month = months.month
+		ORDER BY months.month
+	`, monthlyArgs...).Scan(&result.Months).Error
+	if err != nil {
+		return nil, err
+	}
+
+	categoryArgs := append([]any{}, scope.activityArgs...)
+	categoryArgs = append(categoryArgs, scope.studentArgs...)
+	err = r.db.WithContext(ctx).Raw(`
+		SELECT COALESCE(NULLIF(TRIM(a.activity_category), ''), 'Chưa phân loại') AS name,
+			COUNT(DISTINCT ar.id) AS completed
+		FROM activity_registration ar
+		JOIN student s ON s.id = ar.idstudent
+		JOIN class c ON c.id = s.idclass
+		LEFT JOIN major m ON m.id = c.idmajor
+		JOIN activity a ON a.id = ar.idactivity
+		JOIN LATERAL (
+			SELECT e.status
+			FROM evidence e
+			WHERE e.idacregis = ar.id
+			ORDER BY e.submitat DESC NULLS LAST, e.id DESC
+			LIMIT 1
+		) latest_evidence ON TRUE
+		LEFT JOIN participations target_participation ON target_participation.registration_id = ar.id
+		WHERE COALESCE(ar.status, 0) = 1
+			AND COALESCE(a.status, 0) <> 0
+			AND COALESCE(a.is_draft, FALSE) = FALSE
+			AND (
+				(a.timeend <= NOW() AND latest_evidence.status = 1)
+				OR target_participation.completion_status = 'completed'
+			)
+			AND (`+activityPredicate+`)
+			AND (`+studentPredicate+`)
+		GROUP BY 1
+		ORDER BY completed DESC, name
+	`, categoryArgs...).Scan(&result.Categories).Error
+	if err != nil {
+		return nil, err
+	}
+
+	classArgs := append([]any{}, scope.activityArgs...)
+	classArgs = append(classArgs, scope.studentArgs...)
+	err = r.db.WithContext(ctx).Raw(`
+		SELECT c.class_code AS code,
+			COUNT(DISTINCT s.id) AS total_students,
+			COUNT(DISTINCT s.id) FILTER (WHERE completed.id IS NOT NULL) AS participating_students,
+			COALESCE(ROUND(
+				100.0 * COUNT(DISTINCT s.id) FILTER (WHERE completed.id IS NOT NULL)
+				/ NULLIF(COUNT(DISTINCT s.id), 0)
+			), 0)::integer AS participation_rate
+		FROM student s
+		JOIN class c ON c.id = s.idclass
+		LEFT JOIN major m ON m.id = c.idmajor
+		LEFT JOIN LATERAL (
+			SELECT ar.id
+			FROM activity_registration ar
+			JOIN activity a ON a.id = ar.idactivity
+			LEFT JOIN LATERAL (
+				SELECT e.status
+				FROM evidence e
+				WHERE e.idacregis = ar.id
+				ORDER BY e.submitat DESC NULLS LAST, e.id DESC
+				LIMIT 1
+			) latest_evidence ON TRUE
+			WHERE ar.idstudent = s.id
+				AND COALESCE(ar.status, 0) = 1
+				AND COALESCE(a.status, 0) <> 0
+				AND COALESCE(a.is_draft, FALSE) = FALSE
+				AND (
+					(a.timeend <= NOW() AND latest_evidence.status = 1)
+					OR EXISTS (
+						SELECT 1 FROM participations target_participation
+						WHERE target_participation.registration_id = ar.id
+						  AND target_participation.completion_status = 'completed'
+					)
+				)
+				AND (`+activityPredicate+`)
+			LIMIT 1
+		) completed ON TRUE
+		WHERE (`+studentPredicate+`)
+			AND COALESCE(c.status, 1) <> 0
+		GROUP BY c.id, c.class_code
+		ORDER BY participation_rate DESC, c.class_code
+		LIMIT 10
+	`, classArgs...).Scan(&result.Classes).Error
+	if err != nil {
+		return nil, err
+	}
+
 	activityListQuery := r.db.WithContext(ctx).Table(`activity a`).
 		Joins(`LEFT JOIN activity_registration ar ON ar.idactivity = a.id AND COALESCE(ar.status, 0) = 1`).
 		Joins(`LEFT JOIN student s ON s.id = ar.idstudent`).
 		Joins(`LEFT JOIN class c ON c.id = s.idclass`).
 		Joins(`LEFT JOIN major m ON m.id = c.idmajor`).
-		Where(`COALESCE(a.status, 0) <> 0`)
+		Where(`COALESCE(a.status, 0) <> 0 AND COALESCE(a.is_draft, FALSE) = FALSE`)
 	if scope.activityPredicate != "" {
 		activityListQuery = activityListQuery.Where(scope.activityPredicate, scope.activityArgs...)
 	}
@@ -132,6 +272,7 @@ func (r *dashboardRepository) GetOverview(
 		a.id,
 		a.activity_code,
 		a.title,
+		COALESCE(a.activity_category, '') AS category,
 		a.timebegin AS time_begin,
 		a.timeend AS time_end,
 		COALESCE(a.slot, 0) AS slot,
@@ -221,25 +362,6 @@ func (r *dashboardRepository) resolveDashboardScope(
 			return dashboardScope{}, err
 		}
 		if assignment.FacultyID == 0 {
-			var email string
-			if err := r.db.WithContext(ctx).Table(`"User"`).
-				Select(`email`).
-				Where(`id = ?`, userID).
-				Scan(&email).Error; err != nil {
-				return dashboardScope{}, err
-			}
-			if facultyCode := seededAssistantFacultyCode(email); facultyCode != "" {
-				err = r.db.WithContext(ctx).Table(`faculty`).
-					Select(`name, id AS faculty_id`).
-					Where(`upper(faculty_code) = ?`, facultyCode).
-					Limit(1).
-					Scan(&assignment).Error
-				if err != nil {
-					return dashboardScope{}, err
-				}
-			}
-		}
-		if assignment.FacultyID == 0 {
 			return dashboardScope{}, fmt.Errorf("không tìm thấy khoa được phân công cho tài khoản trợ lý")
 		}
 		return dashboardScope{
@@ -280,34 +402,6 @@ func (r *dashboardRepository) resolveDashboardScope(
 			name:             assignment.Code,
 			studentPredicate: `s.idclass = ?`,
 			studentArgs:      []any{assignment.ID},
-			activityPredicate: `(a.iduser = ? OR EXISTS (
-				SELECT 1 FROM activity_registration ar2
-				JOIN student s2 ON s2.id = ar2.idstudent
-				WHERE ar2.idactivity = a.id AND COALESCE(ar2.status, 0) = 1 AND s2.idclass = ?
-			))`,
-			activityArgs: []any{userID, assignment.ID},
-		}, nil
-	case "CLASS_OFFICER":
-		var assignment struct {
-			ID   int64  `gorm:"column:id"`
-			Code string `gorm:"column:class_code"`
-		}
-		err := r.db.WithContext(ctx).Table(`student s`).
-			Select(`c.id, c.class_code`).
-			Joins(`JOIN class c ON c.id = s.idclass`).
-			Where(`s.iduser = ?`, userID).
-			Limit(1).
-			Scan(&assignment).Error
-		if err != nil {
-			return dashboardScope{}, err
-		}
-		if assignment.ID == 0 {
-			return dashboardScope{}, fmt.Errorf("cán sự chưa được phân công lớp")
-		}
-		return dashboardScope{
-			name:             assignment.Code,
-			studentPredicate: `s.idclass = ?`,
-			studentArgs:      []any{assignment.ID},
 			activityPredicate: `EXISTS (
 				SELECT 1 FROM activity_registration ar2
 				JOIN student s2 ON s2.id = ar2.idstudent
@@ -318,22 +412,6 @@ func (r *dashboardRepository) resolveDashboardScope(
 	default:
 		return dashboardScope{}, fmt.Errorf("vai trò %s không có dashboard tổng quan", role)
 	}
-}
-
-func seededAssistantFacultyCode(email string) string {
-	username := strings.ToLower(strings.TrimSpace(strings.SplitN(email, "@", 2)[0]))
-	return map[string]string{
-		"hieunt":  "CT",
-		"phattv":  "KT",
-		"chault":  "AV",
-		"baopq":   "QT",
-		"maivt":   "DL",
-		"annv":    "KC",
-		"hanhtt":  "LU",
-		"quanglm": "SP",
-		"longdh":  "TC",
-		"tungbt":  "XH",
-	}[username]
 }
 
 func (s dashboardScope) studentPredicateOrTrue() string {

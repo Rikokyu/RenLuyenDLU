@@ -8,6 +8,7 @@ import (
 
 	"github.com/gin-gonic/gin"
 	"gorm.io/gorm"
+	"renluyen-dlu-backend/internal/repository"
 )
 
 type StudentEvidenceRow struct {
@@ -51,6 +52,14 @@ func StudentEvidenceList(db *gorm.DB) gin.HandlerFunc {
 				return
 			}
 		}
+		var period struct {
+			SchoolYear string `form:"school_year" binding:"omitempty,len=9"`
+			Semester   *int   `form:"semester" binding:"omitempty,min=1,max=3"`
+		}
+		if err := c.ShouldBindQuery(&period); err != nil {
+			c.JSON(400, gin.H{"message": "Năm học hoặc học kỳ không hợp lệ."})
+			return
+		}
 		from, to := c.Query("from_date"), c.Query("to_date")
 		for _, value := range []string{from, to} {
 			if value != "" {
@@ -91,6 +100,7 @@ func StudentEvidenceList(db *gorm.DB) gin.HandlerFunc {
 			}
 		}
 		query := base().Joins("LEFT JOIN class cl ON cl.id=s.idclass")
+		query = repository.FilterEvidenceAcademicPeriod(query, period.SchoolYear, period.Semester)
 		if statusValue != "" {
 			query = query.Where("e.status = ?", status)
 		}

@@ -7,7 +7,13 @@ import (
 	"renluyen-dlu-backend/internal/repository"
 )
 
-// Register only on the authenticated manager group.
+func MapScopedReportRoutes(reportRoutes *gin.RouterGroup, db *gorm.DB) {
+	details := repository.NewReportDetailsRepository(db)
+	reportRoutes.GET("/reports/it/overview", handler.ITReport(db))
+	reportRoutes.GET("/reports/it/details", handler.ITReportDetails(details, false))
+	reportRoutes.GET("/reports/it/details/export", handler.ITReportDetails(details, true))
+}
+
 func MapReportRoutes(managerRoutes *gin.RouterGroup, db *gorm.DB) {
 	h := handler.NewReportHandler(repository.NewReportRepository(db))
 	managerRoutes.GET("/reports/overview", h.GetOverview)
