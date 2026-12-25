@@ -9,11 +9,12 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"time"
 
+	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
-	"renluyen-dlu-backend/internal/app"
-	"renluyen-dlu-backend/internal/config"
 	"renluyen-dlu-backend/internal/service"
 	"renluyen-dlu-backend/internal/storage"
 )
@@ -24,15 +25,11 @@ type pendingEvidence struct {
 }
 
 func main() {
-	cfg := config.LoadConfig()
-	db := app.InitDatabase(cfg)
-	store, err := storage.NewMinIOStorage(
-		cfg.MinIO.Endpoint,
-		cfg.MinIO.AccessKey,
-		cfg.MinIO.SecretKey,
-		cfg.MinIO.Bucket,
-		cfg.MinIO.UseSSL,
-	)
+	db, err := openSeedDatabase()
+	if err != nil {
+		log.Fatalf("open database: %v", err)
+	}
+	store, err := openSeedStorage()
 	if err != nil {
 		log.Fatalf("create MinIO storage: %v", err)
 	}
@@ -58,16 +55,18 @@ func main() {
 	}
 
 	var pending []pendingEvidence
-	if err := db.WithContext(ctx).
+	pendingQuery := db.WithContext(ctx).
 		Table("evidence e").
 		Select("e.id, s.iduser AS user_id").
 		Joins("JOIN activity_registration ar ON ar.id = e.idacregis").
 		Joins("JOIN student s ON s.id = ar.idstudent").
 		Where("e.status = 0").
 		Where("COALESCE(e.data, '') NOT LIKE 'data:image/%' AND COALESCE(e.data, '') NOT LIKE '%base64%'").
-		Where("NOT EXISTS (SELECT 1 FROM evidence_upload eu WHERE eu.evidence_id = e.id)").
-		Order("e.id").
-		Find(&pending).Error; err != nil {
+		Where("NOT EXISTS (SELECT 1 FROM evidence_upload eu WHERE eu.evidence_id = e.id)")
+	if activityIDs := demoEvidenceActivityIDs(); len(activityIDs) > 0 {
+		pendingQuery = pendingQuery.Where("ar.idactivity IN ?", activityIDs)
+	}
+	if err := pendingQuery.Order("e.id").Find(&pending).Error; err != nil {
 		log.Fatalf("list pending evidence without uploaded images: %v", err)
 	}
 
@@ -124,7 +123,58 @@ func attachImages(
 	if result.RowsAffected == 0 {
 		return cleanupDemoImages(ctx, store, firstKey, secondKey, fmt.Errorf("evidence already has an uploaded image"))
 	}
+	modern := db.WithContext(ctx).Exec(`
+		INSERT INTO evidences (
+			id, participation_id, submitted_by, storage_key, file_name, mime_type,
+			file_size, sha256, status, submitted_at, updated_at
+		)
+		SELECT
+			e.id,
+			p.id,
+			?,
+			?,
+			'demo-evidence-activity.png',
+			'image/png',
+			?,
+			?,
+			'pending',
+			LOCALTIMESTAMP,
+			LOCALTIMESTAMP
+		FROM evidence e
+		JOIN activity_registration ar ON ar.id=e.idacregis
+		JOIN participations p ON p.registration_id=ar.id
+		WHERE e.id=?
+		ON CONFLICT (id) DO UPDATE SET
+			participation_id=EXCLUDED.participation_id,
+			submitted_by=EXCLUDED.submitted_by,
+			storage_key=EXCLUDED.storage_key,
+			file_name=EXCLUDED.file_name,
+			mime_type=EXCLUDED.mime_type,
+			file_size=EXCLUDED.file_size,
+			sha256=EXCLUDED.sha256,
+			status='pending',
+			submitted_at=LOCALTIMESTAMP,
+			updated_at=LOCALTIMESTAMP
+	`, evidence.UserID, firstKey, len(firstImage), checksum(firstImage), evidence.ID)
+	if modern.Error != nil {
+		return cleanupDemoImages(ctx, store, firstKey, secondKey, modern.Error)
+	}
 	return nil
+}
+
+func demoEvidenceActivityIDs() []int64 {
+	raw := strings.TrimSpace(os.Getenv("DEMO_EVIDENCE_ACTIVITY_IDS"))
+	if raw == "" {
+		return nil
+	}
+	ids := make([]int64, 0)
+	for _, part := range strings.Split(raw, ",") {
+		id, err := strconv.ParseInt(strings.TrimSpace(part), 10, 64)
+		if err == nil && id > 0 {
+			ids = append(ids, id)
+		}
+	}
+	return ids
 }
 
 func cleanupDemoImages(ctx context.Context, store storage.Storage, firstKey, secondKey string, cause error) error {
@@ -156,4 +206,30 @@ func findRepoRoot() (string, error) {
 		return "", fmt.Errorf("run this command from the backend directory: %w", err)
 	}
 	return repoRoot, nil
+}
+
+func openSeedDatabase() (*gorm.DB, error) {
+	host := env("DB_HOST", "localhost")
+	port := env("DB_PORT", "5434")
+	user := env("DB_USER", "postgres")
+	password := env("DB_PASSWORD", "postgres")
+	name := env("DB_NAME", "renluyen_dlu")
+	dsn := fmt.Sprintf("host=%s port=%s user=%s password=%s dbname=%s sslmode=disable", host, port, user, password, name)
+	return gorm.Open(postgres.Open(dsn), &gorm.Config{})
+}
+
+func openSeedStorage() (*storage.MinIOStorage, error) {
+	endpoint := env("MINIO_ENDPOINT", "localhost:9002")
+	accessKey := env("MINIO_ACCESS_KEY", "minioadmin")
+	secretKey := env("MINIO_SECRET_KEY", "minioadmin")
+	bucket := env("MINIO_BUCKET", "evidence")
+	useSSL := strings.EqualFold(env("MINIO_USE_SSL", "false"), "true")
+	return storage.NewMinIOStorage(endpoint, accessKey, secretKey, bucket, useSSL)
+}
+
+func env(key, fallback string) string {
+	if value := os.Getenv(key); value != "" {
+		return value
+	}
+	return fallback
 }

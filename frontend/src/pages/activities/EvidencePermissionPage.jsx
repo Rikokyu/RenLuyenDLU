@@ -81,7 +81,7 @@ export default function EvidencePermissionPage() {
         <div>
           <ActivityBackLink>← Quay lại hoạt động</ActivityBackLink>
           <h1>Cấp quyền duyệt minh chứng</h1>
-          <p>Chỉ hiển thị hoạt động đang diễn ra. Ban cán sự duyệt minh chứng cùng lớp; giảng viên duyệt chính thức.</p>
+          <p>Chỉ hiển thị hoạt động đang diễn ra. Ban cán sự sơ duyệt minh chứng của sinh viên cùng lớp, không bao gồm minh chứng của ban cán sự; giảng viên chủ nhiệm duyệt chính thức.</p>
         </div>
       </header>
 

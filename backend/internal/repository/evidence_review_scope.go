@@ -52,6 +52,21 @@ func RestrictEvidenceReview(db *gorm.DB, evidenceTable string) *gorm.DB {
 	registrations := db.Session(&gorm.Session{NewDB: true}).Table("activity_registration ar").
 		Select("ar.id").Joins("JOIN student s ON s.id = ar.idstudent").
 		Where("s.idclass IN ?", scope.ClassIDs)
+	if scope.Stage == "PRELIMINARY" {
+		registrations = registrations.Where(`
+			NOT (
+				COALESCE(s.class_role_id, 0) IN (1, 2)
+				OR EXISTS (
+					SELECT 1
+					FROM user_post up
+					JOIN post p ON p.id = up.idpost
+					WHERE up.iduser = s.iduser
+					  AND p.status = 1
+					  AND lower(p.name) IN ('lớp trưởng', 'bí thư lớp')
+				)
+			)
+		`)
+	}
 	assignments := db.Session(&gorm.Session{NewDB: true}).Table("activity_reviewer_assignment era").
 		Select("era.activity_id").
 		Where("era.is_active").

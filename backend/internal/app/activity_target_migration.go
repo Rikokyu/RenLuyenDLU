@@ -2,6 +2,35 @@ package app
 
 import "gorm.io/gorm"
 
+const migrateLegacyParticipationsSQL = `INSERT INTO participations(registration_id,session_id,student_id,student_class_history_id,registration_status,
+		registered_at)
+		WITH mapped AS (
+			SELECT ar.id AS registration_id,
+			       COALESCE(ar.period_id,ap.id) AS session_id,
+			       ar.idstudent AS student_id,
+			       sc.id AS student_class_history_id,
+			       CASE WHEN ar.status=1 THEN 'approved'
+			            WHEN ar.status=2 THEN 'pending'
+			            WHEN ar.status=3 THEN 'rejected'
+			            ELSE 'cancelled' END AS registration_status,
+			       ar.registeredat,
+			       ROW_NUMBER() OVER (
+			        PARTITION BY COALESCE(ar.period_id,ap.id), ar.idstudent
+			        ORDER BY ar.id DESC
+			       ) AS duplicate_number
+			FROM activity_registration ar
+			LEFT JOIN activity_period ap ON ap.activity_id=ar.idactivity
+			LEFT JOIN student_classes sc ON sc.student_id=ar.idstudent AND sc.is_current
+			WHERE COALESCE(ar.period_id,ap.id) IS NOT NULL
+		)
+		SELECT registration_id,session_id,student_id,student_class_history_id,registration_status,registeredat
+		FROM mapped WHERE duplicate_number=1
+		ON CONFLICT(session_id,student_id) DO UPDATE SET
+		       registration_id=EXCLUDED.registration_id,
+		       student_class_history_id=EXCLUDED.student_class_history_id,
+		       registration_status=EXCLUDED.registration_status,
+		       registered_at=EXCLUDED.registered_at`
+
 func MigrateActivityTargetSchema(db *gorm.DB) error {
 	statements := []string{
 		`CREATE TABLE IF NOT EXISTS activity_categories (
@@ -229,37 +258,7 @@ func MigrateActivityTargetSchema(db *gorm.DB) error {
 		 FROM class c JOIN lecturer l ON l.id=c.idlecturer
 		 WHERE c.idlecturer IS NOT NULL AND l.iduser IS NOT NULL
 		 ON CONFLICT DO NOTHING`,
-		`INSERT INTO participations(id,registration_id,session_id,student_id,student_class_history_id,registration_status,
-			registered_at)
-		 WITH mapped AS (
-			SELECT ar.id,
-			       ar.id AS registration_id,
-			       COALESCE(ar.period_id,ap.id) AS session_id,
-			       ar.idstudent AS student_id,
-			       sc.id AS student_class_history_id,
-			       CASE WHEN ar.status=1 THEN 'approved'
-			            WHEN ar.status=2 THEN 'pending'
-			            WHEN ar.status=3 THEN 'rejected'
-			            ELSE 'cancelled' END AS registration_status,
-			       ar.registeredat,
-			       ROW_NUMBER() OVER (
-			        PARTITION BY COALESCE(ar.period_id,ap.id), ar.idstudent
-			        ORDER BY ar.id DESC
-			       ) AS duplicate_number
-			FROM activity_registration ar
-			LEFT JOIN activity_period ap ON ap.activity_id=ar.idactivity
-			LEFT JOIN student_classes sc ON sc.student_id=ar.idstudent AND sc.is_current
-			WHERE COALESCE(ar.period_id,ap.id) IS NOT NULL
-		 )
-		 SELECT id,registration_id,session_id,student_id,student_class_history_id,registration_status,registeredat
-		 FROM mapped WHERE duplicate_number=1
-		 ON CONFLICT(id) DO UPDATE SET
-		        registration_id=EXCLUDED.registration_id,
-		        session_id=EXCLUDED.session_id,
-		        student_id=EXCLUDED.student_id,
-		        student_class_history_id=EXCLUDED.student_class_history_id,
-		        registration_status=EXCLUDED.registration_status,
-		        registered_at=EXCLUDED.registered_at`,
+		migrateLegacyParticipationsSQL,
 		`SELECT setval(
 			pg_get_serial_sequence('participations','id'),
 			GREATEST(COALESCE((SELECT MAX(id) FROM participations),0),1),
