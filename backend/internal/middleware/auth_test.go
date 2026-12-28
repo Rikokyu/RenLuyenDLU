@@ -35,7 +35,7 @@ func TestRequireAuthPreservesClassOfficerRole(t *testing.T) {
 			birthplace TEXT, phone TEXT, email TEXT, password TEXT, status INTEGER,
 			idrole BIGINT, responsiblefaculty TEXT
 		)`,
-		`CREATE TEMP TABLE student (id BIGINT, iduser BIGINT, student_code TEXT, idclass BIGINT)`,
+		`CREATE TEMP TABLE student (id BIGINT, iduser BIGINT, student_code TEXT, idclass BIGINT, class_role_id INTEGER)`,
 		`CREATE TEMP TABLE class (id BIGINT, class_code TEXT, idmajor BIGINT, idlecturer BIGINT)`,
 		`CREATE TEMP TABLE major (id BIGINT, idfaculty BIGINT)`,
 		`CREATE TEMP TABLE faculty (id BIGINT, name TEXT)`,
@@ -49,13 +49,12 @@ func TestRequireAuthPreservesClassOfficerRole(t *testing.T) {
 		`INSERT INTO roles VALUES (4, 'student')`,
 		`INSERT INTO user_roles VALUES (91004, 4)`,
 		`INSERT INTO post VALUES (1, 'Class officer', 1)`,
-		`INSERT INTO user_post VALUES (91004, 1)`,
-		`INSERT INTO student VALUES (1, 91004, 'QA-OFFICER', 1)`,
+		`INSERT INTO student VALUES (1, 91004, 'QA-OFFICER', 1, 1)`,
 		`INSERT INTO "User" (
 			id, firstname, lastname, gender, dob, email, password, status, idrole
 		) VALUES (
 			91004, 'QA', 'Officer', 'Other', '2000-01-01', 'qa-officer@example.invalid',
-			crypt('qa-officer-password', gen_salt('bf', 10)), 1, 3
+			crypt('qa-officer-password', gen_salt('bf', 10)), 1, 4
 		)`,
 	}
 	for _, statement := range statements {

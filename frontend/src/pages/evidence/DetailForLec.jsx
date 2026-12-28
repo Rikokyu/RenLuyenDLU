@@ -6,7 +6,7 @@ import './Evidence.css';
 
 const REVIEW_STATUSES = ['Chờ phê duyệt', 'Đã phê duyệt', 'Đã từ chối', 'Cần bổ sung'];
 
-export default function DetailForLec({ proof, onClose, onApprove, onReviewWithReason, canReview, reviewError, isSaving, navigation }) {
+export default function DetailForLec({ proof, onClose, onApprove, onReviewWithReason, canReview, hasReviewPermission = false, reviewError, isSaving, navigation }) {
   const [rejectionReason, setRejectionReason] = useState('');
   const [history, setHistory] = useState(null);
   const [historyError, setHistoryError] = useState(false);
@@ -92,7 +92,7 @@ export default function DetailForLec({ proof, onClose, onApprove, onReviewWithRe
       <footer className="evidence-admin-review">
         {reviewError && <p role="alert">{reviewError}</p>}
         {isSaving && <p role="status">Đang lưu kết quả xử lý...</p>}
-        {proof.isPending && (
+        {proof.isPending && hasReviewPermission && (
           <form className="evidence-review-form" onSubmit={(event) => {
             event.preventDefault();
             const reason = rejectionReason.trim();
@@ -124,7 +124,7 @@ export default function DetailForLec({ proof, onClose, onApprove, onReviewWithRe
             </div>
           </form>
         )}
-        {!proof.isPending && <div className="outer-btn-group">{doneButton}</div>}
+        {(!proof.isPending || !hasReviewPermission) && <div className="outer-btn-group">{doneButton}</div>}
       </footer>
     </>
   );

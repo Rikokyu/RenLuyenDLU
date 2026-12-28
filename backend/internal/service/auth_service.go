@@ -234,8 +234,8 @@ func (s *authService) userQuery(ctx context.Context) *gorm.DB {
 			WHEN u.idrole = 1 THEN 'ADMIN'
 			WHEN u.idrole = 2 THEN 'STUDENT_AFFAIRS_ASSISTANT'
 			WHEN u.idrole = 3 AND lecturer.iduser IS NOT NULL THEN 'HOMEROOM_TEACHER'
-			WHEN u.idrole = 3 AND user_position.name IS NOT NULL THEN 'CLASS_OFFICER'
-			WHEN u.idrole = 3 AND s.iduser IS NOT NULL THEN 'STUDENT'
+			WHEN s.iduser IS NOT NULL AND (user_position.name IS NOT NULL OR COALESCE(s.class_role_id,0) IN (1,2)) THEN 'CLASS_OFFICER'
+			WHEN s.iduser IS NOT NULL THEN 'STUDENT'
 			WHEN u.idrole = 3 THEN 'STUDENT'
 			ELSE 'STUDENT'
 		END AS role,
@@ -253,6 +253,7 @@ func (s *authService) userQuery(ctx context.Context) *gorm.DB {
 			WHEN u.idrole = 2 THEN 'Trợ lý công tác sinh viên'
 			WHEN u.idrole = 3 AND lecturer.iduser IS NOT NULL THEN 'Giảng viên'
 			WHEN u.idrole = 3 AND user_position.name IS NOT NULL THEN user_position.name
+			WHEN u.idrole = 3 AND COALESCE(s.class_role_id,0) IN (1,2) THEN 'Ban cán sự'
 			ELSE 'Sinh viên'
 		END AS role_label,
 		CASE
@@ -260,6 +261,7 @@ func (s *authService) userQuery(ctx context.Context) *gorm.DB {
 			WHEN u.idrole = 2 THEN CONCAT('Trợ lý công tác sinh viên - ', COALESCE(NULLIF(u.responsiblefaculty, ''), teacher_faculty.name, 'Chưa phân khoa'))
 			WHEN u.idrole = 3 AND lecturer.iduser IS NOT NULL THEN CONCAT('Giảng viên - ', COALESCE(teacher_class.class_code, 'Chưa phân lớp'))
 			WHEN u.idrole = 3 AND user_position.name IS NOT NULL THEN CONCAT(user_position.name, ' - ', COALESCE(student_class.class_code, student_faculty.name, ''))
+			WHEN u.idrole = 3 AND COALESCE(s.class_role_id,0) IN (1,2) THEN CONCAT('Ban cán sự - ', COALESCE(student_class.class_code, ''))
 			ELSE CONCAT(COALESCE(s.student_code, ''), ' - ', COALESCE(student_class.class_code, ''))
 		END AS subtitle
 	`).
