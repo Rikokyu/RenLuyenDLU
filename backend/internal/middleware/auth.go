@@ -47,11 +47,16 @@ func RequireAuth(auth service.AuthService, db *gorm.DB) gin.HandlerFunc {
 					WHEN dynamic_role.code = 'admin' THEN 'ADMIN'
 					WHEN dynamic_role.code = 'ctsv' THEN 'STUDENT_AFFAIRS_ASSISTANT'
 					WHEN dynamic_role.code = 'teacher' THEN 'HOMEROOM_TEACHER'
-					WHEN u.idrole = 3 AND EXISTS (
+					WHEN EXISTS (
 						SELECT 1
 						FROM user_post up
 						JOIN post p ON p.id=up.idpost
 						WHERE up.iduser=u.id AND p.status=1
+					) THEN 'CLASS_OFFICER'
+					WHEN EXISTS (
+						SELECT 1
+						FROM student s
+						WHERE s.iduser=u.id AND COALESCE(s.class_role_id,0) IN (1,2)
 					) THEN 'CLASS_OFFICER'
 					WHEN dynamic_role.code = 'student' THEN 'STUDENT'
 					WHEN u.idrole = 1 THEN 'ADMIN'

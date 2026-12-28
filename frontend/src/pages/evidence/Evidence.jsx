@@ -39,6 +39,7 @@ const toDisplayDate = (value) => {
 export default function Evidence({ classReview = false }) {
   const role = useCurrentUser()?.role;
   const searchAfterFilters = classReview && ['STUDENT', 'CLASS_OFFICER'].includes(role);
+  const [hasReviewPermission, setHasReviewPermission] = useState(false);
   const [data, setData] = useState([]);
   const [searchQuery, setSearchQuery] = useState('');
   const initialDetailOpened = useRef(false);
@@ -74,6 +75,19 @@ export default function Evidence({ classReview = false }) {
 
   // State thống kê từ API Backend
   const [stats, setStats] = useState({ total: 0, pending: 0, approved: 0, rejected: 0 });
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setHasReviewPermission(false);
+    evidenceApi.checkReviewAccess(controller.signal)
+      .then(() => {
+        if (!controller.signal.aborted) setHasReviewPermission(true);
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setHasReviewPermission(false);
+      });
+    return () => controller.abort();
+  }, [role]);
 
   // 1. Hàm ánh xạ dữ liệu an toàn từ Backend sang Frontend
 const mapBackendToFrontend = (item) => {
@@ -330,7 +344,7 @@ const mapBackendToFrontend = (item) => {
     }
   };
 
-  const canReview = !isApproving && updatingEvidenceId === null && !isLoadingList;
+  const canReview = hasReviewPermission && !isApproving && updatingEvidenceId === null && !isLoadingList;
   const pendingIds = data.filter((item) => item.isPending).map((item) => item.id);
   const allPendingSelected = pendingIds.length > 0 && pendingIds.every((id) => selectedIds.includes(id));
 
@@ -614,31 +628,33 @@ const mapBackendToFrontend = (item) => {
               </div>
             </form>
           </div>
-          <div className="action-row">
-            <button
-              type="button"
-              className="btn-custom btn-white-bg text-black"
-              disabled={!canReview || pendingIds.length === 0}
-              aria-pressed={allPendingSelected}
-              title="Chọn các hồ sơ chờ phê duyệt trên trang hiện tại"
-              onClick={() => setSelectedIds(allPendingSelected ? [] : pendingIds)}
-            >
-              {allPendingSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
-              {pendingIds.length > 0 && ` (${pendingIds.length})`}
-            </button>
-            <button
-              type="button"
-              className="btn-custom btn-green btn-white-text"
-              onClick={handleApproveSelected}
-              disabled={!canReview || selectedIds.length === 0}
-              aria-busy={isApproving}
-            >
-              {isApproving ? 'Đang duyệt...' : selectedIds.length
-                ? `Duyệt ${selectedIds.length} hồ sơ đã chọn`
-                : 'Duyệt hồ sơ đã chọn'}
-            </button>
-            {actionMessage && <span className="action-message" role="status">{actionMessage}</span>}
-          </div>
+          {hasReviewPermission && (
+            <div className="action-row">
+              <button
+                type="button"
+                className="btn-custom btn-white-bg text-black"
+                disabled={!canReview || pendingIds.length === 0}
+                aria-pressed={allPendingSelected}
+                title="Chọn các hồ sơ chờ phê duyệt trên trang hiện tại"
+                onClick={() => setSelectedIds(allPendingSelected ? [] : pendingIds)}
+              >
+                {allPendingSelected ? 'Bỏ chọn tất cả' : 'Chọn tất cả'}
+                {pendingIds.length > 0 && ` (${pendingIds.length})`}
+              </button>
+              <button
+                type="button"
+                className="btn-custom btn-green btn-white-text"
+                onClick={handleApproveSelected}
+                disabled={!canReview || selectedIds.length === 0}
+                aria-busy={isApproving}
+              >
+                {isApproving ? 'Đang duyệt...' : selectedIds.length
+                  ? `Duyệt ${selectedIds.length} hồ sơ đã chọn`
+                  : 'Duyệt hồ sơ đã chọn'}
+              </button>
+              {actionMessage && <span className="action-message" role="status">{actionMessage}</span>}
+            </div>
+          )}
 
           <p className="evidence-results" role="status">
             {isLoadingList ? 'Đang tải danh sách…' : !listError && `Kết quả theo bộ lọc: ${pagination.total} hồ sơ`}
@@ -651,7 +667,7 @@ const mapBackendToFrontend = (item) => {
                 const initials = item.name.trim().split(/\s+/).slice(-2).map((part) => part[0]).join('').toUpperCase();
                 return (
                   <li key={item.id} className={active ? 'is-current' : undefined}>
-                    {item.isPending && <input type="checkbox" aria-label={`Chọn minh chứng của ${item.name}`}
+                    {hasReviewPermission && item.isPending && <input type="checkbox" aria-label={`Chọn minh chứng của ${item.name}`}
                       checked={selectedIds.includes(item.id)} onChange={() => toggleSelection(item.id)} disabled={!canReview} />}
                     <button type="button" className="evidence-admin-item" aria-current={active ? 'true' : undefined}
                       onClick={() => openEvidenceDetail(item)} title={item.proof} disabled={updatingEvidenceId !== null}>
@@ -698,6 +714,7 @@ const mapBackendToFrontend = (item) => {
               onApprove={handleDetailApprove}
               onReviewWithReason={handleDetailReviewWithReason}
               canReview={canReview && data.some((item) => item.id === selectedProof.id && item.isPending)}
+              hasReviewPermission={hasReviewPermission}
               reviewError={reviewError}
               isSaving={updatingEvidenceId === selectedProof.id}
             />

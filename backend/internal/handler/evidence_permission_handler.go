@@ -1,6 +1,8 @@
 package handler
 
 import (
+	"fmt"
+	"log"
 	"net/http"
 	"strconv"
 
@@ -182,12 +184,21 @@ func (h *EvidencePermissionHandler) Mutate(c *gin.Context) {
 			`, activityID, input.ClassID, input.UserID, input.Stage, assignedBy).Error; err != nil {
 				return err
 			}
+			eventKey := fmt.Sprintf("evidence-permission:%d:%d:%s", activityID, input.ClassID, input.Stage)
+			stageText := "duyệt chính thức"
+			if input.Stage == "PRELIMINARY" {
+				stageText = "sơ duyệt"
+			}
+			message := fmt.Sprintf("Bạn được cấp quyền %s minh chứng cho hoạt động #%d.", stageText, activityID)
 			return tx.Exec(`
 				INSERT INTO user_notification(user_id,event_key,related_activity_id,title,message,target_url)
-				VALUES(?, 'evidence-permission:'||?::text||':'||?::text||':'||?::text, ?, 'Bạn được cấp quyền duyệt minh chứng',
-				       'Bạn được cấp quyền '||?||' duyệt minh chứng cho hoạt động #'||?::text||'.','/evidence')
-				ON CONFLICT(user_id,event_key) DO NOTHING
-			`, input.UserID, activityID, input.ClassID, input.Stage, activityID, input.Stage, activityID).Error
+				VALUES(?, ?, ?, 'Bạn được cấp quyền duyệt minh chứng', ?, '/evidence')
+				ON CONFLICT(user_id,event_key) DO UPDATE SET
+					related_activity_id=EXCLUDED.related_activity_id,
+					title=EXCLUDED.title,
+					message=EXCLUDED.message,
+					target_url=EXCLUDED.target_url
+			`, input.UserID, eventKey, activityID, message).Error
 		}
 		return tx.Exec(`
 			UPDATE activity_reviewer_assignment SET is_active=false,ended_at=CURRENT_TIMESTAMP,updated_at=CURRENT_TIMESTAMP
@@ -195,6 +206,8 @@ func (h *EvidencePermissionHandler) Mutate(c *gin.Context) {
 		`, activityID, input.ClassID, input.UserID, input.Stage).Error
 	})
 	if err != nil {
+		log.Printf("cannot mutate evidence review permission activity=%d class=%d user=%d stage=%s: %v",
+			activityID, input.ClassID, input.UserID, input.Stage, err)
 		if err == gorm.ErrRecordNotFound {
 			c.JSON(http.StatusNotFound, gin.H{"status": "error", "message": "Không tìm thấy hoạt động"})
 		} else {
